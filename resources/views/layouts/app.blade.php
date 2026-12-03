@@ -28,6 +28,10 @@
             </div>
             <nav class="side-nav" aria-label="Main navigation">
                 @if (auth()->user()->isAdmin())
+                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}" aria-label="Dashboard" data-tooltip="Dashboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.5"/><rect x="3.5" y="12.5" width="7" height="8" rx="1.5"/></svg>
+                    <span>Dashboard</span>
+                </a>
                 <a class="nav-link {{ request()->routeIs('admin.teachers.index', 'admin.teachers.show') && !request()->boolean('create') ? 'active' : '' }}" href="{{ route('admin.teachers.index') }}" aria-label="Teachers" data-tooltip="Teachers">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.5 3.5 0 0 1 0 6.7M17.5 14.2a5.5 5.5 0 0 1 3 4.9V20h-3"/></svg>
                     <span>Teachers</span>
@@ -41,6 +45,10 @@
                     <span>Workbook sheets</span>
                 </a>
                 @elseif (auth()->user()->isProgramHead() || auth()->user()->isRegistrar())
+                <a class="nav-link {{ request()->routeIs('oversight.dashboard') ? 'active' : '' }}" href="{{ route('oversight.dashboard') }}" aria-label="Dashboard" data-tooltip="Dashboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.5"/><rect x="3.5" y="12.5" width="7" height="8" rx="1.5"/></svg>
+                    <span>Dashboard</span>
+                </a>
                 <a class="nav-link {{ request()->routeIs('oversight.teachers.*') ? 'active' : '' }}" href="{{ route('oversight.teachers.index') }}" aria-label="Teacher records" data-tooltip="Teacher records">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.5 3.5 0 0 1 0 6.7M17.5 14.2a5.5 5.5 0 0 1 3 4.9V20h-3"/></svg>
                     <span>Teacher records</span>
@@ -153,7 +161,7 @@
                 <button class="icon-button menu-button" type="button" data-toggle-menu aria-label="Open menu">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <div class="breadcrumb"><span>{{ auth()->user()->isProgramHead() || auth()->user()->isRegistrar() ? 'Read-only oversight' : 'Course workspace' }}</span><span class="crumb-divider">/</span><strong>@yield('eyebrow', 'Overview')</strong></div>
+                <div class="breadcrumb"><span>{{ auth()->user()->isAdmin() ? 'Administration' : (auth()->user()->isProgramHead() || auth()->user()->isRegistrar() ? 'Read-only oversight' : 'Course workspace') }}</span><span class="crumb-divider">/</span><strong>@yield('eyebrow', 'Overview')</strong></div>
                 <div class="topbar-right">
                     @if (auth()->user()->isAdmin())
                         <span class="semester-badge"><span></span>Admin workspace</span>

@@ -453,6 +453,6 @@ class TeacherAccountTest extends TestCase
             ->assertForbidden();
 
         $this->get(route('dashboard'))
-            ->assertRedirect(route('admin.teachers.index'));
+            ->assertRedirect(route('admin.dashboard'));
     }
 }

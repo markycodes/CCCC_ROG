@@ -47,7 +47,7 @@ class TeacherOversightTest extends TestCase
         ]))
             ->assertNotFound();
 
-        $this->get(route('dashboard'))->assertRedirect(route('oversight.teachers.index'));
+        $this->get(route('dashboard'))->assertRedirect(route('oversight.dashboard'));
         $this->post(route('admin.teachers.store'), [])->assertForbidden();
         $this->patch(route('admin.teachers.program-head.update', $assignedTeacher), [
             'program_head_id' => '',
@@ -73,7 +73,7 @@ class TeacherOversightTest extends TestCase
             'sheet' => 'student-names',
             'course' => $secondTeacher->courses()->firstOrFail()->id,
         ]))->assertOk();
-        $this->get(route('dashboard'))->assertRedirect(route('oversight.teachers.index'));
+        $this->get(route('dashboard'))->assertRedirect(route('oversight.dashboard'));
         $this->post(route('attendance.store'), [])->assertForbidden();
         $this->get(route('admin.teachers.index'))->assertForbidden();
         $this->patch(route('admin.teachers.program-head.update', $secondTeacher), [
@@ -87,16 +87,16 @@ class TeacherOversightTest extends TestCase
         $programHead = User::factory()->create(['role' => User::ROLE_PROGRAM_HEAD]);
         $this->actingAs($programHead)
             ->get(route('home'))
-            ->assertRedirect(route('oversight.teachers.index'));
+            ->assertRedirect(route('oversight.dashboard'));
         $this->get(route('dashboard'))
-            ->assertRedirect(route('oversight.teachers.index'));
+            ->assertRedirect(route('oversight.dashboard'));
 
         $registrar = User::factory()->create(['role' => User::ROLE_REGISTRAR]);
         $this->actingAs($registrar)
             ->get(route('home'))
-            ->assertRedirect(route('oversight.teachers.index'));
+            ->assertRedirect(route('oversight.dashboard'));
         $this->get(route('dashboard'))
-            ->assertRedirect(route('oversight.teachers.index'));
+            ->assertRedirect(route('oversight.dashboard'));
     }
 
     public function test_program_head_login_does_not_redirect_to_an_intended_teacher_dashboard(): void
@@ -108,7 +108,7 @@ class TeacherOversightTest extends TestCase
         $this->post(route('login.store'), [
             'email' => $programHead->email,
             'password' => 'password',
-        ])->assertRedirect(route('oversight.teachers.index'));
+        ])->assertRedirect(route('oversight.dashboard'));
     }
 
     private function createTeacher(string $email, ?User $programHead): User

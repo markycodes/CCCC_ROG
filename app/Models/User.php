@@ -68,9 +68,9 @@ class User extends Authenticatable
     public function homeRouteName(): string
     {
         return match ($this->role) {
-            self::ROLE_ADMIN => 'admin.teachers.index',
+            self::ROLE_ADMIN => 'admin.dashboard',
             self::ROLE_TEACHER => 'dashboard',
-            self::ROLE_PROGRAM_HEAD, self::ROLE_REGISTRAR => 'oversight.teachers.index',
+            self::ROLE_PROGRAM_HEAD, self::ROLE_REGISTRAR => 'oversight.dashboard',
             default => 'login',
         };
     }

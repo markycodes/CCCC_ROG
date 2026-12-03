@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\TeacherAccountController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GradebookController;
 use App\Http\Controllers\PastAssessmentController;
 use App\Http\Controllers\ProfileController;
@@ -36,6 +37,7 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
         Route::get('/teachers', [TeacherAccountController::class, 'index'])->name('teachers.index');
         Route::get('/teachers/create', [TeacherAccountController::class, 'create'])->name('teachers.create');
         Route::post('/teachers', [TeacherAccountController::class, 'store'])->name('teachers.store');
@@ -50,6 +52,7 @@ Route::prefix('oversight')
     ->name('oversight.')
     ->middleware(['auth', 'role:program_head,registrar'])
     ->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'oversight'])->name('dashboard');
         Route::get('/teachers', [TeacherAccountController::class, 'index'])->name('teachers.index');
         Route::get('/teachers/{teacher}', [TeacherAccountController::class, 'show'])->name('teachers.show');
         Route::get('/workbook', [WorkbookSheetController::class, 'index'])->name('workbook.index');
