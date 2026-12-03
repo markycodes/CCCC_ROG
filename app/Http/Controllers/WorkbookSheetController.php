@@ -9,12 +9,17 @@ use App\Models\StudentScore;
 use App\Models\User;
 use App\Services\AttendanceCalculator;
 use App\Services\GradeCalculator;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 
 class WorkbookSheetController extends Controller
 {
+    private const ACADEMIC_YEAR_START_MONTH = 8;
+
     private const SHEETS = [
         'student-names' => [
             'title' => 'Student Names',
@@ -92,18 +97,22 @@ class WorkbookSheetController extends Controller
         ],
     ];
 
-    public function index(GradeCalculator $gradeCalculator, AttendanceCalculator $attendanceCalculator): View
-    {
-        return view('workbook.index', $this->viewData($gradeCalculator, $attendanceCalculator));
+    public function index(
+        Request $request,
+        GradeCalculator $gradeCalculator,
+        AttendanceCalculator $attendanceCalculator,
+    ): View {
+        return view('workbook.index', $this->viewData($request, $gradeCalculator, $attendanceCalculator));
     }
 
     public function show(
+        Request $request,
         string $sheet,
         GradeCalculator $gradeCalculator,
         AttendanceCalculator $attendanceCalculator,
     ): View {
         abort_unless(isset(self::SHEETS[$sheet]), 404);
-        $data = $this->viewData($gradeCalculator, $attendanceCalculator);
+        $data = $this->viewData($request, $gradeCalculator, $attendanceCalculator);
 
         return view('workbook.show', array_merge($data, [
             'sheetSlug' => $sheet,
@@ -121,35 +130,90 @@ class WorkbookSheetController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function viewData(GradeCalculator $gradeCalculator, AttendanceCalculator $attendanceCalculator): array
-    {
-        $user = auth()->user();
+    private function viewData(
+        Request $request,
+        GradeCalculator $gradeCalculator,
+        AttendanceCalculator $attendanceCalculator,
+    ): array {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
         $isAdmin = $user->isAdmin();
         $isOversight = $user->isProgramHead() || $user->isRegistrar();
-        $courses = ($isAdmin || $isOversight)
-            ? Course::query()
-                ->with('teacher')
-                ->when($isOversight, function (Builder $query) use ($user): void {
-                    $query->whereHas('teacher', function (Builder $teacher) use ($user): void {
-                        $teacher->where('role', User::ROLE_TEACHER);
+        $availableCourses = Course::query()
+            ->with('teacher')
+            ->when($isOversight, function (Builder $query) use ($user): void {
+                $query->whereHas('teacher', function (Builder $teacher) use ($user): void {
+                    $teacher->where('role', User::ROLE_TEACHER);
 
-                        if ($user->isProgramHead()) {
-                            $teacher->whereBelongsTo($user, 'programHead');
-                        }
-                    });
-                })
-                ->orderBy('course_title')
-                ->orderBy('section')
-                ->get()
-            : collect();
-        $course = ($isAdmin || $isOversight)
-            ? $this->selectedCourse($courses)
-            : request()->attributes->get('activeCourse');
+                    if ($user->isProgramHead()) {
+                        $teacher->whereBelongsTo($user, 'programHead');
+                    }
+                });
+            })
+            ->when($user->isTeacher(), fn (Builder $query): Builder => $query->whereBelongsTo($user, 'teacher'))
+            ->orderBy('course_title')
+            ->orderBy('section')
+            ->get();
+        $currentAcademicYear = $this->currentAcademicYear();
+        $academicYears = $availableCourses->pluck('academic_year')
+            ->push($currentAcademicYear)
+            ->unique()
+            ->sortDesc()
+            ->values();
+        $dateToRules = ['nullable', 'date_format:Y-m-d'];
+
+        if ($request->filled('date_from')) {
+            $dateToRules[] = 'after_or_equal:date_from';
+        }
+
+        $filters = $request->validate([
+            'course' => ['nullable', 'integer'],
+            'year' => ['nullable', 'string', 'max:20', Rule::in(array_merge($academicYears->all(), ['all']))],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => $dateToRules,
+        ]);
+        $academicYear = $filters['year'] ?? $currentAcademicYear;
+
+        if ($academicYear === 'all') {
+            $academicYear = null;
+        }
+
+        $dateFrom = $filters['date_from'] ?? null;
+        $dateTo = $filters['date_to'] ?? null;
+        /** @var Collection<int, Course> $courses */
+        $courses = $academicYear === null
+            ? $availableCourses
+            : $availableCourses->where('academic_year', $academicYear)->values();
+        $course = $this->selectedCourse($availableCourses, $courses, $request, $academicYear);
 
         if ($course instanceof Course) {
-            $course->load('assessments');
+            $assessments = $course->assessments();
+
+            if ($dateFrom !== null) {
+                $assessments->whereDate('created_at', '>=', $dateFrom);
+            }
+
+            if ($dateTo !== null) {
+                $assessments->whereDate('created_at', '<=', $dateTo);
+            }
+
+            $course->setRelation('assessments', $assessments->get());
             $students = $course->students()
-                ->with(['scores', 'attendanceEntries.session'])
+                ->with([
+                    'scores',
+                    'attendanceEntries' => function (HasMany $entries) use ($dateFrom, $dateTo): void {
+                        $entries->whereHas('session', function (Builder $sessions) use ($dateFrom, $dateTo): void {
+                            if ($dateFrom !== null) {
+                                $sessions->whereDate('date', '>=', $dateFrom);
+                            }
+
+                            if ($dateTo !== null) {
+                                $sessions->whereDate('date', '<=', $dateTo);
+                            }
+                        })->with('session');
+                    },
+                ])
                 ->orderBy('last_name')
                 ->orderBy('first_name')
                 ->get();
@@ -173,29 +237,63 @@ class WorkbookSheetController extends Controller
             'isOversight' => $isOversight,
             'course' => $course,
             'courses' => $courses,
+            'academicYears' => $academicYears,
+            'academicYear' => $academicYear,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
             'students' => $students,
             'sheetRows' => $sheetRows,
-            'courseQuery' => ($isAdmin || $isOversight) && $course instanceof Course
-                ? ['course' => $course->id]
-                : [],
+            'courseQuery' => array_filter([
+                'course' => $course?->id,
+                'year' => $academicYear ?? 'all',
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
+            ], static fn (mixed $value): bool => $value !== null && $value !== ''),
         ];
     }
 
     /**
+     * @param  Collection<int, Course>  $availableCourses
      * @param  Collection<int, Course>  $courses
      */
-    private function selectedCourse(Collection $courses): ?Course
-    {
-        $requestedCourseId = request()->query('course');
+    private function selectedCourse(
+        Collection $availableCourses,
+        Collection $courses,
+        Request $request,
+        ?string $academicYear,
+    ): ?Course {
+        $requestedCourseId = $request->query('course');
 
         if ($requestedCourseId !== null) {
-            $course = $courses->firstWhere('id', (int) $requestedCourseId);
+            $course = $availableCourses->firstWhere('id', (int) $requestedCourseId);
             abort_if($course === null, 404);
 
+            if ($academicYear === null || $course->academic_year === $academicYear) {
+                return $course;
+            }
+        }
+
+        $activeCourse = $request->attributes->get('activeCourse');
+        $course = $activeCourse instanceof Course
+            ? $courses->firstWhere('id', $activeCourse->id)
+            : null;
+
+        if ($course instanceof Course) {
             return $course;
         }
 
         return $courses->first();
+    }
+
+    private function currentAcademicYear(): string
+    {
+        $today = now();
+        $currentYear = $today->year;
+        $startYear = $today->month >= self::ACADEMIC_YEAR_START_MONTH
+            ? $currentYear
+            : $currentYear - 1;
+
+        return $startYear.'-'.($startYear + 1);
     }
 
     /**

@@ -30,6 +30,20 @@ document.querySelectorAll('[data-dismiss-flash]').forEach((button) => {
     button.addEventListener('click', () => button.closest('.flash-message')?.remove());
 });
 
+document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+    const inputId = button.getAttribute('aria-controls');
+    const input = inputId ? document.getElementById(inputId) : null;
+    if (!(input instanceof HTMLInputElement)) return;
+
+    button.addEventListener('click', () => {
+        const isVisible = input.type === 'text';
+        input.type = isVisible ? 'password' : 'text';
+        button.textContent = isVisible ? 'Show' : 'Hide';
+        button.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+        button.setAttribute('aria-pressed', String(!isVisible));
+    });
+});
+
 document.querySelectorAll('[data-open-modal]').forEach((button) => {
     button.addEventListener('click', () => {
         const dialog = document.getElementById(button.dataset.openModal);

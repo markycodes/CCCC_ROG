@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\GradeCalculator;
 use Database\Seeders\GradebookSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -73,7 +74,10 @@ class GradebookTest extends TestCase
             ->assertOk()
             ->assertSee('Student Names')
             ->assertSee('ROG FINAL Grade')
-            ->assertSee('Live workbook view');
+            ->assertSee('Live workbook view')
+            ->assertSee('ACADEMIC YEAR')
+            ->assertSee('FROM DATE')
+            ->assertSee('TO DATE');
 
         foreach ([
             'student-names',
@@ -106,6 +110,141 @@ class GradebookTest extends TestCase
             ->assertSee('62.75');
 
         $this->get(route('workbook.show', 'not-a-workbook-sheet'))->assertNotFound();
+    }
+
+    public function test_teacher_can_filter_workbook_by_academic_year_and_date_range(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'ENTREP 102',
+            'course_title' => 'Entrepreneurship',
+            'section' => 'ENTREP 102-A',
+            'credits' => 3,
+        ]);
+        $otherYearCourse = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2025-2026',
+            'course_code' => 'ENTREP 101',
+            'course_title' => 'Entrepreneurship',
+            'section' => 'ENTREP 101-A',
+            'credits' => 3,
+        ]);
+        $otherTeacher = User::factory()->create();
+        $otherTeacherCourse = $otherTeacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'ENTREP 100',
+            'course_title' => 'Entrepreneurship',
+            'section' => 'ENTREP 100-A',
+            'credits' => 3,
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'FILTER-STUDENT-0001',
+            'last_name' => 'Filter',
+            'first_name' => 'Test',
+        ]);
+        $includedAssessment = $course->assessments()->create([
+            'term' => 'midterm',
+            'category' => 'written',
+            'title' => 'May reflection',
+            'max_score' => 20,
+            'position' => 1,
+        ]);
+        $excludedAssessment = $course->assessments()->create([
+            'term' => 'midterm',
+            'category' => 'written',
+            'title' => 'April reflection',
+            'max_score' => 20,
+            'position' => 2,
+        ]);
+        DB::table('assessments')->where('id', $includedAssessment->id)->update([
+            'created_at' => '2026-05-15 12:00:00',
+        ]);
+        DB::table('assessments')->where('id', $excludedAssessment->id)->update([
+            'created_at' => '2026-04-15 12:00:00',
+        ]);
+        $includedAssessment->scores()->create(['student_id' => $student->id, 'score' => 15]);
+        $excludedAssessment->scores()->create(['student_id' => $student->id, 'score' => 0]);
+
+        $includedSession = $course->attendanceSessions()->create([
+            'date' => '2026-05-21',
+            'term' => 'final',
+        ]);
+        $excludedSession = $course->attendanceSessions()->create([
+            'date' => '2026-04-20',
+            'term' => 'midterm',
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $includedSession->id,
+            'student_id' => $student->id,
+            'is_absent' => true,
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $excludedSession->id,
+            'student_id' => $student->id,
+            'is_absent' => true,
+        ]);
+
+        $this->actingAs($teacher);
+        $this->travelTo('2026-12-03 12:00:00');
+
+        $defaultYearResponse = $this->get(route('workbook.index'))->assertOk();
+        $this->assertSame('2026-2027', $defaultYearResponse->viewData('academicYear'));
+        $this->assertSame([$course->id], $defaultYearResponse->viewData('courses')->modelKeys());
+
+        $allYearsResponse = $this->get(route('workbook.index', ['year' => 'all']))->assertOk();
+        $expectedCourseIds = [$course->id, $otherYearCourse->id];
+        $actualCourseIds = $allYearsResponse->viewData('courses')->modelKeys();
+        sort($expectedCourseIds);
+        sort($actualCourseIds);
+        $this->assertSame($expectedCourseIds, $actualCourseIds);
+
+        $response = $this->get(route('workbook.show', [
+            'sheet' => 'written-works',
+            'course' => $course->id,
+            'year' => '2026-2027',
+            'date_from' => '2026-05-01',
+            'date_to' => '2026-05-31',
+        ]))
+            ->assertOk()
+            ->assertSee('May reflection: 15.00 / 20.00')
+            ->assertDontSee('April reflection')
+            ->assertSee('87.50%');
+
+        $this->assertSame([$course->id], $response->viewData('courses')->modelKeys());
+
+        $this->get(route('workbook.show', [
+            'sheet' => 'attendance-record',
+            'course' => $course->id,
+            'year' => '2026-2027',
+            'date_from' => '2026-05-01',
+            'date_to' => '2026-05-31',
+        ]))
+            ->assertOk()
+            ->assertSee('May 21, 2026: Absent')
+            ->assertDontSee('Apr 20, 2026: Absent');
+
+        $this->get(route('workbook.show', [
+            'sheet' => 'student-names',
+            'course' => $otherTeacherCourse->id,
+        ]))->assertNotFound();
+
+        $this->get(route('workbook.show', [
+            'sheet' => 'written-works',
+            'course' => $course->id,
+            'date_from' => '2026-05-31',
+            'date_to' => '2026-05-01',
+        ]))->assertSessionHasErrors('date_to');
+
+        $this->get(route('workbook.show', [
+            'sheet' => 'written-works',
+            'course' => $course->id,
+            'date_to' => '2026-04-30',
+        ]))->assertOk();
+
+        $this->travelBack();
     }
 
     private function signInAsTeacher(): User

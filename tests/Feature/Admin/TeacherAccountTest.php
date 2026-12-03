@@ -417,7 +417,10 @@ class TeacherAccountTest extends TestCase
 
         $this->get(route('admin.workbook.index', ['course' => $course->id]))
             ->assertOk()
-            ->assertSee('Review saved workbook data');
+            ->assertSee('Review saved workbook data')
+            ->assertSee('ACADEMIC YEAR')
+            ->assertSee('FROM DATE')
+            ->assertSee('TO DATE');
 
         $this->get(route('admin.workbook.show', [
             'sheet' => 'student-names',

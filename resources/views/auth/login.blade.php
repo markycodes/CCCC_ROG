@@ -40,7 +40,10 @@
                     <input class="text-input" id="email" name="email" type="email" value="{{ old('email') }}" placeholder="you@school.edu" autocomplete="username" required autofocus>
                     @error('email')<span class="field-error">{{ $message }}</span>@enderror
                     <label class="field-label password-label" for="password">Password</label>
-                    <input class="text-input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    <div class="relative">
+                        <input class="text-input password-toggle-input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        <button class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-slate-600 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2" type="button" data-toggle-password aria-controls="password" aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
                     @error('password')<span class="field-error">{{ $message }}</span>@enderror
                     <div class="forgot-password-row"><a href="{{ route('password.request') }}">Forgot your password?</a></div>
                     @if ($turnstileEnabled)

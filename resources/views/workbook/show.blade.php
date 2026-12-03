@@ -13,18 +13,10 @@
         <a class="button button-light" href="{{ route($routePrefix.'.index', $courseQuery) }}">All workbook sheets</a>
     </section>
 
-    @if (($isAdmin || $isOversight) && $courses->isNotEmpty())
-        <form method="GET" action="{{ route($routePrefix.'.show', ['sheet' => $sheetSlug]) }}" class="panel workbook-course-filter">
-            <label for="workbook-course"><span>TEACHER COURSE</span>
-                <select class="select-input" id="workbook-course" name="course" required>
-                    @foreach ($courses as $option)
-                        <option value="{{ $option->id }}" @selected($course?->id === $option->id)>{{ $option->course_code }} · {{ $option->section }} — {{ $option->teacher?->name ?? 'Unassigned' }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <button class="button button-primary" type="submit">View course</button>
-        </form>
-    @endif
+    @include('workbook._filters', [
+        'filterAction' => route($routePrefix.'.show', ['sheet' => $sheetSlug]),
+        'clearFilterUrl' => route($routePrefix.'.show', ['sheet' => $sheetSlug] + ($course instanceof \App\Models\Course ? ['course' => $course->id] : [])),
+    ])
 
     <section class="panel workbook-formula-panel">
         <div class="panel-heading">

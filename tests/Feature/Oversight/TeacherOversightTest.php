@@ -39,7 +39,10 @@ class TeacherOversightTest extends TestCase
             'course' => $assignedCourse->id,
         ]))
             ->assertOk()
-            ->assertSee($assignedTeacher->name);
+            ->assertSee($assignedTeacher->name)
+            ->assertSee('ACADEMIC YEAR')
+            ->assertSee('FROM DATE')
+            ->assertSee('TO DATE');
 
         $this->get(route('oversight.workbook.show', [
             'sheet' => 'student-names',
@@ -72,7 +75,11 @@ class TeacherOversightTest extends TestCase
         $this->get(route('oversight.workbook.show', [
             'sheet' => 'student-names',
             'course' => $secondTeacher->courses()->firstOrFail()->id,
-        ]))->assertOk();
+        ]))
+            ->assertOk()
+            ->assertSee('ACADEMIC YEAR')
+            ->assertSee('FROM DATE')
+            ->assertSee('TO DATE');
         $this->get(route('dashboard'))->assertRedirect(route('oversight.dashboard'));
         $this->post(route('attendance.store'), [])->assertForbidden();
         $this->get(route('admin.teachers.index'))->assertForbidden();

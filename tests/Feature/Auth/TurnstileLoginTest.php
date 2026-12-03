@@ -33,6 +33,17 @@ class TurnstileLoginTest extends TestCase
             ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js', false);
     }
 
+    public function test_login_password_has_an_accessible_visibility_toggle(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('id="password" name="password" type="password"', false)
+            ->assertSee('data-toggle-password', false)
+            ->assertSee('aria-controls="password"', false)
+            ->assertSee('aria-label="Show password"', false)
+            ->assertSee('aria-pressed="false"', false);
+    }
+
     public function test_login_requires_a_turnstile_token_before_calling_cloudflare(): void
     {
         $this->enableTurnstile();

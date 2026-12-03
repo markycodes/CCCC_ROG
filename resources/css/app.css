@@ -2210,6 +2210,10 @@ details[open] .summary-chevron {
     font-size: 11px;
 }
 
+.form-stack .password-toggle-input {
+    padding-right: 52px;
+}
+
 .password-label {
     margin-top: 18px;
 }

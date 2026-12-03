@@ -20,20 +20,10 @@
         </div>
     </section>
 
-    @if ($isAdmin || $isOversight)
-        <form method="GET" action="{{ route($routePrefix.'.index') }}" class="panel workbook-course-filter">
-            <label for="workbook-course"><span>TEACHER COURSE</span>
-                <select class="select-input" id="workbook-course" name="course" required>
-                    @forelse ($courses as $option)
-                        <option value="{{ $option->id }}" @selected($course?->id === $option->id)>{{ $option->course_code }} · {{ $option->section }} — {{ $option->teacher?->name ?? 'Unassigned' }}</option>
-                    @empty
-                        <option value="">No teacher courses available</option>
-                    @endforelse
-                </select>
-            </label>
-            @if ($courses->isNotEmpty())<button class="button button-primary" type="submit">View course</button>@endif
-        </form>
-    @endif
+    @include('workbook._filters', [
+        'filterAction' => route($routePrefix.'.index'),
+        'clearFilterUrl' => route($routePrefix.'.index', $course instanceof \App\Models\Course ? ['course' => $course->id] : []),
+    ])
 
     <section class="workbook-sheet-grid" aria-label="Workbook worksheets">
         @foreach ($sheets as $slug => $sheet)
