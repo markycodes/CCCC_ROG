@@ -175,6 +175,11 @@ document.querySelectorAll('[data-open-modal]').forEach((button) => { // Connect 
         if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
 
         dialog.showModal();
+
+        const pdfFrame = dialog.querySelector('[data-src]');
+        if (pdfFrame instanceof HTMLIFrameElement && !pdfFrame.hasAttribute('src')) {
+            pdfFrame.src = pdfFrame.dataset.src ?? '';
+        }
     });
 });
 

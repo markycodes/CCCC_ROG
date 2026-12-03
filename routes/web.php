@@ -45,6 +45,7 @@ Route::prefix('admin')
         Route::patch('/teachers/{teacher}/program-head', [TeacherAccountController::class, 'updateProgramHead'])->name('teachers.program-head.update');
         Route::post('/teachers/{teacher}/courses', [TeacherAccountController::class, 'storeCourse'])->name('teachers.courses.store');
         Route::get('/workbook', [WorkbookSheetController::class, 'index'])->name('workbook.index');
+        Route::get('/workbook/{sheet}/preview.pdf', [WorkbookSheetController::class, 'preview'])->name('workbook.preview');
         Route::get('/workbook/{sheet}', [WorkbookSheetController::class, 'show'])->name('workbook.show');
     });
 
@@ -56,6 +57,7 @@ Route::prefix('oversight')
         Route::get('/teachers', [TeacherAccountController::class, 'index'])->name('teachers.index');
         Route::get('/teachers/{teacher}', [TeacherAccountController::class, 'show'])->name('teachers.show');
         Route::get('/workbook', [WorkbookSheetController::class, 'index'])->name('workbook.index');
+        Route::get('/workbook/{sheet}/preview.pdf', [WorkbookSheetController::class, 'preview'])->name('workbook.preview');
         Route::get('/workbook/{sheet}', [WorkbookSheetController::class, 'show'])->name('workbook.show');
     });
 
@@ -97,5 +99,6 @@ Route::middleware(['auth', 'role:teacher', 'teacher.course'])->group(function ()
 
     Route::get('/grades', [GradebookController::class, 'grades'])->name('grades.index');
     Route::get('/workbook', [WorkbookSheetController::class, 'index'])->name('workbook.index');
+    Route::get('/workbook/{sheet}/preview.pdf', [WorkbookSheetController::class, 'preview'])->name('workbook.preview');
     Route::get('/workbook/{sheet}', [WorkbookSheetController::class, 'show'])->name('workbook.show');
 });
