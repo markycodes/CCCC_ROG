@@ -3,14 +3,16 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\PasswordResetNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use InvalidArgumentException;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -71,6 +73,18 @@ class User extends Authenticatable
             self::ROLE_PROGRAM_HEAD, self::ROLE_REGISTRAR => 'oversight.teachers.index',
             default => 'login',
         };
+    }
+
+    /**
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification(mixed $token): void
+    {
+        if (! is_string($token)) {
+            throw new InvalidArgumentException('A password reset token must be a string.');
+        }
+
+        $this->notify(new PasswordResetNotification($token));
     }
 
     /**

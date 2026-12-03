@@ -22,6 +22,22 @@ Open `http://127.0.0.1:8000` and sign in with the administrator account created 
 
 The database seeder loads 42 synthetic demo students and 500 synthetic assessment scores while preserving the supplied workbook's course structure and assessment definitions. No real student identities or scores are included. Attendance is not prefilled because the workbook has no dated attendance entries. The demo roster and scores are in `database/seeders/data/gradebook.json`; run `php artisan db:seed` to load them again.
 
+## Cloudflare Turnstile
+
+Turnstile is disabled by default. To enable the login challenge, create a Turnstile widget in Cloudflare and set these values in `.env`:
+
+```dotenv
+CLOUDFLARE_TURNSTILE_ENABLED=true
+CLOUDFLARE_TURNSTILE_SITE_KEY=your-site-key
+CLOUDFLARE_TURNSTILE_SECRET_KEY=your-secret-key
+```
+
+The login endpoint verifies each token with Cloudflare and checks its login action and hostname. If Turnstile is enabled without both keys, the login request raises an explicit configuration exception; verification failures do not allow sign-in. Keep the secret key out of source control.
+
+## Password reset email
+
+Forgot-password requests use Laravel's password broker for expiring, throttled reset tokens and send the reset email through PHPMailer over SMTP. Configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME` in `.env` using your mail provider's settings. Set both SMTP authentication values or leave both empty only when your relay allows unauthenticated delivery. Keep mail credentials out of source control. Reset links expire after 60 minutes.
+
 ## Grade calculation
 
 - Midterm: written works 30%, performance tasks 30%, major exam 40%.

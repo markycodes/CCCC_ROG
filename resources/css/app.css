@@ -2214,6 +2214,25 @@ details[open] .summary-chevron {
     margin-top: 18px;
 }
 
+.forgot-password-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 9px;
+}
+
+.forgot-password-row a,
+.login-back a {
+    color: var(--accent-text);
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.forgot-password-row a:hover,
+.login-back a:hover {
+    text-decoration: underline;
+}
+
 .remember-row {
     display: flex;
     align-items: center;
@@ -2245,6 +2264,22 @@ details[open] .summary-chevron {
     margin-top: 5px;
     color: #b6535e;
     font-size: 9px;
+}
+
+.login-status {
+    margin: 0 0 18px;
+    padding: 11px 12px;
+    border: 1px solid #d5ebdf;
+    border-radius: 8px;
+    color: #286343;
+    background: #f2faf5;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.login-back {
+    margin-top: 22px;
+    text-align: center;
 }
 
 .login-help {

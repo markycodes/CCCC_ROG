@@ -28,6 +28,9 @@
         <section class="login-panel">
             <div class="login-form-wrap">
                 <div class="login-mobile-brand"><img src="{{ asset('assets/img/cccc.png') }}" alt=""><strong>{{ config('app.name') }}</strong></div>
+                @if (session('status'))
+                    <div class="login-status" role="status">{{ session('status') }}</div>
+                @endif
                 <span class="eyebrow">Secure access</span>
                 <h2>Welcome back</h2>
                 <p class="muted login-intro">Sign in to continue to your workspace.</p>
@@ -39,6 +42,13 @@
                     <label class="field-label password-label" for="password">Password</label>
                     <input class="text-input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
                     @error('password')<span class="field-error">{{ $message }}</span>@enderror
+                    <div class="forgot-password-row"><a href="{{ route('password.request') }}">Forgot your password?</a></div>
+                    @if ($turnstileEnabled)
+                        <div class="turnstile-field mt-5">
+                            <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-action="login" data-size="flexible"></div>
+                            @error('cf-turnstile-response')<span class="field-error" role="alert">{{ $message }}</span>@enderror
+                        </div>
+                    @endif
                     <label class="remember-row"><input type="checkbox" name="remember" value="1"><span>Keep me signed in</span></label>
                     <button class="button button-primary login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
                 </form>
@@ -47,5 +57,8 @@
             <div class="login-footer">A private workspace for your class records.</div>
         </section>
     </main>
+    @if ($turnstileEnabled)
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
 </body>
 </html>
