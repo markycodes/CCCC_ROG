@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Sign in · {{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-art" style="--login-backdrop: url('{{ asset('assets/img/cccc-campus.jpg') }}')">
+            <a class="brand login-brand" href="{{ route('login') }}">
+                <img class="brand-logo" src="{{ asset('assets/img/cccc.png') }}" alt="Catbalogan City Community College logo">
+                <span class="brand-copy"><strong>{{ config('app.name') }}</strong><small>CATBALOGAN CITY COMMUNITY COLLEGE</small></span>
+            </a>
+            <div class="login-art-copy">
+                <span class="eyebrow light-eyebrow">A clearer view of every class</span>
+                <h1>Thoughtful teaching.<br><em>Clear progress.</em></h1>
+                <p>Your course roster, attendance, assessments, and grades — together in one calm workspace.</p>
+            </div>
+            <div class="login-art-bottom">
+                <span>Secure classroom workspace</span>
+                <span>Teacher &amp; admin access</span>
+            </div>
+            <div class="art-orb orb-one"></div><div class="art-orb orb-two"></div>
+        </section>
+        <section class="login-panel">
+            <div class="login-form-wrap">
+                <div class="login-mobile-brand"><img src="{{ asset('assets/img/cccc.png') }}" alt=""><strong>{{ config('app.name') }}</strong></div>
+                <span class="eyebrow">Secure access</span>
+                <h2>Welcome back</h2>
+                <p class="muted login-intro">Sign in to continue to your workspace.</p>
+                <form method="POST" action="{{ route('login.store') }}" class="form-stack">
+                    @csrf
+                    <label class="field-label" for="email">Email address</label>
+                    <input class="text-input" id="email" name="email" type="email" value="{{ old('email') }}" placeholder="you@school.edu" autocomplete="username" required autofocus>
+                    @error('email')<span class="field-error">{{ $message }}</span>@enderror
+                    <label class="field-label password-label" for="password">Password</label>
+                    <input class="text-input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    @error('password')<span class="field-error">{{ $message }}</span>@enderror
+                    <label class="remember-row"><input type="checkbox" name="remember" value="1"><span>Keep me signed in</span></label>
+                    <button class="button button-primary login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+                </form>
+                <div class="login-help"><span class="help-dot"></span> Accounts are created by your gradebook administrator. Contact them if you need access.</div>
+            </div>
+            <div class="login-footer">A private workspace for your class records.</div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Assessment;
+use App\Models\AttendanceEntry;
+use App\Models\AttendanceSession;
+use App\Models\Course;
+use App\Models\Student;
+use App\Models\User;
+use App\Services\GradeCalculator;
+use Database\Seeders\GradebookSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class GradebookTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_fresh_migrations_leave_application_tables_empty(): void
+    {
+        foreach ([
+            'users',
+            'courses',
+            'students',
+            'assessments',
+            'student_scores',
+            'attendance_sessions',
+            'attendance_entries',
+        ] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+    }
+
+    public function test_teacher_can_view_saved_records_in_each_workbook_sheet(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'ENTREP 102',
+            'course_title' => 'Entrepreneurship',
+            'section' => 'ENTREP 102-A',
+            'credits' => 3,
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-0001',
+            'last_name' => 'Example',
+            'first_name' => 'Demo',
+            'middle_initial' => 'D',
+        ]);
+        $writtenWork = $course->assessments()->create([
+            'term' => 'midterm',
+            'category' => 'written',
+            'title' => 'Reflection paper',
+            'max_score' => 20,
+            'position' => 1,
+        ]);
+        $writtenWork->scores()->create(['student_id' => $student->id, 'score' => 17]);
+        $session = $course->attendanceSessions()->create([
+            'date' => '2026-12-01',
+            'term' => 'final',
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $session->id,
+            'student_id' => $student->id,
+            'is_absent' => true,
+        ]);
+        $this->actingAs($teacher);
+
+        $this->get(route('workbook.index'))
+            ->assertOk()
+            ->assertSee('Student Names')
+            ->assertSee('ROG FINAL Grade')
+            ->assertSee('Live workbook view');
+
+        foreach ([
+            'student-names',
+            'attendance-record',
+            'performance-tasks',
+            'written-works',
+            'major-exams',
+            'grading-sheet-midterm',
+            'rog-midterm-grade',
+            'grading-sheet-finals',
+            'rog-final-grade',
+        ] as $sheet) {
+            $this->get(route('workbook.show', $sheet))
+                ->assertOk()
+                ->assertSee('WORKBOOK FORMULA')
+                ->assertSee($student->student_number);
+        }
+
+        $this->get(route('workbook.show', 'student-names'))
+            ->assertSee('Demo')
+            ->assertSee('Example');
+        $this->get(route('workbook.show', 'attendance-record'))
+            ->assertSee('Dec 1, 2026: Absent')
+            ->assertSee('97.22%');
+        $this->get(route('workbook.show', 'written-works'))
+            ->assertSee('Reflection paper')
+            ->assertSee('17.00 / 20.00');
+        $this->get(route('workbook.show', 'grading-sheet-midterm'))
+            ->assertSee('92.50%')
+            ->assertSee('62.75');
+
+        $this->get(route('workbook.show', 'not-a-workbook-sheet'))->assertNotFound();
+    }
+
+    private function signInAsTeacher(): User
+    {
+        $this->seed(GradebookSeeder::class);
+        $teacher = User::factory()->create();
+        $course = Course::whereNull('teacher_id')->firstOrFail();
+        $course->teacher()->associate($teacher);
+        $course->save();
+        $this->actingAs($teacher);
+
+        return $teacher;
+    }
+
+    public function test_dashboard_and_grade_report_render_for_the_instructor(): void
+    {
+        $this->signInAsTeacher();
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Class performance')
+            ->assertSee('GED 1009');
+
+        $this->get(route('grades.index'))
+            ->assertOk()
+            ->assertSee('Midterm grades')
+            ->assertSee('DEMO-0001');
+    }
+
+    public function test_student_attendance_and_assessment_screens_render(): void
+    {
+        $this->signInAsTeacher();
+
+        $this->get(route('students.index'))->assertOk()->assertSee('Class roster');
+        $this->get(route('attendance.index'))->assertOk()->assertSee('Attendance history');
+        $this->get(route('assessments.index'))->assertOk()->assertSee('Midterm written work 1');
+    }
+
+    public function test_teacher_can_open_student_and_assessment_forms_and_save_records(): void
+    {
+        $this->signInAsTeacher();
+
+        $this->get(route('students.index'))
+            ->assertOk()
+            ->assertSee('data-open-modal="add-student"', false)
+            ->assertSee('id="add-student"', false);
+
+        $this->post(route('students.store'), [
+            'student_number' => 'TEST-STUDENT-NEW',
+            'last_name' => 'Rivera',
+            'first_name' => 'Taylor',
+            'middle_initial' => 'A',
+        ])->assertRedirect(route('students.index'))
+            ->assertSessionHas('success', 'Student added to the roster.');
+
+        $this->assertDatabaseHas('students', [
+            'student_number' => 'TEST-STUDENT-NEW',
+            'last_name' => 'Rivera',
+            'first_name' => 'Taylor',
+        ]);
+
+        $this->get(route('assessments.index'))
+            ->assertOk()
+            ->assertSee('data-open-modal="new-assessment"', false)
+            ->assertSee('id="new-assessment"', false);
+
+        $response = $this->post(route('assessments.store'), [
+            'term' => 'midterm',
+            'category' => 'written',
+            'title' => 'Teacher-added assessment',
+            'max_score' => 20,
+        ]);
+
+        $assessment = Assessment::where('title', 'Teacher-added assessment')->firstOrFail();
+        $response->assertRedirect(route('assessments.index', ['term' => 'midterm', 'assessment' => $assessment->id]))
+            ->assertSessionHas('success', 'Assessment created. You can now enter student scores.');
+        $this->assertDatabaseHas('assessments', [
+            'title' => 'Teacher-added assessment',
+            'category' => 'written',
+            'max_score' => 20,
+        ]);
+    }
+
+    public function test_add_modals_reopen_after_validation_errors(): void
+    {
+        $this->signInAsTeacher();
+
+        $studentResponse = $this->from(route('students.index'))
+            ->followingRedirects()
+            ->post(route('students.store'), [
+                'student_number' => 'DEMO-0001',
+                'last_name' => 'Duplicate',
+                'first_name' => 'Student',
+            ]);
+        $studentResponse->assertOk();
+        $studentResponse->assertSee('data-open-modal="add-student"', false);
+        $this->assertMatchesRegularExpression('/<dialog[^>]*id="add-student"[^>]*data-auto-open/', $studentResponse->getContent());
+
+        $assessmentResponse = $this->from(route('assessments.index'))
+            ->followingRedirects()
+            ->post(route('assessments.store'), [
+                'term' => 'midterm',
+                'category' => 'final_output',
+                'title' => 'Invalid midterm output',
+                'max_score' => 100,
+            ]);
+        $assessmentResponse->assertOk();
+        $assessmentResponse->assertSee('data-open-modal="new-assessment"', false);
+        $this->assertMatchesRegularExpression('/<dialog[^>]*id="new-assessment"[^>]*data-auto-open/', $assessmentResponse->getContent());
+    }
+
+    public function test_duplicate_assessment_title_is_rejected_with_validation_error(): void
+    {
+        $this->signInAsTeacher();
+        $assessmentCount = Assessment::count();
+
+        $this->from(route('assessments.index'))
+            ->post(route('assessments.store'), [
+                'term' => 'midterm',
+                'category' => 'major',
+                'title' => 'Midterm written work 1',
+                'max_score' => 100,
+            ])
+            ->assertRedirect(route('assessments.index'))
+            ->assertSessionHasErrors([
+                'title' => 'The title has already been taken.',
+            ]);
+
+        $this->assertSame($assessmentCount, Assessment::count());
+    }
+
+    public function test_teacher_can_edit_student_and_assessment_details(): void
+    {
+        $this->signInAsTeacher();
+        $student = Student::where('student_number', 'DEMO-0001')->firstOrFail();
+        $assessment = Assessment::where('title', 'Midterm written work 1')->firstOrFail();
+
+        $this->get(route('students.edit', $student))
+            ->assertOk()
+            ->assertSee('Edit student details');
+
+        $this->patch(route('students.update', $student), [
+            'student_number' => 'TEST-STUDENT-EDITED',
+            'last_name' => 'Example',
+            'first_name' => 'Alex',
+            'middle_initial' => 'M',
+            'status' => 'active',
+        ])->assertRedirect(route('students.index'))
+            ->assertSessionHas('success', 'Student details updated.');
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'student_number' => 'TEST-STUDENT-EDITED',
+            'first_name' => 'Alex',
+            'middle_initial' => 'M',
+        ]);
+
+        $this->get(route('assessments.edit', $assessment))
+            ->assertOk()
+            ->assertSee('Edit assessment');
+
+        $this->patch(route('assessments.update', $assessment), [
+            'term' => 'midterm',
+            'category' => 'performance',
+            'title' => 'Revised presentation',
+            'max_score' => 100,
+        ])->assertRedirect(route('assessments.index', ['term' => 'midterm', 'assessment' => $assessment->id]))
+            ->assertSessionHas('success', 'Assessment details updated.');
+
+        $this->assertDatabaseHas('assessments', [
+            'id' => $assessment->id,
+            'category' => 'performance',
+            'title' => 'Revised presentation',
+            'max_score' => 100,
+        ]);
+    }
+
+    public function test_assessment_maximum_cannot_be_lowered_below_a_saved_score(): void
+    {
+        $this->signInAsTeacher();
+        $assessment = Assessment::where('title', 'Midterm written work 1')->firstOrFail();
+        $student = Student::where('student_number', 'DEMO-0001')->firstOrFail();
+        $assessment->scores()->updateOrCreate(
+            ['student_id' => $student->id],
+            ['score' => 9],
+        );
+
+        $this->from(route('assessments.edit', $assessment))
+            ->patch(route('assessments.update', $assessment), [
+                'term' => $assessment->term,
+                'category' => $assessment->category,
+                'title' => $assessment->title,
+                'max_score' => 8,
+            ])
+            ->assertSessionHasErrors([
+                'max_score' => 'Maximum score cannot be lower than an already saved student score.',
+            ]);
+
+        $this->assertDatabaseHas('assessments', [
+            'id' => $assessment->id,
+            'max_score' => $assessment->max_score,
+        ]);
+    }
+
+    public function test_teacher_can_update_their_own_account_details(): void
+    {
+        $teacher = $this->signInAsTeacher();
+
+        $this->patch(route('profile.update'), [
+            'name' => 'Taylor Rivera',
+            'email' => 'taylor.rivera@example.test',
+            'password' => 'A-new-secure-password-37',
+            'password_confirmation' => 'A-new-secure-password-37',
+        ])->assertRedirect()
+            ->assertSessionHas('success', 'Your account details were updated.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $teacher->id,
+            'name' => 'Taylor Rivera',
+            'email' => 'taylor.rivera@example.test',
+        ]);
+        $this->assertTrue(Hash::check('A-new-secure-password-37', $teacher->fresh()->password));
+    }
+
+    public function test_weighted_grade_calculation_uses_all_terms_and_categories(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'DEMO 101',
+            'course_title' => 'Demo Course',
+            'section' => 'DEMO 101-A',
+            'credits' => 3,
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-GRADE',
+            'last_name' => 'Example',
+            'first_name' => 'Demo',
+        ]);
+        $assessmentScores = [
+            ['term' => 'midterm', 'category' => 'written', 'max_score' => 20, 'score' => 18],
+            ['term' => 'midterm', 'category' => 'performance', 'max_score' => 30, 'score' => 24],
+            ['term' => 'midterm', 'category' => 'major', 'max_score' => 50, 'score' => 40],
+            ['term' => 'final', 'category' => 'written', 'max_score' => 20, 'score' => 16],
+            ['term' => 'final', 'category' => 'performance', 'max_score' => 30, 'score' => 24],
+            ['term' => 'final', 'category' => 'major', 'max_score' => 30, 'score' => 24],
+            ['term' => 'final', 'category' => 'final_output', 'max_score' => 20, 'score' => 16],
+        ];
+
+        foreach ($assessmentScores as $position => $data) {
+            $assessment = $course->assessments()->create([
+                'term' => $data['term'],
+                'category' => $data['category'],
+                'title' => 'Demo '.$data['term'].' '.$data['category'],
+                'max_score' => $data['max_score'],
+                'position' => $position + 1,
+            ]);
+            $assessment->scores()->create([
+                'student_id' => $student->id,
+                'score' => $data['score'],
+            ]);
+        }
+
+        $student->load(['course.assessments', 'scores.assessment']);
+
+        $result = app(GradeCalculator::class)->finalResult($student);
+
+        $this->assertEqualsWithDelta(91.5, $result['midterm']['grade'], 0.001);
+        $this->assertEqualsWithDelta(90.6, $result['final_grade'], 0.001);
+        $this->assertSame('B+', $result['letter']);
+        $this->assertSame(3.25, $result['point']);
+        $this->assertSame('Passed', $result['remarks']);
+    }
+
+    public function test_attendance_can_be_saved_and_corrected_without_duplicate_sessions(): void
+    {
+        $this->signInAsTeacher();
+        $studentIds = Student::orderBy('id')->pluck('id');
+        $date = '2026-03-18';
+
+        $this->post(route('attendance.store'), [
+            'date' => $date,
+            'absent' => [$studentIds->first()],
+        ])->assertRedirect(route('attendance.index', ['date' => $date, 'term' => 'midterm']));
+
+        $this->assertSame(1, AttendanceSession::whereDate('date', $date)->count());
+        $this->assertSame('midterm', AttendanceSession::whereDate('date', $date)->value('term'));
+        $this->assertSame(42, AttendanceEntry::where('attendance_session_id', AttendanceSession::first()->id)->count());
+        $this->assertDatabaseHas('attendance_entries', [
+            'student_id' => $studentIds->first(),
+            'is_absent' => true,
+        ]);
+
+        $this->post(route('attendance.store'), ['date' => $date, 'term' => 'midterm', 'absent' => []])
+            ->assertRedirect(route('attendance.index', ['date' => $date, 'term' => 'midterm']))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'Attendance saved for 0 absent students.');
+
+        $this->assertSame(1, AttendanceSession::whereDate('date', $date)->count());
+        $this->assertDatabaseHas('attendance_entries', [
+            'student_id' => $studentIds->first(),
+            'is_absent' => false,
+        ]);
+    }
+
+    public function test_attendance_register_separates_terms_and_applies_workbook_percentages(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'ENTREP 102',
+            'course_title' => 'Entrepreneurship',
+            'section' => 'ENTREP 102-A',
+            'credits' => 3,
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-ATTENDANCE',
+            'last_name' => 'Santos',
+            'first_name' => 'Alex',
+        ]);
+        $this->actingAs($teacher);
+
+        $this->post(route('attendance.store'), [
+            'date' => '2026-03-18',
+            'term' => 'midterm',
+            'absent' => [$student->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->post(route('attendance.store'), [
+            'date' => '2026-06-18',
+            'term' => 'final',
+            'absent' => [$student->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->get(route('attendance.index', ['date' => '2026-06-18', 'term' => 'final']))
+            ->assertOk()
+            ->assertSee('94.44%')
+            ->assertSee('97.22%');
+    }
+
+    public function test_assessment_scores_are_persisted_and_reject_values_above_maximum(): void
+    {
+        $this->signInAsTeacher();
+        $assessment = Assessment::where('title', 'Midterm written work 1')->firstOrFail();
+        $student = Student::where('student_number', 'DEMO-0001')->firstOrFail();
+
+        $this->post(route('assessments.scores', $assessment), [
+            'scores' => [$student->id => '8.5'],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('student_scores', [
+            'student_id' => $student->id,
+            'assessment_id' => $assessment->id,
+            'score' => 8.5,
+        ]);
+
+        $this->post(route('assessments.scores', $assessment), [
+            'scores' => [$student->id => '11'],
+        ])->assertSessionHasErrors('scores.'.$student->id);
+    }
+
+    public function test_guest_is_redirected_to_sign_in_before_opening_class_records(): void
+    {
+        auth()->logout();
+
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_instructor_can_sign_in_with_their_account(): void
+    {
+        auth()->logout();
+        $this->seed(GradebookSeeder::class);
+        $user = User::factory()->create([
+            'email' => 'instructor@example.test',
+            'password' => Hash::make('a-strong-instructor-password'),
+        ]);
+        $course = Course::whereNull('teacher_id')->firstOrFail();
+        $course->teacher()->associate($user);
+        $course->save();
+
+        $this->post(route('login.store'), [
+            'email' => 'instructor@example.test',
+            'password' => 'a-strong-instructor-password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_roster_status_updates_are_reflected_in_the_grade_report(): void
+    {
+        $this->signInAsTeacher();
+        $student = Student::where('student_number', 'DEMO-0001')->firstOrFail();
+
+        $this->patch(route('students.status', $student), ['status' => 'dropped'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'status' => 'dropped',
+        ]);
+        $this->get(route('grades.index'))->assertSee('Dropped');
+    }
+}

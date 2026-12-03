@@ -1,0 +1,2877 @@
+{
+    "course": {
+        "semester": "1st Semester",
+        "academic_year": "2026–2027",
+        "course_code": "GED 1009",
+        "course_title": "Life and Works of Rizal",
+        "section": "ENTREP 102",
+        "schedule": "MTH · 7:00–8:30 AM",
+        "credits": 3,
+        "room": "102",
+        "department": "IABME",
+        "instructor": "Demo Instructor"
+    },
+    "students": [
+        {
+            "student_number": "DEMO-0001",
+            "last_name": "Student 001",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0002",
+            "last_name": "Student 002",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0003",
+            "last_name": "Student 003",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0004",
+            "last_name": "Student 004",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0005",
+            "last_name": "Student 005",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0006",
+            "last_name": "Student 006",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0007",
+            "last_name": "Student 007",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0008",
+            "last_name": "Student 008",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0009",
+            "last_name": "Student 009",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0010",
+            "last_name": "Student 010",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0011",
+            "last_name": "Student 011",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0012",
+            "last_name": "Student 012",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0013",
+            "last_name": "Student 013",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0014",
+            "last_name": "Student 014",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0015",
+            "last_name": "Student 015",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0016",
+            "last_name": "Student 016",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0017",
+            "last_name": "Student 017",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0018",
+            "last_name": "Student 018",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0019",
+            "last_name": "Student 019",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0020",
+            "last_name": "Student 020",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0021",
+            "last_name": "Student 021",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0022",
+            "last_name": "Student 022",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0023",
+            "last_name": "Student 023",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0024",
+            "last_name": "Student 024",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0025",
+            "last_name": "Student 025",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0026",
+            "last_name": "Student 026",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0027",
+            "last_name": "Student 027",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0028",
+            "last_name": "Student 028",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0029",
+            "last_name": "Student 029",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0030",
+            "last_name": "Student 030",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0031",
+            "last_name": "Student 031",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0032",
+            "last_name": "Student 032",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0033",
+            "last_name": "Student 033",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0034",
+            "last_name": "Student 034",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0035",
+            "last_name": "Student 035",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0036",
+            "last_name": "Student 036",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0037",
+            "last_name": "Student 037",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0038",
+            "last_name": "Student 038",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0039",
+            "last_name": "Student 039",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0040",
+            "last_name": "Student 040",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0041",
+            "last_name": "Student 041",
+            "first_name": "Demo",
+            "middle_initial": ""
+        },
+        {
+            "student_number": "DEMO-0042",
+            "last_name": "Student 042",
+            "first_name": "Demo",
+            "middle_initial": ""
+        }
+    ],
+    "assessments": [
+        {
+            "term": "midterm",
+            "category": "written",
+            "title": "Midterm written work 1",
+            "max_score": 10.0,
+            "position": 1
+        },
+        {
+            "term": "midterm",
+            "category": "written",
+            "title": "Midterm written work 2",
+            "max_score": 10.0,
+            "position": 2
+        },
+        {
+            "term": "midterm",
+            "category": "written",
+            "title": "Midterm written work 3",
+            "max_score": 15.0,
+            "position": 3
+        },
+        {
+            "term": "midterm",
+            "category": "written",
+            "title": "Midterm written work 4",
+            "max_score": 10.0,
+            "position": 4
+        },
+        {
+            "term": "final",
+            "category": "written",
+            "title": "Final written work 1",
+            "max_score": 20.0,
+            "position": 5
+        },
+        {
+            "term": "final",
+            "category": "written",
+            "title": "Final written work 2",
+            "max_score": 10.0,
+            "position": 6
+        },
+        {
+            "term": "final",
+            "category": "written",
+            "title": "Final written work 3",
+            "max_score": 10.0,
+            "position": 7
+        },
+        {
+            "term": "final",
+            "category": "written",
+            "title": "Final written work 4",
+            "max_score": 20.0,
+            "position": 8
+        },
+        {
+            "term": "midterm",
+            "category": "performance",
+            "title": "Midterm performance task 1",
+            "max_score": 100.0,
+            "position": 9
+        },
+        {
+            "term": "final",
+            "category": "performance",
+            "title": "Final performance task 1",
+            "max_score": 50.0,
+            "position": 10
+        },
+        {
+            "term": "final",
+            "category": "performance",
+            "title": "Final performance task 2",
+            "max_score": 50.0,
+            "position": 11
+        },
+        {
+            "term": "final",
+            "category": "performance",
+            "title": "Final performance task 3",
+            "max_score": 50.0,
+            "position": 12
+        },
+        {
+            "term": "midterm",
+            "category": "major",
+            "title": "Midterm major exam",
+            "max_score": 100.0,
+            "position": 13
+        },
+        {
+            "term": "final",
+            "category": "major",
+            "title": "Final major exam",
+            "max_score": 100.0,
+            "position": 14
+        },
+        {
+            "term": "final",
+            "category": "final_output",
+            "title": "Final output",
+            "max_score": 25.0,
+            "position": 15
+        }
+    ],
+    "scores": [
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Midterm written work 1",
+            "score": 5.8
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Midterm written work 3",
+            "score": 9.45
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final written work 3",
+            "score": 6.6
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Midterm performance task 1",
+            "score": 85.0
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final written work 2",
+            "score": 9.4
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.0
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final major exam",
+            "score": 84.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Midterm major exam",
+            "score": 88.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final performance task 3",
+            "score": 32.0
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.8
+        },
+        {
+            "student_number": "DEMO-0023",
+            "assessment_title": "Final performance task 2",
+            "score": 29.5
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Final written work 4",
+            "score": 11.6
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.7
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final performance task 2",
+            "score": 30.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Midterm written work 2",
+            "score": 5.8
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Midterm major exam",
+            "score": 57.0
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final major exam",
+            "score": 75.0
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final written work 2",
+            "score": 8.4
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final performance task 2",
+            "score": 46.5
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final performance task 2",
+            "score": 43.5
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Final output",
+            "score": 18.25
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.7
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.65
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Final major exam",
+            "score": 65.0
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final performance task 2",
+            "score": 40.0
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final performance task 3",
+            "score": 40.0
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Midterm written work 3",
+            "score": 14.1
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final performance task 2",
+            "score": 38.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Midterm performance task 1",
+            "score": 61.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final performance task 2",
+            "score": 27.5
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final performance task 3",
+            "score": 42.5
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final output",
+            "score": 20.25
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Midterm performance task 1",
+            "score": 57.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final written work 4",
+            "score": 12.6
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final major exam",
+            "score": 88.0
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final performance task 1",
+            "score": 36.0
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final written work 1",
+            "score": 18.6
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final performance task 2",
+            "score": 43.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Midterm major exam",
+            "score": 73.0
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final written work 1",
+            "score": 18.8
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.0
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final written work 2",
+            "score": 5.8
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.95
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final written work 4",
+            "score": 12.2
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Midterm performance task 1",
+            "score": 88.0
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final performance task 3",
+            "score": 30.5
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Final written work 2",
+            "score": 8.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final major exam",
+            "score": 94.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final written work 3",
+            "score": 6.3
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final performance task 1",
+            "score": 34.5
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Final major exam",
+            "score": 89.0
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.2
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Midterm written work 3",
+            "score": 13.8
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final written work 4",
+            "score": 16.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final performance task 1",
+            "score": 44.5
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final performance task 3",
+            "score": 32.5
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final written work 2",
+            "score": 9.3
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Midterm written work 1",
+            "score": 9.4
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final output",
+            "score": 23.25
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Midterm written work 2",
+            "score": 5.7
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final performance task 1",
+            "score": 32.0
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final major exam",
+            "score": 92.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final performance task 3",
+            "score": 37.5
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final written work 4",
+            "score": 18.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final performance task 1",
+            "score": 37.0
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Final written work 4",
+            "score": 12.4
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final performance task 3",
+            "score": 31.0
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final performance task 1",
+            "score": 28.5
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Midterm performance task 1",
+            "score": 55.0
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final performance task 3",
+            "score": 46.5
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Final written work 3",
+            "score": 8.2
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.9
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final output",
+            "score": 21.5
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Midterm major exam",
+            "score": 91.0
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final written work 3",
+            "score": 7.2
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Final written work 3",
+            "score": 8.6
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Final written work 3",
+            "score": 8.4
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Midterm written work 4",
+            "score": 8.3
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final written work 4",
+            "score": 15.4
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final written work 4",
+            "score": 15.0
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.8
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Midterm performance task 1",
+            "score": 90.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final written work 1",
+            "score": 16.6
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final performance task 3",
+            "score": 45.5
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.7
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Midterm major exam",
+            "score": 61.0
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final output",
+            "score": 22.5
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.6
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final written work 1",
+            "score": 11.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final performance task 2",
+            "score": 37.5
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.1
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Midterm performance task 1",
+            "score": 94.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final performance task 2",
+            "score": 40.5
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Midterm written work 3",
+            "score": 9.75
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Midterm performance task 1",
+            "score": 93.0
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.6
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.6
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.4
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final output",
+            "score": 22.75
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Midterm major exam",
+            "score": 90.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.5
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Midterm written work 4",
+            "score": 5.8
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final written work 1",
+            "score": 13.2
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final performance task 1",
+            "score": 33.5
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Final written work 1",
+            "score": 18.4
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Midterm performance task 1",
+            "score": 79.0
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Midterm performance task 1",
+            "score": 71.0
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.3
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Midterm performance task 1",
+            "score": 59.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Final performance task 1",
+            "score": 40.5
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Final output",
+            "score": 17.25
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final performance task 1",
+            "score": 29.0
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final written work 3",
+            "score": 8.8
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.0
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Midterm major exam",
+            "score": 75.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final performance task 1",
+            "score": 41.0
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Midterm written work 4",
+            "score": 8.6
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final performance task 3",
+            "score": 38.5
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final written work 4",
+            "score": 17.4
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final major exam",
+            "score": 87.0
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final major exam",
+            "score": 70.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final performance task 3",
+            "score": 30.0
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Midterm written work 4",
+            "score": 9.4
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Final written work 4",
+            "score": 14.8
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Midterm major exam",
+            "score": 70.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Midterm written work 2",
+            "score": 9.4
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final written work 2",
+            "score": 8.3
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final performance task 2",
+            "score": 41.0
+        },
+        {
+            "student_number": "DEMO-0023",
+            "assessment_title": "Final written work 1",
+            "score": 12.2
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Midterm written work 3",
+            "score": 11.7
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final written work 4",
+            "score": 16.2
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Midterm major exam",
+            "score": 89.0
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Final written work 2",
+            "score": 6.5
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final performance task 3",
+            "score": 47.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final performance task 2",
+            "score": 31.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Midterm performance task 1",
+            "score": 68.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final performance task 3",
+            "score": 44.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final written work 2",
+            "score": 7.7
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final performance task 2",
+            "score": 42.0
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.5
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.0
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Midterm major exam",
+            "score": 58.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final written work 4",
+            "score": 11.2
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Midterm written work 1",
+            "score": 5.7
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Final performance task 1",
+            "score": 38.5
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Midterm written work 3",
+            "score": 12.15
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final written work 4",
+            "score": 18.4
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final written work 4",
+            "score": 17.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Final performance task 2",
+            "score": 47.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final performance task 2",
+            "score": 45.5
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Final performance task 1",
+            "score": 46.0
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final written work 4",
+            "score": 13.6
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final performance task 1",
+            "score": 29.5
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final written work 2",
+            "score": 8.6
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final performance task 2",
+            "score": 44.0
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final output",
+            "score": 14.0
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final written work 1",
+            "score": 11.4
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.2
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final output",
+            "score": 15.25
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Midterm written work 3",
+            "score": 12.3
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Final written work 2",
+            "score": 7.1
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Midterm written work 3",
+            "score": 8.85
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Midterm written work 2",
+            "score": 9.0
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.8
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final written work 2",
+            "score": 6.7
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final output",
+            "score": 16.75
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final major exam",
+            "score": 77.0
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final written work 3",
+            "score": 9.2
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Final performance task 3",
+            "score": 37.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Midterm written work 4",
+            "score": 8.0
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final performance task 2",
+            "score": 34.5
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Midterm written work 4",
+            "score": 5.5
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final major exam",
+            "score": 76.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Midterm written work 1",
+            "score": 9.2
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final major exam",
+            "score": 79.0
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final written work 2",
+            "score": 7.8
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final written work 4",
+            "score": 12.8
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final performance task 2",
+            "score": 38.5
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.1
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final major exam",
+            "score": 82.0
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final written work 2",
+            "score": 6.0
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final output",
+            "score": 15.0
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.5
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Midterm major exam",
+            "score": 94.0
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final performance task 2",
+            "score": 36.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.4
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final written work 2",
+            "score": 7.0
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final written work 4",
+            "score": 18.8
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Final major exam",
+            "score": 64.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.05
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final major exam",
+            "score": 73.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Midterm major exam",
+            "score": 67.0
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.6
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final performance task 2",
+            "score": 39.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final written work 3",
+            "score": 7.5
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Final written work 1",
+            "score": 12.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final output",
+            "score": 21.75
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Final performance task 1",
+            "score": 41.5
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final written work 2",
+            "score": 5.5
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.6
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Final performance task 2",
+            "score": 36.5
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final written work 1",
+            "score": 16.4
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final performance task 1",
+            "score": 30.5
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Midterm major exam",
+            "score": 79.0
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Midterm major exam",
+            "score": 55.0
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Midterm written work 2",
+            "score": 9.1
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Midterm performance task 1",
+            "score": 87.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Midterm major exam",
+            "score": 77.0
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final written work 1",
+            "score": 14.8
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final performance task 3",
+            "score": 28.5
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final performance task 3",
+            "score": 29.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final written work 1",
+            "score": 15.4
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Midterm written work 3",
+            "score": 8.25
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final output",
+            "score": 20.75
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final output",
+            "score": 20.0
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final output",
+            "score": 14.25
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.5
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.2
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Final major exam",
+            "score": 56.0
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final performance task 2",
+            "score": 31.5
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Midterm major exam",
+            "score": 92.0
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Midterm major exam",
+            "score": 82.0
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Final written work 3",
+            "score": 9.4
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.2
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Midterm written work 1",
+            "score": 5.5
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Midterm major exam",
+            "score": 84.0
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.3
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final written work 1",
+            "score": 17.0
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final performance task 3",
+            "score": 43.5
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Final written work 3",
+            "score": 8.5
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.4
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Midterm written work 1",
+            "score": 9.1
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.8
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.8
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.7
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final performance task 1",
+            "score": 31.0
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final performance task 3",
+            "score": 27.5
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Midterm written work 3",
+            "score": 13.2
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Midterm performance task 1",
+            "score": 86.0
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final output",
+            "score": 16.25
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Midterm major exam",
+            "score": 59.0
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final written work 4",
+            "score": 15.6
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final written work 2",
+            "score": 8.2
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final written work 4",
+            "score": 13.8
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Midterm written work 4",
+            "score": 9.2
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Midterm written work 3",
+            "score": 8.55
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.5
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Final performance task 2",
+            "score": 29.0
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final performance task 2",
+            "score": 44.5
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final written work 4",
+            "score": 16.6
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Midterm performance task 1",
+            "score": 58.0
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final written work 3",
+            "score": 5.7
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Midterm written work 3",
+            "score": 12.75
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.1
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Final written work 2",
+            "score": 7.3
+        },
+        {
+            "student_number": "DEMO-0023",
+            "assessment_title": "Midterm major exam",
+            "score": 85.0
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final written work 2",
+            "score": 6.1
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Midterm written work 1",
+            "score": 5.5
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final written work 3",
+            "score": 6.8
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Midterm performance task 1",
+            "score": 67.0
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final performance task 2",
+            "score": 41.5
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final performance task 2",
+            "score": 46.0
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final output",
+            "score": 20.5
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final written work 1",
+            "score": 15.6
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final performance task 1",
+            "score": 37.5
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final written work 2",
+            "score": 6.3
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final performance task 3",
+            "score": 41.5
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.9
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Midterm major exam",
+            "score": 81.0
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.3
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Final output",
+            "score": 19.25
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final performance task 1",
+            "score": 38.0
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final written work 2",
+            "score": 6.4
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final written work 2",
+            "score": 8.9
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Midterm performance task 1",
+            "score": 62.0
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final performance task 3",
+            "score": 42.5
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final performance task 1",
+            "score": 45.0
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.3
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final written work 3",
+            "score": 5.5
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final written work 4",
+            "score": 16.8
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final written work 3",
+            "score": 7.9
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final performance task 1",
+            "score": 39.5
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Final written work 2",
+            "score": 7.6
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Midterm written work 4",
+            "score": 9.0
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Midterm major exam",
+            "score": 74.0
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Midterm written work 3",
+            "score": 8.7
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final performance task 3",
+            "score": 28.0
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final performance task 1",
+            "score": 40.0
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.1
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final output",
+            "score": 22.0
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final performance task 1",
+            "score": 36.5
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.1
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final written work 1",
+            "score": 15.8
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final output",
+            "score": 19.75
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Midterm written work 4",
+            "score": 9.1
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Final performance task 2",
+            "score": 28.0
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.3
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.3
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final performance task 1",
+            "score": 31.5
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final written work 1",
+            "score": 13.8
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Midterm performance task 1",
+            "score": 74.0
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final written work 3",
+            "score": 6.4
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final written work 4",
+            "score": 14.2
+        },
+        {
+            "student_number": "DEMO-0023",
+            "assessment_title": "Final written work 3",
+            "score": 8.7
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Midterm major exam",
+            "score": 56.0
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Midterm performance task 1",
+            "score": 66.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Midterm written work 1",
+            "score": 6.5
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final output",
+            "score": 18.0
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Midterm major exam",
+            "score": 65.0
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final major exam",
+            "score": 67.0
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final written work 3",
+            "score": 7.4
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final performance task 3",
+            "score": 36.5
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final written work 4",
+            "score": 18.6
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.1
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Midterm written work 2",
+            "score": 5.5
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final written work 2",
+            "score": 8.7
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Midterm major exam",
+            "score": 58.0
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final major exam",
+            "score": 71.0
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final performance task 1",
+            "score": 28.0
+        },
+        {
+            "student_number": "DEMO-0023",
+            "assessment_title": "Midterm performance task 1",
+            "score": 73.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final major exam",
+            "score": 61.0
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.6
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final written work 2",
+            "score": 8.7
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final performance task 2",
+            "score": 35.0
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final performance task 2",
+            "score": 32.0
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Midterm written work 3",
+            "score": 12.9
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final major exam",
+            "score": 81.0
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Midterm performance task 1",
+            "score": 91.0
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Midterm major exam",
+            "score": 83.0
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Midterm major exam",
+            "score": 93.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Midterm major exam",
+            "score": 80.0
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final written work 3",
+            "score": 6.7
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Midterm major exam",
+            "score": 71.0
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final written work 3",
+            "score": 7.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final performance task 3",
+            "score": 34.0
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.3
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final output",
+            "score": 21.0
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final written work 2",
+            "score": 9.1
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final written work 4",
+            "score": 15.8
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Midterm written work 3",
+            "score": 9.3
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.7
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final written work 2",
+            "score": 5.9
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final performance task 2",
+            "score": 34.0
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Final performance task 2",
+            "score": 32.5
+        },
+        {
+            "student_number": "DEMO-0023",
+            "assessment_title": "Final performance task 3",
+            "score": 36.0
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Final major exam",
+            "score": 64.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final major exam",
+            "score": 74.0
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final written work 1",
+            "score": 16.2
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Midterm major exam",
+            "score": 86.0
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final written work 4",
+            "score": 15.2
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Midterm written work 4",
+            "score": 9.4
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Midterm performance task 1",
+            "score": 69.0
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final output",
+            "score": 14.5
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.9
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.7
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Midterm written work 3",
+            "score": 8.4
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Final major exam",
+            "score": 55.0
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final written work 1",
+            "score": 15.2
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final written work 1",
+            "score": 17.4
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final written work 2",
+            "score": 7.9
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Midterm written work 1",
+            "score": 9.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final output",
+            "score": 14.75
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Midterm performance task 1",
+            "score": 79.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Final performance task 3",
+            "score": 33.5
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Midterm performance task 1",
+            "score": 65.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final written work 3",
+            "score": 9.0
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.4
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final major exam",
+            "score": 71.0
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Midterm written work 3",
+            "score": 11.1
+        },
+        {
+            "student_number": "DEMO-0001",
+            "assessment_title": "Final written work 3",
+            "score": 9.3
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Midterm performance task 1",
+            "score": 63.0
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.2
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Midterm performance task 1",
+            "score": 83.0
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final written work 3",
+            "score": 6.2
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final performance task 1",
+            "score": 39.0
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final written work 4",
+            "score": 17.6
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Midterm performance task 1",
+            "score": 81.0
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Final major exam",
+            "score": 60.0
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final performance task 1",
+            "score": 47.0
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final written work 3",
+            "score": 6.5
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final written work 3",
+            "score": 8.0
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Final performance task 1",
+            "score": 46.5
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final performance task 3",
+            "score": 38.0
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.9
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Final performance task 1",
+            "score": 46.0
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Final written work 1",
+            "score": 16.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final major exam",
+            "score": 80.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.4
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.7
+        },
+        {
+            "student_number": "DEMO-0027",
+            "assessment_title": "Final major exam",
+            "score": 86.0
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final written work 3",
+            "score": 5.9
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.8
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final written work 1",
+            "score": 17.6
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Final written work 4",
+            "score": 17.2
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Final written work 1",
+            "score": 15.0
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Midterm written work 3",
+            "score": 13.95
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Midterm written work 2",
+            "score": 8.7
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final written work 1",
+            "score": 14.8
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final output",
+            "score": 23.5
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.1
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final written work 1",
+            "score": 12.4
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final major exam",
+            "score": 83.0
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Midterm written work 2",
+            "score": 5.9
+        },
+        {
+            "student_number": "DEMO-0038",
+            "assessment_title": "Final performance task 1",
+            "score": 35.5
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final performance task 1",
+            "score": 29.5
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Final performance task 2",
+            "score": 37.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Midterm written work 4",
+            "score": 8.4
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Midterm written work 1",
+            "score": 5.6
+        },
+        {
+            "student_number": "DEMO-0040",
+            "assessment_title": "Final written work 4",
+            "score": 11.8
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Final performance task 3",
+            "score": 44.5
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Midterm major exam",
+            "score": 63.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final written work 4",
+            "score": 16.4
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final written work 1",
+            "score": 14.4
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Midterm performance task 1",
+            "score": 78.0
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final performance task 2",
+            "score": 36.0
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final performance task 1",
+            "score": 33.0
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final written work 1",
+            "score": 13.0
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final written work 2",
+            "score": 6.6
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Midterm performance task 1",
+            "score": 80.0
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final written work 3",
+            "score": 7.6
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.2
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Midterm written work 3",
+            "score": 13.2
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Midterm performance task 1",
+            "score": 64.0
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Final written work 4",
+            "score": 11.4
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final major exam",
+            "score": 63.0
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.5
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final performance task 3",
+            "score": 41.0
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Final written work 4",
+            "score": 14.6
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Final performance task 1",
+            "score": 42.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.0
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final written work 3",
+            "score": 5.6
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Midterm major exam",
+            "score": 60.0
+        },
+        {
+            "student_number": "DEMO-0022",
+            "assessment_title": "Final major exam",
+            "score": 91.0
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Midterm written work 4",
+            "score": 5.7
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Midterm major exam",
+            "score": 66.0
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Midterm written work 4",
+            "score": 7.1
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Final major exam",
+            "score": 85.0
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.35
+        },
+        {
+            "student_number": "DEMO-0015",
+            "assessment_title": "Final performance task 1",
+            "score": 35.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Midterm written work 1",
+            "score": 8.4
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Final written work 3",
+            "score": 7.8
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Final output",
+            "score": 19.0
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final written work 4",
+            "score": 14.4
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final output",
+            "score": 18.75
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Final written work 1",
+            "score": 18.2
+        },
+        {
+            "student_number": "DEMO-0004",
+            "assessment_title": "Midterm major exam",
+            "score": 72.0
+        },
+        {
+            "student_number": "DEMO-0009",
+            "assessment_title": "Final written work 2",
+            "score": 5.6
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.5
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final major exam",
+            "score": 59.0
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Final output",
+            "score": 18.5
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Final performance task 1",
+            "score": 30.0
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final performance task 3",
+            "score": 46.0
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Final written work 2",
+            "score": 8.1
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Final written work 2",
+            "score": 8.5
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.9
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Midterm written work 3",
+            "score": 10.5
+        },
+        {
+            "student_number": "DEMO-0033",
+            "assessment_title": "Midterm written work 1",
+            "score": 7.9
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Final written work 1",
+            "score": 12.6
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Final written work 4",
+            "score": 18.2
+        },
+        {
+            "student_number": "DEMO-0034",
+            "assessment_title": "Midterm written work 4",
+            "score": 8.5
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Final performance task 3",
+            "score": 33.0
+        },
+        {
+            "student_number": "DEMO-0042",
+            "assessment_title": "Final written work 3",
+            "score": 6.0
+        },
+        {
+            "student_number": "DEMO-0020",
+            "assessment_title": "Midterm performance task 1",
+            "score": 92.0
+        },
+        {
+            "student_number": "DEMO-0008",
+            "assessment_title": "Midterm written work 4",
+            "score": 6.3
+        },
+        {
+            "student_number": "DEMO-0003",
+            "assessment_title": "Final performance task 2",
+            "score": 39.5
+        },
+        {
+            "student_number": "DEMO-0017",
+            "assessment_title": "Final performance task 3",
+            "score": 35.0
+        },
+        {
+            "student_number": "DEMO-0032",
+            "assessment_title": "Final written work 2",
+            "score": 5.7
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Midterm performance task 1",
+            "score": 89.0
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Final major exam",
+            "score": 72.0
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Midterm written work 3",
+            "score": 12.15
+        },
+        {
+            "student_number": "DEMO-0037",
+            "assessment_title": "Final written work 2",
+            "score": 9.2
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Midterm written work 2",
+            "score": 9.3
+        },
+        {
+            "student_number": "DEMO-0024",
+            "assessment_title": "Final performance task 2",
+            "score": 33.0
+        },
+        {
+            "student_number": "DEMO-0035",
+            "assessment_title": "Final written work 3",
+            "score": 9.1
+        },
+        {
+            "student_number": "DEMO-0021",
+            "assessment_title": "Midterm written work 3",
+            "score": 9.15
+        },
+        {
+            "student_number": "DEMO-0002",
+            "assessment_title": "Midterm performance task 1",
+            "score": 86.0
+        },
+        {
+            "student_number": "DEMO-0014",
+            "assessment_title": "Midterm major exam",
+            "score": 62.0
+        },
+        {
+            "student_number": "DEMO-0016",
+            "assessment_title": "Midterm major exam",
+            "score": 76.0
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Midterm written work 2",
+            "score": 7.6
+        },
+        {
+            "student_number": "DEMO-0011",
+            "assessment_title": "Final written work 3",
+            "score": 8.3
+        },
+        {
+            "student_number": "DEMO-0018",
+            "assessment_title": "Midterm written work 4",
+            "score": 9.3
+        },
+        {
+            "student_number": "DEMO-0005",
+            "assessment_title": "Midterm written work 4",
+            "score": 8.2
+        },
+        {
+            "student_number": "DEMO-0025",
+            "assessment_title": "Midterm written work 3",
+            "score": 13.35
+        },
+        {
+            "student_number": "DEMO-0007",
+            "assessment_title": "Final performance task 2",
+            "score": 33.5
+        },
+        {
+            "student_number": "DEMO-0026",
+            "assessment_title": "Final output",
+            "score": 23.0
+        },
+        {
+            "student_number": "DEMO-0030",
+            "assessment_title": "Final performance task 1",
+            "score": 27.5
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Midterm written work 2",
+            "score": 6.8
+        },
+        {
+            "student_number": "DEMO-0006",
+            "assessment_title": "Final written work 2",
+            "score": 7.5
+        },
+        {
+            "student_number": "DEMO-0029",
+            "assessment_title": "Midterm written work 3",
+            "score": 11.55
+        },
+        {
+            "student_number": "DEMO-0010",
+            "assessment_title": "Final written work 4",
+            "score": 17.8
+        },
+        {
+            "student_number": "DEMO-0019",
+            "assessment_title": "Final written work 1",
+            "score": 14.6
+        },
+        {
+            "student_number": "DEMO-0031",
+            "assessment_title": "Final written work 2",
+            "score": 9.0
+        },
+        {
+            "student_number": "DEMO-0036",
+            "assessment_title": "Midterm performance task 1",
+            "score": 84.0
+        },
+        {
+            "student_number": "DEMO-0028",
+            "assessment_title": "Final written work 1",
+            "score": 11.2
+        },
+        {
+            "student_number": "DEMO-0041",
+            "assessment_title": "Final written work 1",
+            "score": 13.4
+        },
+        {
+            "student_number": "DEMO-0039",
+            "assessment_title": "Final output",
+            "score": 15.75
+        },
+        {
+            "student_number": "DEMO-0013",
+            "assessment_title": "Final written work 1",
+            "score": 14.2
+        },
+        {
+            "student_number": "DEMO-0012",
+            "assessment_title": "Midterm performance task 1",
+            "score": 76.0
+        }
+    ]
+}
