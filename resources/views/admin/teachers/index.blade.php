@@ -4,6 +4,7 @@
 @section('eyebrow', $isAdmin ? 'Teachers' : 'Teacher records')
 
 @section('content')
+    {{-- Present role-specific context and expose account creation only to admins. --}}
     <section class="page-heading-row">
         <div>
             <span class="eyebrow">{{ $isAdmin ? 'ADMINISTRATION' : ($isProgramHead ? 'PROGRAM HEAD' : 'REGISTRAR') }}</span>
@@ -24,6 +25,7 @@
     </section>
 
     @if ($isAdmin)
+        {{-- Keep the account form in a modal and reopen it after validation or a create request. --}}
         <dialog class="app-modal modal-wide" id="create-teacher-account" aria-labelledby="teacher-modal-title" @if (request()->boolean('create') || $errors->any()) data-auto-open @endif>
             <div class="modal-header">
                 <div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h2 id="teacher-modal-title">Create an account</h2><p class="muted">Choose a role and enter the account details.</p></div>
@@ -35,6 +37,7 @@
             </div>
         </dialog>
 
+        {{-- Summarize the admin-managed accounts above the teacher directory. --}}
         <section class="admin-stat-grid">
             <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">T</span><div><small>TEACHERS</small><strong>{{ $teacherCount }}</strong><span>Teacher workspaces</span></div></article>
             <article class="admin-stat-card"><span class="admin-stat-mark icon-mint">P</span><div><small>PROGRAM HEADS</small><strong>{{ $programHeads->count() }}</strong><span>Read-only teacher monitors</span></div></article>
@@ -42,6 +45,7 @@
         </section>
     @endif
 
+    {{-- Search and browse the teacher records visible to the current role. --}}
     <section class="panel admin-teacher-list">
         <div class="panel-toolbar">
             <div><strong class="panel-title">{{ $isAdmin ? 'Teacher directory' : ($isProgramHead ? 'Your assigned teachers' : 'All teachers') }}</strong><span class="record-count">{{ $teachers->total() }} matching {{ \Illuminate\Support\Str::plural('account', $teachers->total()) }}</span></div>
@@ -56,6 +60,7 @@
                 <thead><tr><th>TEACHER</th><th>PROGRAM HEAD</th><th>COURSES</th><th>SECTIONS</th><th>STUDENTS</th><th>ASSESSMENTS</th><th>ATTENDANCE</th><th></th></tr></thead>
                 <tbody>
                 @forelse ($teachers as $teacher)
+                    {{-- Show each teacher's course totals and link to their scoped records. --}}
                     <tr>
                         <td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($teacher->name, 0, 2)) }}</span><span><strong>{{ $teacher->name }}</strong><small>{{ $teacher->email }}</small></span></div></td>
                         <td>{{ $teacher->programHead?->name ?? 'Unassigned' }}</td>
@@ -67,6 +72,7 @@
                         <td><a class="button button-small button-light" href="{{ route($showRoute, $teacher) }}">View records <span>→</span></a></td>
                     </tr>
                 @empty
+                    {{-- Explain whether the directory is empty because of search or access scope. --}}
                     <tr><td class="empty-state" colspan="8">
                         @if ($search !== '')
                             No teachers match your search.
@@ -80,10 +86,12 @@
                 </tbody>
             </table>
         </div>
+        {{-- Render pagination only when the directory has multiple pages. --}}
         @if ($teachers->hasPages())<div class="pagination-wrap">{{ $teachers->links() }}</div>@endif
     </section>
 
     @if ($isAdmin)
+        {{-- List read-only oversight accounts separately from teacher workspaces. --}}
         <section class="panel admin-record-panel">
             <div class="panel-toolbar">
                 <div><strong class="panel-title">Program heads and registrars</strong><span class="record-count">Read-only oversight roles</span></div>
@@ -93,12 +101,15 @@
                     <thead><tr><th>ACCOUNT</th><th>ROLE</th><th>TEACHERS ASSIGNED</th></tr></thead>
                     <tbody>
                     @forelse ($programHeads as $programHead)
+                        {{-- Program heads are scoped to the teachers assigned to them. --}}
                         <tr><td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($programHead->name, 0, 2)) }}</span><span><strong>{{ $programHead->name }}</strong><small>{{ $programHead->email }}</small></span></div></td><td>Program head</td><td>{{ $programHead->managed_teachers_count }}</td></tr>
                     @empty
                     @endforelse
+                    {{-- Registrars can review records across all teacher accounts. --}}
                     @foreach ($registrars as $registrar)
                         <tr><td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($registrar->name, 0, 2)) }}</span><span><strong>{{ $registrar->name }}</strong><small>{{ $registrar->email }}</small></span></div></td><td>Registrar</td><td>All teachers</td></tr>
                     @endforeach
+                    {{-- Provide an explicit empty state when neither oversight role exists. --}}
                     @if ($programHeads->isEmpty() && $registrars->isEmpty())
                         <tr><td class="empty-state" colspan="3">No program head or registrar accounts yet. Create one using the account button.</td></tr>
                     @endif
@@ -107,6 +118,7 @@
             </div>
         </section>
 
+        {{-- Alert admins when imported course data still needs a teacher assignment. --}}
         @if ($unassignedCourses->isNotEmpty())
             <div class="admin-hint"><span class="info-mark">i</span><span><strong>Imported class data is waiting to be assigned.</strong> Create a teacher account and select the existing workbook course so its students, scores, and attendance stay together.</span></div>
         @endif
