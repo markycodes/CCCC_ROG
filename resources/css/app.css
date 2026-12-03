@@ -3671,6 +3671,93 @@ h3 {
     text-transform: uppercase;
 }
 
+.workbook-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.workbook-heading-actions .button svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.app-modal.pdf-preview-modal[open] {
+    display: flex;
+    width: min(920px, calc(100vw - 32px));
+    height: min(90vh, 820px);
+    max-height: calc(100vh - 32px);
+    flex-direction: column;
+    overflow: hidden;
+    border: 0;
+    border-radius: 4px;
+    color: #f3f3f3;
+    background: #333;
+}
+
+.pdf-preview-modal-bar {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0 10px 0 16px;
+    background: #303030;
+}
+
+.pdf-preview-modal-bar a {
+    margin-right: auto;
+    color: #e4e4e4;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.pdf-preview-modal-bar a:hover {
+    text-decoration: underline;
+}
+
+.pdf-preview-modal-bar .modal-close {
+    width: 28px;
+    height: 28px;
+    border-color: #484848;
+    border-radius: 2px;
+    color: #eee;
+    background: #303030;
+    font-size: 18px;
+}
+
+.pdf-preview-frame {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border: 0;
+    background: #444;
+}
+
+@media (max-width: 600px) {
+    .workbook-heading-actions {
+        width: 100%;
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .workbook-heading-actions .button {
+        justify-content: center;
+    }
+
+    .app-modal.pdf-preview-modal {
+        width: calc(100vw - 16px);
+        height: calc(100vh - 16px);
+        max-height: calc(100vh - 16px);
+    }
+}
+
 @media (max-width: 850px) {
     .workbook-sheet-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -3,16 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assessment;
+use App\Models\AttendanceSession;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\StudentScore;
 use App\Models\User;
 use App\Services\AttendanceCalculator;
 use App\Services\GradeCalculator;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
@@ -114,17 +117,82 @@ class WorkbookSheetController extends Controller
         abort_unless(isset(self::SHEETS[$sheet]), 404);
         $data = $this->viewData($request, $gradeCalculator, $attendanceCalculator);
 
-        return view('workbook.show', array_merge($data, [
-            'sheetSlug' => $sheet,
-            'sheet' => array_merge(self::SHEETS[$sheet], [
-                'sections' => collect(self::SHEETS[$sheet]['sections'])
+        return view('workbook.show', array_merge($data, $this->sheetViewData($sheet, $data)));
+    }
+
+    public function preview(
+        Request $request,
+        string $sheet,
+        GradeCalculator $gradeCalculator,
+        AttendanceCalculator $attendanceCalculator,
+    ): Response {
+        abort_unless(isset(self::SHEETS[$sheet]), 404);
+        $data = $this->viewData($request, $gradeCalculator, $attendanceCalculator);
+        $viewData = array_merge($data, $this->sheetViewData($sheet, $data));
+        $templateView = 'workbook.templates.'.$sheet;
+
+        if (! view()->exists($templateView)) {
+            $templateView = 'workbook.templates.blank';
+        }
+
+        if ($sheet === 'attendance-record') {
+            $viewData['attendanceSessions'] = $this->attendanceSessions(
+                $data['course'] instanceof Course ? $data['course'] : null,
+                $data['dateFrom'],
+                $data['dateTo'],
+            );
+        }
+
+        $paperSize = match ($sheet) {
+            'grading-sheet-finals' => [0, 0, 792, 612],
+            'attendance-record' => [0, 0, 936, 612],
+            default => [0, 0, 612, 936],
+        };
+
+        return Pdf::loadView($templateView, $viewData)
+            ->setPaper($paperSize)
+            ->stream($sheet.'.pdf');
+    }
+
+    /**
+     * @return Collection<int, AttendanceSession>
+     */
+    private function attendanceSessions(?Course $course, ?string $dateFrom, ?string $dateTo): Collection
+    {
+        if (! $course instanceof Course) {
+            return collect();
+        }
+
+        $sessions = $course->attendanceSessions();
+
+        if ($dateFrom !== null) {
+            $sessions->whereDate('date', '>=', $dateFrom);
+        }
+
+        if ($dateTo !== null) {
+            $sessions->whereDate('date', '<=', $dateTo);
+        }
+
+        return $sessions->orderBy('date')->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{sheetSlug: string, sheet: array<string, mixed>}
+     */
+    private function sheetViewData(string $sheetSlug, array $data): array
+    {
+        return [
+            'sheetSlug' => $sheetSlug,
+            'sheet' => array_merge(self::SHEETS[$sheetSlug], [
+                'sections' => collect(self::SHEETS[$sheetSlug]['sections'])
                     ->values()
                     ->map(fn (array $section, int $index): array => array_merge($section, [
-                        'rows' => $data['sheetRows'][$sheet][$index] ?? [],
+                        'rows' => $data['sheetRows'][$sheetSlug][$index] ?? [],
                     ]))
                     ->all(),
             ]),
-        ]));
+        ];
     }
 
     /**
@@ -369,7 +437,7 @@ class WorkbookSheetController extends Controller
             $finalOutputRows = $preFinal['categories']['final_output'];
             $rows['major-exams'][0][] = [
                 ...$identity,
-                $this->assessmentScoreList($midtermMajor, $studentScores),
+                round($majorRows['score'], 2),
                 $this->percent($majorRows['percentage']),
                 $this->assessmentScoreList($finalMajor, $studentScores),
                 $this->percent($finalMajorRows['percentage']),

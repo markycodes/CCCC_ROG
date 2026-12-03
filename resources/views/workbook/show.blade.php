@@ -10,7 +10,13 @@
             <h1>{{ $sheet['title'] }}</h1>
             <p class="muted">{{ $sheet['description'] }} @if ($course) Live data for {{ $course->course_code }} · {{ $course->section }}@if (($isAdmin || $isOversight) && $course->teacher) · {{ $course->teacher->name }}@endif.@else Select a course to view teacher-saved data.@endif</p>
         </div>
-        <a class="button button-light" href="{{ route($routePrefix.'.index', $courseQuery) }}">All workbook sheets</a>
+        <div class="workbook-heading-actions">
+            <button class="button button-dark" type="button" data-open-modal="workbook-template-preview">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                Preview template
+            </button>
+            <a class="button button-light" href="{{ route($routePrefix.'.index', $courseQuery) }}">All workbook sheets</a>
+        </div>
     </section>
 
     @include('workbook._filters', [
@@ -60,4 +66,18 @@
             </div>
         </section>
     @endforeach
+
+    <dialog class="app-modal pdf-preview-modal" id="workbook-template-preview" aria-labelledby="workbook-template-title">
+        <div class="pdf-preview-modal-bar">
+            <a href="{{ route($routePrefix.'.preview', ['sheet' => $sheetSlug] + $courseQuery) }}" target="_blank" rel="noopener">
+                Open in new tab
+            </a>
+            <button class="modal-close" type="button" data-close-modal aria-label="Close preview">&times;</button>
+        </div>
+        <iframe
+            class="pdf-preview-frame"
+            data-src="{{ route($routePrefix.'.preview', ['sheet' => $sheetSlug] + $courseQuery) }}"
+            title="{{ $sheet['title'] }} PDF preview"
+        ></iframe>
+    </dialog>
 @endsection
