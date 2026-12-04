@@ -105,7 +105,8 @@
             font-weight: bold;
             line-height: 1;
             text-align: center;
-            white-space: nowrap;
+            white-space: normal;
+            word-wrap: break-word;
         }
 
         .performance-table {

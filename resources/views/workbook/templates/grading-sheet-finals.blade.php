@@ -115,7 +115,8 @@
             font-weight: bold;
             line-height: 1.05;
             text-align: center;
-            white-space: nowrap;
+            white-space: normal;
+            word-wrap: break-word;
         }
 
         .final-course-meta-bottom td {

@@ -691,6 +691,34 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(30, count($studentTableRows[0]));
         $this->assertStringContainsString('GRADING SYSTEM</th>', $html);
         $this->assertMatchesRegularExpression(
+            '/<td width="47%" style="width: 47%"><span class="field-label">Academic Year<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="25%" style="width: 25%"><span class="field-label">Department<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="47%" style="width: 47%"><span class="field-label">Credit<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="25%" style="width: 25%"><span class="field-label">Day<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="28%" style="width: 28%"><span class="field-label">Room<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="47%" style="width: 47%"><span class="field-label">Professor<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="25%" style="width: 25%"><span class="field-label">Time<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
             '/\.rog-grade-scale th\s*\{[^}]*border-bottom:\s*\.6pt solid #222;/s',
             $html
         );
@@ -766,6 +794,30 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('REPORT OF GRADES', $html);
         $this->assertSame(30, count($studentTableRows[0]));
         $this->assertStringContainsString('GRADING SYSTEM</th>', $html);
+        $this->assertMatchesRegularExpression(
+            '/<td width="47%" style="width: 47%"><span class="field-label">Academic Year<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="25%" style="width: 25%"><span class="field-label">Department<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="47%" style="width: 47%"><span class="field-label">Credit<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="25%" style="width: 25%"><span class="field-label">Day<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="47%" style="width: 47%"><span class="field-label">Professor<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="25%" style="width: 25%"><span class="field-label">Time<\/span>/',
+            $html
+        );
         $this->assertStringContainsString('<td>98 - 100</td>', $html);
         $this->assertStringContainsString('Below 69.5', $html);
         $this->assertStringContainsString('<th width="7%" style="width: 7%">Midterm<br>Grade</th>', $html);
@@ -812,6 +864,55 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*\.96in \.34in \.82in;/s', $html);
         $this->assertMatchesRegularExpression('/\.pdf-header\.student-header\s*\{\s*top:\s*-\.84in;/s', $html);
         $this->assertMatchesRegularExpression('/\.pdf-footer\.student-footer\s*\{\s*bottom:\s*-\.70in;/s', $html);
+    }
+
+    public function test_course_metadata_names_wrap_in_all_workbook_templates(): void
+    {
+        $longName = 'JOHN LLOYD D. CASIS DECANO CASIS CASIS DECANO';
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'GED 1009',
+            'course_title' => 'Life and Works of Rizal',
+            'section' => 'ENTREP 102',
+            'schedule' => 'MTH - 7:00-8:30 AM',
+            'credits' => 3,
+            'room' => '102',
+            'department' => 'IABME',
+            'teacher' => (object) [
+                'name' => $longName,
+                'programHead' => (object) ['name' => $longName],
+            ],
+            'assessments' => collect(),
+        ];
+        $templateSelectors = [
+            'student-names' => '.student-meta',
+            'attendance-record' => '.attendance-meta',
+            'performance-tasks' => '.performance-meta',
+            'written-works' => '.written-meta',
+            'major-exams' => '.major-meta',
+            'grading-sheet-midterm' => '.grading-course-meta',
+            'grading-sheet-finals' => '.final-course-meta',
+            'rog-midterm-grade' => '.rog-course-meta',
+            'rog-final-grade' => '.rog-course-meta',
+        ];
+
+        foreach ($templateSelectors as $sheetSlug => $metadataSelector) {
+            $html = view('workbook.templates.'.$sheetSlug, [
+                'attendanceSessions' => collect(),
+                'course' => $course,
+                'sheetSlug' => $sheetSlug,
+                'sheet' => ['sections' => [['rows' => []], ['rows' => []]]],
+                'students' => collect(),
+            ])->render();
+
+            $this->assertStringContainsString($longName, $html);
+            $this->assertMatchesRegularExpression(
+                '/'.preg_quote($metadataSelector, '/').' \.field-value\s*\{[^}]*white-space:\s*normal;\s*word-wrap:\s*break-word;/s',
+                $html,
+                $sheetSlug
+            );
+        }
     }
 
     public function test_attendance_record_has_compact_blank_term_bands_above_column_headers(): void
@@ -897,7 +998,10 @@ class WorkbookPdfPreviewTest extends TestCase
 
     public function test_student_names_template_splits_day_and_time_from_hyphenated_schedule(): void
     {
-        $teacher = User::factory()->create(['role' => User::ROLE_TEACHER]);
+        $teacher = User::factory()->create([
+            'role' => User::ROLE_TEACHER,
+            'name' => 'JOHN LLOYD D. CASIS DECANO CASIS CASIS DECANO',
+        ]);
         $course = $teacher->courses()->create([
             'semester' => '1st Semester',
             'academic_year' => '2026-2027',
@@ -912,11 +1016,17 @@ class WorkbookPdfPreviewTest extends TestCase
 
         $html = view('workbook.templates.student-names', [
             'course' => $course,
+            'sheetSlug' => 'student-names',
             'sheet' => ['sections' => [['rows' => []]]],
         ])->render();
 
         $this->assertStringContainsString('<span class="field-label">Day</span><span class="field-value">MTH</span>', $html);
         $this->assertStringContainsString('<span class="field-label">Time</span><span class="field-value">7:00-8:30 AM</span>', $html);
+        $this->assertSame(2, substr_count($html, 'JOHN LLOYD D. CASIS DECANO CASIS CASIS DECANO'));
+        $this->assertMatchesRegularExpression(
+            '/\.student-meta \.field-value\s*\{[^}]*white-space:\s*normal;\s*word-wrap:\s*break-word;/s',
+            $html
+        );
     }
 
     private function studentNamesPdfPageCount(int $studentCount): int

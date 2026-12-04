@@ -65,7 +65,8 @@
             font-weight: bold;
             line-height: 1.05;
             text-align: center;
-            white-space: nowrap;
+            white-space: normal;
+            word-wrap: break-word;
         }
 
         .rog-grade-scale {
@@ -158,8 +159,8 @@
                         <table class="rog-course-meta">
                             <tr>
                                 <td width="28%" style="width: 28%"><span class="field-label">Semester</span><span class="field-value">{{ strtoupper($course?->semester ?? '—') }}</span></td>
-                                <td width="25%" style="width: 25%"><span class="field-label">Academic Year</span><span class="field-value">{{ $course?->academic_year ?? '—' }}</span></td>
-                                <td width="47%" style="width: 47%"><span class="field-label">Department</span><span class="field-value">{{ strtoupper($course?->department ?? '—') }}</span></td>
+                                <td width="47%" style="width: 47%"><span class="field-label">Academic Year</span><span class="field-value">{{ $course?->academic_year ?? '—' }}</span></td>
+                                <td width="25%" style="width: 25%"><span class="field-label">Department</span><span class="field-value">{{ strtoupper($course?->department ?? '—') }}</span></td>
                             </tr>
                         </table>
                         <table class="rog-course-meta">
@@ -171,15 +172,15 @@
                         <table class="rog-course-meta">
                             <tr>
                                 <td width="28%" style="width: 28%"><span class="field-label">Section</span><span class="field-value">{{ strtoupper($course?->section ?? '—') }}</span></td>
-                                <td width="25%" style="width: 25%"><span class="field-label">Credit</span><span class="field-value">{{ $course?->credits ?? '—' }}</span></td>
-                                <td width="47%" style="width: 47%"><span class="field-label">Day</span><span class="field-value">{{ strtoupper($scheduleParts[0] ?? '') ?: '—' }}</span></td>
+                                <td width="47%" style="width: 47%"><span class="field-label">Credit</span><span class="field-value">{{ $course?->credits ?? '—' }}</span></td>
+                                <td width="25%" style="width: 25%"><span class="field-label">Day</span><span class="field-value">{{ strtoupper($scheduleParts[0] ?? '') ?: '—' }}</span></td>
                             </tr>
                         </table>
                         <table class="rog-course-meta">
                             <tr>
                                 <td width="28%" style="width: 28%"><span class="field-label">Room</span><span class="field-value">{{ strtoupper($course?->room ?? '—') }}</span></td>
-                                <td width="25%" style="width: 25%"><span class="field-label">Professor</span><span class="field-value">{{ strtoupper($course?->teacher?->name ?? '—') }}</span></td>
-                                <td width="47%" style="width: 47%"><span class="field-label">Time</span><span class="field-value">{{ strtoupper($scheduleParts[1] ?? '') ?: '—' }}</span></td>
+                                <td width="47%" style="width: 47%"><span class="field-label">Professor</span><span class="field-value">{{ strtoupper($course?->teacher?->name ?? '—') }}</span></td>
+                                <td width="25%" style="width: 25%"><span class="field-label">Time</span><span class="field-value">{{ strtoupper($scheduleParts[1] ?? '') ?: '—' }}</span></td>
                             </tr>
                         </table>
                     </td>
