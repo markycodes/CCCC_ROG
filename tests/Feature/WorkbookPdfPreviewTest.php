@@ -421,7 +421,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*position:\s*fixed;.*?bottom:\s*-\.62in;/s', $html);
     }
 
-    public function test_midterm_grading_sheet_preview_is_portrait_and_uses_shared_header_assets(): void
+    public function test_midterm_grading_sheet_preview_is_landscape_and_uses_shared_header_assets(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
@@ -433,7 +433,7 @@ class WorkbookPdfPreviewTest extends TestCase
 
         $pdf = $response->getContent();
 
-        $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 936.000]', $pdf);
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
         $this->assertStringContainsString('/Subtype /Image', $pdf);
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
@@ -457,6 +457,14 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('background: #f4d0b3;', $html);
         $this->assertStringNotContainsString('#f4d0b1', $html);
         $this->assertStringContainsString('Midterm<br>Grade</th>', $html);
+        $this->assertStringContainsString(
+            '<th class="result-heading midterm-grade-heading" width="6%" style="width: 6%">Midterm<br>Grade</th>',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.grading-table thead \.midterm-grade-heading\s*\{\s*background:\s*#d9d9d9;/',
+            $html
+        );
         $this->assertStringContainsString('Point<br>Equivalent</th>', $html);
         $this->assertStringContainsString('Letter<br>Equivalent</th>', $html);
         $this->assertStringContainsString('Remarks</th>', $html);
@@ -464,7 +472,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('>40%</th>', $html);
         $this->assertSame(3, substr_count($html, 'bgcolor="#fff"'));
         $this->assertSame(18, substr_count($html, 'class="grading-spacer"'));
-        $this->assertSame(33, substr_count($html, 'class="grading-gap"'));
+        $this->assertSame(18, substr_count($html, 'class="grading-gap"'));
         $this->assertSame(3, substr_count($html, 'class="grading-gap" width="2.5%" style="width: 2.5%"'));
         $this->assertMatchesRegularExpression(
             '/\.grading-table thead \.grading-spacer\s*\{\s*background:\s*#fff;\s*border:\s*none;/',
@@ -481,14 +489,14 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('<td>Passed</td>', $html);
     }
 
-    public function test_midterm_grading_sheet_fits_thirty_students_on_one_page(): void
+    public function test_midterm_grading_sheet_fits_fifteen_students_on_one_page(): void
     {
-        $this->assertSame(1, $this->midtermGradingSheetPdfPageCount(30));
+        $this->assertSame(1, $this->midtermGradingSheetPdfPageCount(15));
     }
 
-    public function test_midterm_grading_sheet_starts_a_new_page_after_thirty_students(): void
+    public function test_midterm_grading_sheet_starts_a_new_page_after_fifteen_students(): void
     {
-        $this->assertSame(2, $this->midtermGradingSheetPdfPageCount(31));
+        $this->assertSame(2, $this->midtermGradingSheetPdfPageCount(16));
     }
 
     public function test_finals_grading_sheet_preview_is_landscape_and_uses_its_own_header(): void

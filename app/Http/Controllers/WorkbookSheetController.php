@@ -144,7 +144,7 @@ class WorkbookSheetController extends Controller
         }
 
         $paperSize = match ($sheet) {
-            'grading-sheet-finals' => [0, 0, 936, 612],
+            'grading-sheet-midterm', 'grading-sheet-finals' => [0, 0, 936, 612],
             'attendance-record', 'performance-tasks', 'written-works' => [0, 0, 936, 612],
             default => [0, 0, 612, 936],
         };

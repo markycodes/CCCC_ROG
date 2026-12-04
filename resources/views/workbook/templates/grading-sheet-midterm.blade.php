@@ -3,7 +3,8 @@
 @section('content')
     @php
         $gradingRows = $sheet['sections'][0]['rows'] ?? [];
-        $gradingPages = array_chunk($gradingRows, 30);
+        $rowsPerPage = 15;
+        $gradingPages = array_chunk($gradingRows, $rowsPerPage);
         $percentageColumnIndexes = [5, 7, 10];
         $numericColumnIndexes = [6, 8, 9, 11, 12, 13];
 
@@ -12,7 +13,7 @@
         }
 
         foreach ($gradingPages as &$gradingPage) {
-            $gradingPage = array_pad($gradingPage, 30, []);
+            $gradingPage = array_pad($gradingPage, $rowsPerPage, []);
         }
 
         unset($gradingPage);
@@ -100,6 +101,10 @@
         .grading-table thead .major-heading,
         .grading-table thead .result-heading {
             background: #f4d0b3;
+        }
+
+        .grading-table thead .midterm-grade-heading {
+            background: #d9d9d9;
         }
 
         .grading-table thead .written-group,
@@ -209,7 +214,7 @@
                         <th class="major-column" width="5%" style="width: 5%">Score</th>
                         <th class="major-column" width="4%" style="width: 4%">%</th>
                         <th class="major-column" width="5%" style="width: 5%">Pts</th>
-                        <th class="result-heading" width="6%" style="width: 6%">Midterm<br>Grade</th>
+                        <th class="result-heading midterm-grade-heading" width="6%" style="width: 6%">Midterm<br>Grade</th>
                         <th class="result-heading" width="6%" style="width: 6%">Point<br>Equivalent</th>
                         <th class="result-heading" width="6%" style="width: 6%">Letter<br>Equivalent</th>
                         <th class="result-heading" width="6%" style="width: 6%">Remarks</th>
@@ -233,7 +238,7 @@
                                 @if ($columnIndex === 9)
                                     <td class="grading-gap"></td>
                                 @endif
-                                <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * 30 + $rowIndex + 1) : '') }}</td>
+                                <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * $rowsPerPage + $rowIndex + 1) : '') }}</td>
                             @endfor
                         </tr>
                     @endforeach
