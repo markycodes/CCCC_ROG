@@ -144,8 +144,8 @@ class WorkbookSheetController extends Controller
         }
 
         $paperSize = match ($sheet) {
-            'grading-sheet-finals' => [0, 0, 792, 612],
-            'attendance-record' => [0, 0, 936, 612],
+            'grading-sheet-finals' => [0, 0, 936, 612],
+            'attendance-record', 'performance-tasks', 'written-works' => [0, 0, 936, 612],
             default => [0, 0, 612, 936],
         };
 
@@ -435,13 +435,22 @@ class WorkbookSheetController extends Controller
             $majorRows = $midterm['categories']['major'];
             $finalMajorRows = $preFinal['categories']['major'];
             $finalOutputRows = $preFinal['categories']['final_output'];
+            $midtermMajorScore = $midtermMajor->contains(
+                fn (Assessment $assessment): bool => $studentScores->get($assessment->id)?->score !== null
+            ) ? round($majorRows['score'], 2) : null;
+            $finalMajorScore = $finalMajor->contains(
+                fn (Assessment $assessment): bool => $studentScores->get($assessment->id)?->score !== null
+            ) ? round($finalMajorRows['score'], 2) : null;
+            $finalOutputScore = $finalOutput->contains(
+                fn (Assessment $assessment): bool => $studentScores->get($assessment->id)?->score !== null
+            ) ? round($finalOutputRows['score'], 2) : null;
             $rows['major-exams'][0][] = [
                 ...$identity,
-                round($majorRows['score'], 2),
+                $midtermMajorScore,
                 $this->percent($majorRows['percentage']),
-                $this->assessmentScoreList($finalMajor, $studentScores),
+                $finalMajorScore,
                 $this->percent($finalMajorRows['percentage']),
-                $this->assessmentScoreList($finalOutput, $studentScores),
+                $finalOutputScore,
                 $this->percent($finalOutputRows['percentage']),
             ];
 

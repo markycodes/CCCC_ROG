@@ -47,6 +47,380 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(2, count($pages[0]));
     }
 
+    public function test_performance_tasks_preview_is_landscape_and_uses_shared_header_assets(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.workbook.preview', ['sheet' => 'performance-tasks']));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $pdf = $response->getContent();
+
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
+        $this->assertSame(1, count($pages[0]));
+    }
+
+    public function test_performance_tasks_template_renders_dynamic_term_scores_and_totals(): void
+    {
+        $assessments = collect([
+            (object) ['id' => 1, 'term' => 'midterm', 'category' => 'performance', 'position' => 1, 'max_score' => 100],
+            (object) ['id' => 2, 'term' => 'final', 'category' => 'performance', 'position' => 1, 'max_score' => 50],
+            (object) ['id' => 3, 'term' => 'final', 'category' => 'performance', 'position' => 2, 'max_score' => 50],
+            (object) ['id' => 4, 'term' => 'final', 'category' => 'performance', 'position' => 3, 'max_score' => 50],
+        ]);
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'GED 1009',
+            'course_title' => 'Life and Works of Rizal',
+            'section' => 'ENTREP 102',
+            'schedule' => 'MTH - 7:00-8:30 AM',
+            'credits' => 3,
+            'room' => '102',
+            'teacher' => (object) ['name' => 'Dario A. Abrenica, DPA'],
+            'assessments' => $assessments,
+        ];
+        $student = (object) [
+            'scores' => collect([
+                (object) ['assessment_id' => 1, 'score' => 90],
+                (object) ['assessment_id' => 2, 'score' => 50],
+                (object) ['assessment_id' => 3, 'score' => 50],
+                (object) ['assessment_id' => 4, 'score' => 40],
+            ]),
+        ];
+        $html = view('workbook.templates.performance-tasks', [
+            'course' => $course,
+            'sheetSlug' => 'performance-tasks',
+            'students' => collect([$student]),
+            'sheet' => ['sections' => [['rows' => [[
+                1, '2026002999', 'ABAIGAR', 'ROCHELLE', 'C',
+                'Task 1: 90.00 / 100.00', 90, '95.00%', 28.5,
+                'Task 1: 50.00 / 50.00; Task 2: 50.00 / 50.00; Task 3: 40.00 / 50.00',
+                140, '96.67%', 29,
+            ]]]]],
+        ])->render();
+
+        $this->assertStringContainsString('<header class="pdf-header', $html);
+        $this->assertStringNotContainsString('performance-print-header', $html);
+        $this->assertStringContainsString('<footer class="pdf-footer">', $html);
+        $this->assertStringContainsString('Performance Tasks</td>', $html);
+        $this->assertStringContainsString('MIDTERM</th>', $html);
+        $this->assertStringContainsString('FINALS</th>', $html);
+        $this->assertSame(3, substr_count($html, '>50</th>'));
+        $this->assertStringContainsString('>100</th>', $html);
+        $this->assertStringContainsString('<td>90</td>', $html);
+        $this->assertSame(2, substr_count($html, '<td>50</td>'));
+        $this->assertStringContainsString('<td>40</td>', $html);
+        $this->assertStringContainsString('<td class="total-cell">140</td>', $html);
+        $this->assertStringContainsString('<td>95.00</td>', $html);
+        $this->assertStringContainsString('<td>96.67</td>', $html);
+        $this->assertStringContainsString('<td class="points-cell">29</td>', $html);
+        $this->assertMatchesRegularExpression(
+            '/<td class="total-cell">90<\/td>\s*<td class="term-gap"><\/td>\s*<td>95\.00<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td class="points-cell">29<\/td>\s*<td class="term-gap"><\/td>\s*<td>50<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.heading-spacer,\s*\.performance-table \.term-gap\s*\{[^}]*border:\s*none;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.group-row th,\s*\.performance-table thead \.weight-row th\s*\{[^}]*border:\s*none;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.weight-row \.midterm-band,\s*\.performance-table thead \.weight-row \.final-band,\s*\.performance-table thead \.weight-row \.total-column,\s*\.performance-table thead \.weight-row \.term-weight\s*\{[^}]*background:\s*#f4d0b3;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.weight-row \.weight-gap\s*\{[^}]*background:\s*#f4d0b3;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.weight-row \.final-weight-gap\s*\{[^}]*background:\s*#fff;/s',
+            $html
+        );
+        $this->assertStringContainsString('<th class="term-gap weight-gap final-weight-gap"', $html);
+        $this->assertStringContainsString('<th class="term-weight final-weight"', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.weight-row \.final-band,\s*\.performance-table thead \.weight-row \.final-total-column\s*\{[^}]*background:\s*#dce8f4;\s*border-bottom:\s*\.45pt solid #222;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<th class="total-column" width="[^"]+" style="width: [^"]+">Total<\/th>/',
+            $html
+        );
+        $this->assertStringContainsString('<th class="total-column final-total-column"', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.weight-row \.final-weight\s*\{[^}]*background:\s*#fff;\s*border-bottom:\s*\.45pt solid #222;/s',
+            $html
+        );
+        preg_match_all('/<tr class="weight-row">(.*?)<\/tr>/s', $html, $weightRows);
+        $this->assertMatchesRegularExpression(
+            '/<th class="term-weight" width="[^"]+" style="width: [^"]+"><\/th>\s*<th class="term-weight" width="[^"]+" style="width: [^"]+">30%<\/th>/',
+            $weightRows[1][0]
+        );
+        $this->assertMatchesRegularExpression(
+            '/<th class="term-weight final-weight" width="[^"]+" style="width: [^"]+"><\/th>\s*<th class="term-weight final-weight" width="[^"]+" style="width: [^"]+">30%<\/th>/',
+            $weightRows[1][0]
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.final-column\s*\{[^}]*background:\s*#fff;/s',
+            $html
+        );
+        preg_match('/<tr class="column-row">(.*?)<\/tr>/s', $html, $columnHeaders);
+        preg_match_all('/<th class="midterm-column(?: midterm-(?:score|summary)-column)?"/', $columnHeaders[1], $midtermColumns);
+        preg_match_all('/<th class="midterm-column midterm-score-column"/', $columnHeaders[1], $midtermScoreColumns);
+        preg_match_all('/<th class="midterm-column midterm-summary-column"/', $columnHeaders[1], $midtermSummaryColumns);
+        preg_match_all('/<th class="final-column"/', $columnHeaders[1], $finalColumns);
+        $this->assertSame(7, count($midtermColumns[0]));
+        $this->assertSame(5, count($midtermScoreColumns[0]));
+        $this->assertSame(2, count($midtermSummaryColumns[0]));
+        $this->assertSame(7, count($finalColumns[0]));
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.midterm-score-column\s*\{[^}]*background:\s*#fff;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead \.midterm-summary-column\s*\{[^}]*background:\s*#fff;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*\.96in \.34in \.82in;/s', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.performance-header\s*\{\s*top:\s*-\.80in;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.performance-header \.pdf-logos\s*\{\s*padding-left:\s*\.12in;\s*padding-right:\s*0;\s*width:\s*20%;\s*white-space:\s*nowrap;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.performance-header table\s*\{\s*table-layout:\s*fixed;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.performance-header \.pdf-heading\s*\{\s*padding-left:\s*0;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.performance-header \.pdf-logos img:last-child\s*\{\s*margin-right:\s*0;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td class="pdf-logos">.*?<\/td>\s*<td class="pdf-heading">/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*bottom:\s*-\.75in;/s', $html);
+    }
+
+    public function test_written_works_preview_is_landscape_and_uses_shared_header_assets(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.workbook.preview', ['sheet' => 'written-works']));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $pdf = $response->getContent();
+
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
+        $this->assertSame(1, count($pages[0]));
+    }
+
+    public function test_written_works_template_renders_five_score_columns_before_each_total(): void
+    {
+        $assessments = collect([
+            (object) ['id' => 11, 'term' => 'midterm', 'category' => 'written', 'position' => 1, 'max_score' => 10],
+            (object) ['id' => 12, 'term' => 'midterm', 'category' => 'written', 'position' => 2, 'max_score' => 10],
+            (object) ['id' => 13, 'term' => 'midterm', 'category' => 'written', 'position' => 3, 'max_score' => 15],
+            (object) ['id' => 14, 'term' => 'midterm', 'category' => 'written', 'position' => 4, 'max_score' => 10],
+            (object) ['id' => 21, 'term' => 'final', 'category' => 'written', 'position' => 1, 'max_score' => 20],
+            (object) ['id' => 22, 'term' => 'final', 'category' => 'written', 'position' => 2, 'max_score' => 10],
+            (object) ['id' => 23, 'term' => 'final', 'category' => 'written', 'position' => 3, 'max_score' => 10],
+            (object) ['id' => 24, 'term' => 'final', 'category' => 'written', 'position' => 4, 'max_score' => 20],
+        ]);
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'GED 1009',
+            'course_title' => 'Life and Works of Rizal',
+            'section' => 'ENTREP 102',
+            'schedule' => 'MTH - 8:00-8:30 AM',
+            'credits' => 3,
+            'room' => '102',
+            'teacher' => (object) ['name' => 'Dario A. Abrenica, DPA'],
+            'assessments' => $assessments,
+        ];
+        $student = (object) [
+            'scores' => collect([
+                (object) ['assessment_id' => 11, 'score' => 9],
+                (object) ['assessment_id' => 12, 'score' => 6],
+                (object) ['assessment_id' => 13, 'score' => 15],
+                (object) ['assessment_id' => 14, 'score' => 9],
+                (object) ['assessment_id' => 21, 'score' => 19],
+                (object) ['assessment_id' => 22, 'score' => 10],
+                (object) ['assessment_id' => 23, 'score' => 10],
+                (object) ['assessment_id' => 24, 'score' => 10],
+            ]),
+        ];
+        $html = view('workbook.templates.written-works', [
+            'course' => $course,
+            'sheetSlug' => 'written-works',
+            'students' => collect([$student]),
+            'sheet' => ['sections' => [['rows' => [[
+                1, '2026002999', 'ABAIGAR', 'ROCHELLE', 'C',
+                'Task 1: 9.00 / 10.00; Task 2: 6.00 / 10.00; Task 3: 15.00 / 15.00; Task 4: 9.00 / 10.00',
+                39, '93.33%', 28,
+                'Task 1: 19.00 / 20.00; Task 2: 10.00 / 10.00; Task 3: 10.00 / 10.00; Task 4: 10.00 / 20.00',
+                49, '90.83%', 27.25,
+            ]]]]],
+        ])->render();
+
+        $this->assertStringContainsString('<header class="pdf-header', $html);
+        $this->assertStringContainsString('<footer class="pdf-footer">', $html);
+        $this->assertStringContainsString('Written Works</td>', $html);
+        $this->assertStringContainsString('performance-header', $html);
+        $this->assertStringContainsString('MIDTERM</th>', $html);
+        $this->assertStringContainsString('FINALS</th>', $html);
+        $this->assertStringContainsString('>45</th>', $html);
+        $this->assertStringContainsString('>60</th>', $html);
+        $this->assertStringContainsString('>20</th>', $html);
+        $this->assertStringContainsString('<td>9</td>', $html);
+        $this->assertStringContainsString('<td>19</td>', $html);
+        $this->assertStringContainsString('<td class="total-cell">39</td>', $html);
+        $this->assertStringContainsString('<td class="total-cell">49</td>', $html);
+        $this->assertStringContainsString('<td>93.33</td>', $html);
+        $this->assertStringContainsString('<td>90.83</td>', $html);
+        $this->assertStringContainsString('<td class="points-cell">27</td>', $html);
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*\.96in \.34in \.82in;/s', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.performance-header\s*\{\s*top:\s*-\.80in;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*bottom:\s*-\.75in;/s', $html);
+
+        preg_match('/<tr class="column-row">(.*?)<\/tr>/s', $html, $columnHeaders);
+        preg_match_all('/<th class="midterm-column midterm-score-column"/', $columnHeaders[1], $midtermColumns);
+        preg_match_all('/<th class="final-column final-score-column"/', $columnHeaders[1], $finalColumns);
+        $this->assertSame(5, count($midtermColumns[0]));
+        $this->assertSame(5, count($finalColumns[0]));
+        $this->assertMatchesRegularExpression(
+            '/<th class="midterm-column midterm-score-column"[^>]*>10<\/th>\s*<th class="midterm-column midterm-score-column"[^>]*>10<\/th>\s*<th class="midterm-column midterm-score-column"[^>]*>15<\/th>\s*<th class="midterm-column midterm-score-column"[^>]*>10<\/th>\s*<th class="midterm-column midterm-score-column"[^>]*><\/th>\s*<th class="total-column"[^>]*>45<\/th>/',
+            $columnHeaders[1]
+        );
+        $this->assertMatchesRegularExpression(
+            '/<th class="final-column final-score-column"[^>]*>20<\/th>\s*<th class="final-column final-score-column"[^>]*>10<\/th>\s*<th class="final-column final-score-column"[^>]*>10<\/th>\s*<th class="final-column final-score-column"[^>]*>20<\/th>\s*<th class="final-column final-score-column"[^>]*><\/th>\s*<th class="total-column"[^>]*>60<\/th>/',
+            $columnHeaders[1]
+        );
+    }
+
+    public function test_major_exams_preview_is_portrait_and_uses_shared_header_assets(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.workbook.preview', ['sheet' => 'major-exams']));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $pdf = $response->getContent();
+
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 936.000]', $pdf);
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
+        $this->assertSame(1, count($pages[0]));
+    }
+
+    public function test_major_exams_template_renders_metadata_question_maximums_and_exam_scores(): void
+    {
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'GED 1009',
+            'course_title' => 'Life and Works of Rizal',
+            'section' => 'ENTREP 102',
+            'schedule' => 'MTH - 7:00-8:30 AM',
+            'credits' => 3,
+            'room' => '102',
+            'department' => 'IABME',
+            'teacher' => (object) [
+                'name' => 'Professor Sample',
+                'programHead' => (object) ['name' => 'Coordinator Sample'],
+            ],
+            'assessments' => collect([
+                (object) ['term' => 'midterm', 'category' => 'major', 'max_score' => 100],
+                (object) ['term' => 'final', 'category' => 'major', 'max_score' => 100],
+                (object) ['term' => 'final', 'category' => 'final_output', 'max_score' => 25],
+            ]),
+        ];
+        $html = view('workbook.templates.major-exams', [
+            'course' => $course,
+            'sheetSlug' => 'major-exams',
+            'sheet' => ['sections' => [['rows' => [[
+                1, '2026002999', 'ABAIGAR', 'ROCHELLE', 'C', 74, '87.00%', 77, '88.50%', 20, '90.00%',
+            ]]]]],
+        ])->render();
+
+        $this->assertStringContainsString('<header class="pdf-header', $html);
+        $this->assertStringContainsString('<footer class="pdf-footer">', $html);
+        $this->assertStringContainsString('MAJOR EXAM RECORDS', $html);
+        $this->assertStringContainsString('COORDINATOR SAMPLE', $html);
+        $this->assertStringContainsString('IABME', $html);
+        $this->assertStringContainsString('PROFESSOR SAMPLE', $html);
+        $this->assertStringContainsString('Note: If AD (Authorized Dropped), encode -100', $html);
+        $this->assertSame(2, substr_count($html, '>100</th>'));
+        $this->assertStringContainsString('>25</th>', $html);
+        $this->assertStringContainsString('color: #ff0000;', $html);
+        $this->assertStringContainsString('background: #fcd5b4;', $html);
+        $this->assertStringContainsString('background: #daeef3;', $html);
+        $this->assertSame(1, substr_count($html, 'background: #ffff00;'));
+        $this->assertMatchesRegularExpression(
+            '/\.major-questions thead \.question-maximum\s*\{[^}]*background:\s*#ffff00;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.major-records thead \.student-heading\s*\{\s*background:\s*#fcd5b4;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.major-records thead \.exam-heading\s*\{\s*background:\s*#daeef3;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<th class="exam-heading" width="[^"]+" style="width: [^"]+">ME Score<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">%<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">FE Score<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">%<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">Final Output<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">%<\/th>/',
+            $html
+        );
+        $this->assertSame(2, substr_count($html, 'class="student-heading" width="3.5%" style="width: 3.5%"'));
+        $this->assertStringContainsString('<td width="3.5%" style="width: 3.5%">1</td>', $html);
+        $this->assertStringContainsString('<td width="3.5%" style="width: 3.5%">C</td>', $html);
+        $this->assertMatchesRegularExpression(
+            '/<col width="3\.5%" style="width: 3\.5%">\s*<col width="14\.5%" style="width: 14\.5%">\s*<col width="13\.5%" style="width: 13\.5%">\s*<col width="15%" style="width: 15%">\s*<col width="3\.5%" style="width: 3\.5%">/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td width="[^"]+" style="width: [^"]+">74<\/td>\s*<td width="[^"]+" style="width: [^"]+">87\.00<\/td>\s*<td width="[^"]+" style="width: [^"]+">77<\/td>\s*<td width="[^"]+" style="width: [^"]+">88\.50<\/td>\s*<td width="[^"]+" style="width: [^"]+">20<\/td>\s*<td width="[^"]+" style="width: [^"]+">90\.00<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*1\.12in \.34in \.82in;/s', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-header\s*\{\s*position:\s*fixed;/', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-header\s*\{\s*position:\s*fixed;\s*top:\s*-\.88in;/s', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*position:\s*fixed;/', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*position:\s*fixed;.*?bottom:\s*-\.62in;/s', $html);
+    }
+
     public function test_midterm_grading_sheet_preview_is_portrait_and_uses_shared_header_assets(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -129,7 +503,7 @@ class WorkbookPdfPreviewTest extends TestCase
 
         $pdf = $response->getContent();
 
-        $this->assertStringContainsString('/MediaBox [0.000 0.000 792.000 612.000]', $pdf);
+        $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
         $this->assertStringContainsString('/Subtype /Image', $pdf);
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
@@ -425,6 +799,7 @@ class WorkbookPdfPreviewTest extends TestCase
     {
         $html = view('workbook.templates.student-names', [
             'course' => null,
+            'sheetSlug' => 'student-names',
             'sheet' => ['sections' => [['rows' => []]]],
         ])->render();
 
@@ -432,6 +807,11 @@ class WorkbookPdfPreviewTest extends TestCase
             '/\.student-roster th:nth-child\(-n\+5\)\s*\{\s*background:\s*#f4d0b3;/',
             $html
         );
+        $this->assertStringContainsString('student-header', $html);
+        $this->assertStringContainsString('student-footer', $html);
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*\.96in \.34in \.82in;/s', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-header\.student-header\s*\{\s*top:\s*-\.84in;/s', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-footer\.student-footer\s*\{\s*bottom:\s*-\.70in;/s', $html);
     }
 
     public function test_attendance_record_has_compact_blank_term_bands_above_column_headers(): void

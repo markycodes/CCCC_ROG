@@ -11,6 +11,14 @@
             @page {
                 margin: 0 .34in .82in;
             }
+        @elseif (in_array($sheetSlug ?? null, ['performance-tasks', 'written-works'], true))
+            @page {
+                margin: .96in .34in .82in;
+            }
+        @elseif (($sheetSlug ?? null) === 'student-names')
+            @page {
+                margin: .96in .34in .82in;
+            }
         @elseif (($sheetSlug ?? null) === 'grading-sheet-midterm')
             @page {
                 margin-top: 1.95in;
@@ -35,6 +43,35 @@
             height: .78in;
             border-bottom: 1px solid #777;
         }
+
+        .pdf-header.student-header {
+            top: -.84in;
+        }
+
+        @if (in_array($sheetSlug ?? null, ['performance-tasks', 'written-works'], true))
+            .pdf-header.performance-header {
+                top: -.80in;
+            }
+
+            .pdf-header.performance-header .pdf-logos {
+                padding-left: .12in;
+                padding-right: 0;
+                width: 20%;
+                white-space: nowrap;
+            }
+
+            .pdf-header.performance-header table {
+                table-layout: fixed;
+            }
+
+            .pdf-header.performance-header .pdf-logos img:last-child {
+                margin-right: 0;
+            }
+
+            .pdf-header.performance-header .pdf-heading {
+                padding-left: 0;
+            }
+        @endif
 
         .pdf-header.grading-header {
             top: -1.65in;
@@ -130,7 +167,11 @@
             border-top: 1px solid #888;
         }
 
-        @if (($sheetSlug ?? null) === 'grading-sheet-finals')
+        .pdf-footer.student-footer {
+            bottom: -.70in;
+        }
+
+        @if (in_array($sheetSlug ?? null, ['grading-sheet-finals', 'performance-tasks', 'written-works'], true))
             .pdf-footer {
                 bottom: -.75in;
             }
@@ -184,7 +225,13 @@
 </head>
 <body>
     @if (($sheetSlug ?? null) !== 'grading-sheet-finals')
-        <header class="pdf-header {{ in_array($sheetSlug ?? null, ['grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true) ? 'grading-header' : '' }} {{ ($sheetSlug ?? null) === 'rog-midterm-grade' ? 'rog-header' : '' }}">
+        <header @class([
+            'pdf-header',
+            'student-header' => ($sheetSlug ?? null) === 'student-names',
+            'grading-header' => in_array($sheetSlug ?? null, ['grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true),
+            'rog-header' => ($sheetSlug ?? null) === 'rog-midterm-grade',
+            'performance-header' => in_array($sheetSlug ?? null, ['performance-tasks', 'written-works'], true),
+        ])>
             @if (in_array($sheetSlug ?? null, ['grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true))
                 <table>
                     <tr>
@@ -225,7 +272,10 @@
         </header>
     @endif
 
-    <footer class="pdf-footer">
+    <footer @class([
+        'pdf-footer',
+        'student-footer' => ($sheetSlug ?? null) === 'student-names',
+    ])>
         <img class="qr" src="{{ public_path('assets/img/QR.png') }}" alt="">
         <div class="contact">
             <span>Brgy. Payao, Catbalogan City, Samar, Philippines 6700</span>

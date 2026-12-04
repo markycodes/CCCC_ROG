@@ -112,6 +112,49 @@ class GradebookTest extends TestCase
         $this->get(route('workbook.show', 'not-a-workbook-sheet'))->assertNotFound();
     }
 
+    public function test_major_exams_workbook_displays_aggregated_exam_and_output_scores(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'GED 1009',
+            'course_title' => 'Life and Works of Rizal',
+            'section' => 'ENTREP 102',
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-0001',
+            'last_name' => 'Example',
+            'first_name' => 'Demo',
+            'middle_initial' => 'D',
+        ]);
+
+        foreach ([
+            ['midterm', 'major', 'Midterm Exam', 100, 74],
+            ['final', 'major', 'Final Exam', 100, 77],
+            ['final', 'final_output', 'Final Output', 25, 20],
+        ] as [$term, $category, $title, $maximum, $score]) {
+            $assessment = $course->assessments()->create([
+                'term' => $term,
+                'category' => $category,
+                'title' => $title,
+                'max_score' => $maximum,
+                'position' => 1,
+            ]);
+            $assessment->scores()->create(['student_id' => $student->id, 'score' => $score]);
+        }
+
+        $this->actingAs($teacher)
+            ->get(route('workbook.show', ['sheet' => 'major-exams', 'course' => $course->id]))
+            ->assertOk()
+            ->assertSee('<td>74</td>', false)
+            ->assertSee('<td>87.00%</td>', false)
+            ->assertSee('<td>77</td>', false)
+            ->assertSee('<td>88.50%</td>', false)
+            ->assertSee('<td>20</td>', false)
+            ->assertSee('<td>90.00%</td>', false);
+    }
+
     public function test_teacher_can_filter_workbook_by_academic_year_and_date_range(): void
     {
         $teacher = User::factory()->create();
