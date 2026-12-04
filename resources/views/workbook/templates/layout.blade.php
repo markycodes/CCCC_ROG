@@ -221,9 +221,26 @@
             height: .32in;
         }
 
+        @if (in_array($sheetSlug ?? null, ['student-names', 'attendance-record', 'performance-tasks', 'written-works', 'major-exams'], true))
+            .pdf-document {
+                font-family: Tahoma, sans-serif;
+            }
+        @else
+            .pdf-document {
+                font-family: Calibri, sans-serif;
+            }
+        @endif
+
+        @if (in_array($sheetSlug ?? null, ['rog-midterm-grade', 'rog-final-grade'], true))
+            .rog-course-meta,
+            .rog-grade-scale {
+                font-family: Tahoma, sans-serif;
+            }
+        @endif
+
     </style>
 </head>
-<body>
+<body class="pdf-document">
     @if (($sheetSlug ?? null) !== 'grading-sheet-finals')
         <header @class([
             'pdf-header',

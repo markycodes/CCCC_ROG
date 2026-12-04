@@ -34,7 +34,37 @@
     </section>
 
     @foreach ($sheet['sections'] as $section)
-        <section class="panel workbook-sheet-panel">
+        @php
+            $sheetTypography = match ($sheetSlug) {
+                'student-names', 'attendance-record', 'performance-tasks', 'written-works', 'major-exams' => [
+                    'family' => 'Tahoma, sans-serif',
+                    'size' => 12,
+                    'weight' => 'normal',
+                ],
+                default => [
+                    'family' => 'Calibri, sans-serif',
+                    'size' => 12,
+                    'weight' => 'normal',
+                ],
+            };
+            $isGradeScale = $loop->first && in_array($sheetSlug, ['rog-midterm-grade', 'rog-final-grade'], true);
+
+            if ($isGradeScale) {
+                $sheetTypography = [
+                    'family' => 'Tahoma, sans-serif',
+                    'size' => $sheetSlug === 'rog-midterm-grade' ? 8 : 10,
+                    'weight' => 'bold',
+                ];
+            }
+        @endphp
+        <section
+            @class([
+                'panel',
+                'workbook-sheet-panel',
+                'workbook-sheet-panel--grade-scale' => $isGradeScale,
+            ])
+            style="--workbook-sheet-font-family: {{ $sheetTypography['family'] }}; --workbook-sheet-font-size: {{ $sheetTypography['size'] }}pt; --workbook-sheet-cell-weight: {{ $sheetTypography['weight'] }};"
+        >
             <div class="panel-heading">
                 <div>
                     <span class="eyebrow">{{ strtoupper($sheet['title']) }}</span>
@@ -55,7 +85,17 @@
                         @forelse ($section['rows'] as $row)
                             <tr>
                                 @foreach ($row as $cell)
-                                    <td>{{ $cell ?? '—' }}</td>
+                                    @php
+                                        $cellClass = match (true) {
+                                            $loop->index === 1 && ! $isGradeScale => 'workbook-student-number',
+                                            $sheetSlug === 'major-exams' && $loop->index >= 5 => 'workbook-major-exam-score',
+                                            in_array($sheetSlug, ['rog-midterm-grade', 'rog-final-grade'], true)
+                                                && ! $isGradeScale
+                                                && $loop->index >= 5 => 'workbook-grade-result',
+                                            default => null,
+                                        };
+                                    @endphp
+                                    <td class="{{ $cellClass ?? 'workbook-cell' }}">{{ $cell ?? '—' }}</td>
                                 @endforeach
                             </tr>
                         @empty
@@ -66,6 +106,38 @@
             </div>
         </section>
     @endforeach
+
+    <details class="workbook-sheet-switcher">
+        <summary aria-label="Toggle workbook page menu">
+            <span>Workbook pages</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="workbook-sheet-switcher-panel">
+            <p class="workbook-sheet-switcher-title">Switch workbook page</p>
+            <nav aria-label="Workbook pages">
+                <ul>
+                    @foreach ($sheets as $slug => $availableSheet)
+                        <li>
+                            <a
+                                @class([
+                                    'workbook-sheet-switcher-link',
+                                    'is-active' => $slug === $sheetSlug,
+                                ])
+                                href="{{ route($routePrefix.'.show', ['sheet' => $slug] + $courseQuery) }}"
+                                aria-current="{{ $slug === $sheetSlug ? 'page' : 'false' }}"
+                            >
+                                <span class="workbook-sheet-switcher-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="workbook-sheet-switcher-name">{{ $availableSheet['title'] }}</span>
+                                @if ($slug === $sheetSlug)
+                                    <span class="workbook-sheet-switcher-current">Current</span>
+                                @endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </nav>
+        </div>
+    </details>
 
     <dialog class="app-modal pdf-preview-modal" id="workbook-template-preview" aria-labelledby="workbook-template-title">
         <div class="pdf-preview-modal-bar">

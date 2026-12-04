@@ -522,9 +522,8 @@ class WorkbookSheetController extends Controller
 
         return $assessments->map(function ($assessment) use ($scores): string {
             $score = $scores->get($assessment->id)?->score;
-            $displayScore = $score === null ? '—' : number_format($score, 2);
 
-            return $assessment->title.': '.$displayScore.' / '.number_format($assessment->max_score, 2);
+            return $score === null ? '—' : number_format($score, 2);
         })->implode('; ');
     }
 

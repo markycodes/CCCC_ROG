@@ -90,10 +90,34 @@ class GradebookTest extends TestCase
             'grading-sheet-finals',
             'rog-final-grade',
         ] as $sheet) {
-            $this->get(route('workbook.show', $sheet))
+            $response = $this->get(route('workbook.show', $sheet))
                 ->assertOk()
                 ->assertSee('WORKBOOK FORMULA')
-                ->assertSee($student->student_number);
+                ->assertSee($student->student_number)
+                ->assertSee('<details class="workbook-sheet-switcher">', false)
+                ->assertSee('Toggle workbook page menu')
+                ->assertSee(route('workbook.show', ['sheet' => 'rog-final-grade']), false)
+                ->assertSee('aria-current="page"', false);
+
+            $sheetFontFamily = in_array($sheet, [
+                'student-names',
+                'attendance-record',
+                'performance-tasks',
+                'written-works',
+                'major-exams',
+            ], true)
+                ? 'Tahoma, sans-serif'
+                : 'Calibri, sans-serif';
+
+            $response->assertSee('--workbook-sheet-font-family: '.$sheetFontFamily, false);
+
+            if (in_array($sheet, ['rog-midterm-grade', 'rog-final-grade'], true)) {
+                $response->assertSee('--workbook-sheet-font-family: Tahoma, sans-serif', false)
+                    ->assertSee('--workbook-sheet-font-size: '.($sheet === 'rog-midterm-grade' ? '8' : '10').'pt', false)
+                    ->assertSee('--workbook-sheet-font-size: 12pt', false);
+            } else {
+                $response->assertSee('--workbook-sheet-font-size: 12pt', false);
+            }
         }
 
         $this->get(route('workbook.show', 'student-names'))
@@ -103,8 +127,9 @@ class GradebookTest extends TestCase
             ->assertSee('Dec 1, 2026: Absent')
             ->assertSee('97.22%');
         $this->get(route('workbook.show', 'written-works'))
-            ->assertSee('Reflection paper')
-            ->assertSee('17.00 / 20.00');
+            ->assertSee('17.00')
+            ->assertDontSee('Reflection paper')
+            ->assertDontSee('17.00 / 20.00');
         $this->get(route('workbook.show', 'grading-sheet-midterm'))
             ->assertSee('92.50%')
             ->assertSee('62.75');
@@ -147,12 +172,12 @@ class GradebookTest extends TestCase
         $this->actingAs($teacher)
             ->get(route('workbook.show', ['sheet' => 'major-exams', 'course' => $course->id]))
             ->assertOk()
-            ->assertSee('<td>74</td>', false)
-            ->assertSee('<td>87.00%</td>', false)
-            ->assertSee('<td>77</td>', false)
-            ->assertSee('<td>88.50%</td>', false)
-            ->assertSee('<td>20</td>', false)
-            ->assertSee('<td>90.00%</td>', false);
+            ->assertSee('>74</td>', false)
+            ->assertSee('>87.00%</td>', false)
+            ->assertSee('>77</td>', false)
+            ->assertSee('>88.50%</td>', false)
+            ->assertSee('>20</td>', false)
+            ->assertSee('>90.00%</td>', false);
     }
 
     public function test_teacher_can_filter_workbook_by_academic_year_and_date_range(): void
@@ -252,9 +277,17 @@ class GradebookTest extends TestCase
             'date_to' => '2026-05-31',
         ]))
             ->assertOk()
-            ->assertSee('May reflection: 15.00 / 20.00')
-            ->assertDontSee('April reflection')
+            ->assertSee('>15.00</td>', false)
+            ->assertDontSee('>0.00</td>', false)
             ->assertSee('87.50%');
+
+        $response->assertSee('href="'.e(route('workbook.show', [
+            'sheet' => 'student-names',
+            'course' => $course->id,
+            'year' => '2026-2027',
+            'date_from' => '2026-05-01',
+            'date_to' => '2026-05-31',
+        ])).'"', false);
 
         $this->assertSame([$course->id], $response->viewData('courses')->modelKeys());
 
