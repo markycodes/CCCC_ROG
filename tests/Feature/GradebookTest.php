@@ -76,6 +76,8 @@ class GradebookTest extends TestCase
             ->assertSee('ROG FINAL Grade')
             ->assertSee('Live workbook view')
             ->assertSee('ACADEMIC YEAR')
+            ->assertDontSee('WORKBOOK COURSE')
+            ->assertDontSee('id="workbook-course"', false)
             ->assertSee('FROM DATE')
             ->assertSee('TO DATE');
 

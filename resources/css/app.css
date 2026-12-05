@@ -198,7 +198,7 @@ svg {
 
 .nav-link.active {
     color: #fff;
-    background: #ffffff13;
+    background: #ffffffea;
 }
 
 .nav-link.active svg {
@@ -761,7 +761,10 @@ p {
 }
 
 .stat-card {
+    position: relative;
+    isolation: isolate;
     min-width: 0;
+    overflow: hidden;
     padding: 16px 17px 14px;
     border: 1px solid #ededf3;
     border-radius: 12px;
@@ -771,8 +774,37 @@ p {
 
 .stat-top {
     display: flex;
+    min-height: 31px;
     align-items: center;
     justify-content: space-between;
+}
+
+.stat-card .stat-icon {
+    position: absolute;
+    top: 50%;
+    left: -40px;
+    z-index: 0;
+    width: 150px;
+    height: 150px;
+    transform: translateY(-50%);
+    border-radius: 14px;
+    background: transparent;
+    opacity: .18;
+    pointer-events: none;
+}
+
+.stat-card .stat-icon svg {
+    width: 150px;
+    height: 150px;
+}
+
+.stat-card .stat-trend,
+.stat-card .stat-value,
+.stat-card .stat-label,
+.stat-card .stat-progress,
+.stat-card .stat-note {
+    position: relative;
+    z-index: 1;
 }
 
 .stat-icon,
@@ -853,6 +885,8 @@ p {
     height: 100%;
     border-radius: inherit;
     background: var(--accent-bright);
+    transform-origin: left center;
+    animation: progress-bar-fill 5000ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .mint-progress span {
@@ -995,10 +1029,29 @@ p {
     height: 100%;
     min-width: 2px;
     border-radius: 5px;
+    transform-origin: left center;
+    animation: progress-bar-fill 900ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .bar-mint {
     background: #65c9a2;
+}
+
+@keyframes progress-bar-fill {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stat-progress span,
+    .distribution-track span {
+        animation: none;
+    }
 }
 
 .bar-blue {
@@ -2424,6 +2477,17 @@ details[open] .summary-chevron {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .stat-card .stat-icon {
+        left: -28px;
+        width: 126px;
+        height: 126px;
+    }
+
+    .stat-card .stat-icon svg {
+        width: 126px;
+        height: 126px;
+    }
+
     .dashboard-grid {
         grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
     }
@@ -2606,8 +2670,20 @@ details[open] .summary-chevron {
     }
 
     .stat-grid {
+        grid-template-columns: 1fr;
         gap: 9px;
         margin: 12px 0;
+    }
+
+    .stat-card .stat-icon {
+        left: -12px;
+        width: 96px;
+        height: 96px;
+    }
+
+    .stat-card .stat-icon svg {
+        width: 96px;
+        height: 96px;
     }
 
     .stat-card {
@@ -3611,6 +3687,9 @@ h3 {
 }
 
 .workbook-sheet-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     min-width: 0;
     min-height: 165px;
@@ -3631,15 +3710,31 @@ h3 {
 }
 
 .workbook-sheet-number {
+    position: absolute;
+    top: 50%;
+    left: -4px;
+    z-index: 0;
     display: grid;
-    width: 30px;
-    height: 30px;
+    width: 150px;
+    height: 150px;
     place-items: center;
-    border-radius: 9px;
+    transform: translateY(-50%);
+    border-radius: 0;
     color: var(--accent);
-    background: var(--accent-soft);
-    font-size: 9px;
-    font-weight: 750;
+    background: transparent;
+    font-size: 104px;
+    font-weight: 800;
+    letter-spacing: -8px;
+    line-height: 1;
+    opacity: .14;
+    pointer-events: none;
+}
+
+.workbook-sheet-card>strong,
+.workbook-sheet-card>span:not(.workbook-sheet-number),
+.workbook-sheet-card>small {
+    position: relative;
+    z-index: 1;
 }
 
 .workbook-sheet-card>strong {
@@ -3979,6 +4074,12 @@ h3 {
     .workbook-sheet-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .workbook-sheet-number {
+        width: 126px;
+        height: 126px;
+        font-size: 88px;
+    }
 }
 
 @media (max-width: 600px) {
@@ -3989,6 +4090,13 @@ h3 {
 
     .workbook-sheet-card {
         min-height: 145px;
+    }
+
+    .workbook-sheet-number {
+        width: 96px;
+        height: 96px;
+        font-size: 68px;
+        letter-spacing: -5px;
     }
 
     .workbook-sheet-panel>.panel-heading {

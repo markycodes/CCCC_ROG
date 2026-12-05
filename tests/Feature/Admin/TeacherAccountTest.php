@@ -419,6 +419,7 @@ class TeacherAccountTest extends TestCase
             ->assertOk()
             ->assertSee('Review saved workbook data')
             ->assertSee('ACADEMIC YEAR')
+            ->assertSee('TEACHER COURSE')
             ->assertSee('FROM DATE')
             ->assertSee('TO DATE');
 

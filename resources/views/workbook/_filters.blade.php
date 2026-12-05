@@ -7,20 +7,20 @@
             @endforeach
         </select>
     </label>
-    <label for="workbook-course"><span>{{ $isAdmin || $isOversight ? 'TEACHER COURSE' : 'WORKBOOK COURSE' }}</span>
-        <select class="select-input" id="workbook-course" name="course">
-            @forelse ($courses as $option)
-                <option value="{{ $option->id }}" @selected($course?->id === $option->id)>
-                    {{ $option->course_code }} · {{ $option->section }} · {{ $option->academic_year }}
-                    @if ($isAdmin || $isOversight)
+    @if ($isAdmin || $isOversight)
+        <label for="workbook-course"><span>TEACHER COURSE</span>
+            <select class="select-input" id="workbook-course" name="course">
+                @forelse ($courses as $option)
+                    <option value="{{ $option->id }}" @selected($course?->id === $option->id)>
+                        {{ $option->course_code }} · {{ $option->section }} · {{ $option->academic_year }}
                         — {{ $option->teacher?->name ?? 'Unassigned' }}
-                    @endif
-                </option>
-            @empty
-                <option value="">No course workspaces available</option>
-            @endforelse
-        </select>
-    </label>
+                    </option>
+                @empty
+                    <option value="">No course workspaces available</option>
+                @endforelse
+            </select>
+        </label>
+    @endif
     <label for="workbook-date-from"><span>FROM DATE</span>
         <input class="text-input" id="workbook-date-from" name="date_from" type="date" value="{{ $dateFrom }}">
     </label>
@@ -33,5 +33,5 @@
     </div>
 </form>
 <p class="muted -mt-2 mb-4 px-1 text-xs">
-    Academic year and course select the dataset. Date filters use assessment saved dates and attendance session dates; grade calculations are recomputed from matching assessments.
+    The selected course and academic year define the dataset. Date filters use assessment saved dates and attendance session dates; grade calculations are recomputed from matching assessments.
 </p>
