@@ -72,6 +72,8 @@ class GradebookTest extends TestCase
 
         $this->get(route('workbook.index'))
             ->assertOk()
+            ->assertSee('data-tour-page="workbook.index"', false)
+            ->assertSee('data-page-tour-step', false)
             ->assertSee('Student Names')
             ->assertSee('ROG FINAL Grade')
             ->assertSee('Live workbook view')
@@ -94,6 +96,8 @@ class GradebookTest extends TestCase
         ] as $sheet) {
             $response = $this->get(route('workbook.show', $sheet))
                 ->assertOk()
+                ->assertSee('data-tour-page="workbook.show:'.$sheet.'"', false)
+                ->assertSee('data-page-tour-step', false)
                 ->assertSee('WORKBOOK FORMULA')
                 ->assertSee($student->student_number)
                 ->assertSee('<details class="workbook-sheet-switcher">', false)
@@ -343,22 +347,87 @@ class GradebookTest extends TestCase
 
         $this->get(route('dashboard'))
             ->assertOk()
+            ->assertSee('data-tour-page="dashboard"', false)
+            ->assertSee('Start with today')
             ->assertSee('Class performance')
             ->assertSee('GED 1009');
 
         $this->get(route('grades.index'))
             ->assertOk()
+            ->assertSee('data-tour-page="grades.index"', false)
+            ->assertSee('Choose a grading period')
             ->assertSee('Midterm grades')
             ->assertSee('DEMO-0001');
+    }
+
+    public function test_teacher_pages_include_first_visit_tutorials_for_each_screen(): void
+    {
+        $teacher = $this->signInAsTeacher();
+        $course = $teacher->courses()->firstOrFail();
+        $student = $course->students()->firstOrFail();
+        $assessment = $course->assessments()->firstOrFail();
+
+        $pages = [
+            'dashboard' => route('dashboard'),
+            'students.index' => route('students.index'),
+            'students.edit' => route('students.edit', $student),
+            'attendance.index' => route('attendance.index'),
+            'assessments.index' => route('assessments.index'),
+            'assessments.edit' => route('assessments.edit', $assessment),
+            'past-assessments.index' => route('past-assessments.index'),
+            'past-assessments.show' => route('past-assessments.show', $assessment),
+            'grades.index' => route('grades.index'),
+            'courses.index' => route('courses.index'),
+            'courses.edit' => route('courses.edit', $course),
+            'profile.edit' => route('profile.edit'),
+            'workbook.index' => route('workbook.index'),
+            'workbook.show:student-names' => route('workbook.show', 'student-names'),
+        ];
+
+        foreach ($pages as $page => $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('data-tour-page="'.$page.'"', false)
+                ->assertSee('data-page-tour-step', false);
+        }
+    }
+
+    public function test_teacher_dashboard_includes_a_replayable_role_specific_workflow_tour(): void
+    {
+        $teacher = $this->signInAsTeacher();
+
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Take the tour')
+            ->assertSee('data-tour-user="'.$teacher->id.'"', false)
+            ->assertSee('data-page-tour-replay', false)
+            ->assertSee('data-tour-page="dashboard"', false)
+            ->assertSee('data-page-tour-step', false)
+            ->assertSee('data-target="[data-tour=\'students\']"', false)
+            ->assertSee('Build your class roster')
+            ->assertSee('Record attendance')
+            ->assertSee('Review grade reports');
     }
 
     public function test_student_attendance_and_assessment_screens_render(): void
     {
         $this->signInAsTeacher();
 
-        $this->get(route('students.index'))->assertOk()->assertSee('Class roster');
-        $this->get(route('attendance.index'))->assertOk()->assertSee('Attendance history');
-        $this->get(route('assessments.index'))->assertOk()->assertSee('Midterm written work 1');
+        $this->get(route('students.index'))
+            ->assertOk()
+            ->assertSee('data-tour-page="students.index"', false)
+            ->assertSee('Add a student')
+            ->assertSee('Class roster');
+        $this->get(route('attendance.index'))
+            ->assertOk()
+            ->assertSee('data-tour-page="attendance.index"', false)
+            ->assertSee('Mark only the absent students')
+            ->assertSee('Attendance history');
+        $this->get(route('assessments.index'))
+            ->assertOk()
+            ->assertSee('data-tour-page="assessments.index"', false)
+            ->assertSee('Select an assessment and enter scores')
+            ->assertSee('Midterm written work 1');
     }
 
     public function test_teacher_can_open_student_and_assessment_forms_and_save_records(): void

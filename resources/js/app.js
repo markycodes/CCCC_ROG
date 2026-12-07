@@ -151,6 +151,263 @@ document.querySelector('[data-close-menu]')?.addEventListener('click', () => { /
     shell?.classList.remove('menu-open');
 });
 
+const workflowTour = document.querySelector('[data-workflow-tour]');
+const workflowTourButton = document.querySelector('[data-tour-replay]');
+const pageTourButton = document.querySelector('[data-page-tour-replay]');
+
+if (workflowTour instanceof HTMLElement && workflowTourButton instanceof HTMLButtonElement) {
+    const tourCard = workflowTour.querySelector('[data-tour-card], .workflow-tour-card');
+    const spotlight = workflowTour.querySelector('[data-tour-spotlight]');
+    const title = workflowTour.querySelector('[data-tour-title]');
+    const description = workflowTour.querySelector('[data-tour-description]');
+    const kicker = workflowTour.querySelector('[data-tour-kicker]');
+    const stepCount = workflowTour.querySelector('[data-tour-step-count]');
+    const tourEyebrow = workflowTour.querySelector('[data-tour-eyebrow]');
+    const progressTrack = workflowTour.querySelector('[data-tour-progress-track]');
+    const progressBar = workflowTour.querySelector('[data-tour-progress-bar]');
+    const previousButton = workflowTour.querySelector('[data-tour-previous]');
+    const nextButton = workflowTour.querySelector('[data-tour-next]');
+    const skipButtons = workflowTour.querySelectorAll('[data-tour-skip]');
+    const workflowStepDefinitions = [...workflowTour.querySelectorAll('[data-tour-step]')];
+    const pageStepDefinitions = [...workflowTour.querySelectorAll('[data-page-tour-step]')];
+    const tourStorageKey = `cccc-rog.workflow-tour.v1.${workflowTour.dataset.tourUser}`;
+    const pageTourStorageKey = `cccc-rog.page-tour.v1.${workflowTour.dataset.tourUser}.${workflowTour.dataset.tourPage}`;
+    let activeSteps = [];
+    let activeStepIndex = 0;
+    let activeTourMode = 'workflow';
+    let activeTarget = null;
+    let previousFocus = null;
+    let sidebarWasCollapsed = false;
+    let menuWasOpen = false;
+    let tourIsOpen = false;
+
+    const isVisibleTarget = (element) => {
+        if (!(element instanceof HTMLElement) || element.getClientRects().length === 0) return false;
+
+        const style = window.getComputedStyle(element);
+        return style.visibility !== 'hidden' && style.display !== 'none';
+    };
+
+    const getStepTarget = (step) => {
+        const target = document.querySelector(step.dataset.target ?? '');
+        if (isVisibleTarget(target)) return target;
+
+        const fallback = step.dataset.fallback
+            ? document.querySelector(step.dataset.fallback)
+            : null;
+
+        return isVisibleTarget(fallback) ? fallback : null;
+    };
+
+    const updateSpotlightPosition = () => {
+        if (!tourIsOpen || !isVisibleTarget(activeTarget) || !(spotlight instanceof HTMLElement) || !(tourCard instanceof HTMLElement)) return;
+
+        const targetRect = activeTarget.getBoundingClientRect();
+        const padding = 6;
+        const spotlightLeft = Math.max(4, targetRect.left - padding);
+        const spotlightTop = Math.max(4, targetRect.top - padding);
+        const spotlightWidth = Math.min(window.innerWidth - spotlightLeft - 4, targetRect.width + padding * 2);
+        const spotlightHeight = Math.min(window.innerHeight - spotlightTop - 4, targetRect.height + padding * 2);
+        spotlight.style.left = `${spotlightLeft}px`;
+        spotlight.style.top = `${spotlightTop}px`;
+        spotlight.style.width = `${Math.max(28, spotlightWidth)}px`;
+        spotlight.style.height = `${Math.max(28, spotlightHeight)}px`;
+        spotlight.hidden = false;
+
+        const cardRect = tourCard.getBoundingClientRect();
+        const margin = 16;
+        const cardLeft = Math.min(
+            Math.max(margin, targetRect.left),
+            Math.max(margin, window.innerWidth - cardRect.width - margin),
+        );
+        const spaceBelow = window.innerHeight - targetRect.bottom - margin;
+        const cardTop = spaceBelow >= cardRect.height + 16
+            ? targetRect.bottom + 16
+            : Math.max(margin, targetRect.top - cardRect.height - 16);
+
+        tourCard.style.left = `${cardLeft}px`;
+        tourCard.style.top = `${Math.min(cardTop, window.innerHeight - cardRect.height - margin)}px`;
+    };
+
+    const showTourStep = (index) => {
+        activeStepIndex = index;
+        const step = activeSteps[activeStepIndex];
+        if (!step || !isVisibleTarget(step.target)) return;
+
+        activeTarget = step.target;
+
+        if (title instanceof HTMLElement) title.textContent = step.element.dataset.title ?? '';
+        if (description instanceof HTMLElement) description.textContent = step.element.dataset.description ?? '';
+        if (kicker instanceof HTMLElement) kicker.textContent = step.element.dataset.kicker ?? '';
+        if (tourEyebrow instanceof HTMLElement) {
+            tourEyebrow.textContent = activeTourMode === 'page' ? 'THIS PAGE · QUICK GUIDE' : 'YOUR QUICK-START QUEST';
+        }
+        if (stepCount instanceof HTMLElement) stepCount.textContent = `STAGE ${activeStepIndex + 1} OF ${activeSteps.length}`;
+        if (progressBar instanceof HTMLElement) progressBar.style.width = `${((activeStepIndex + 1) / activeSteps.length) * 100}%`;
+        if (progressTrack instanceof HTMLElement) progressTrack.setAttribute('aria-valuenow', String(Math.round(((activeStepIndex + 1) / activeSteps.length) * 100)));
+        if (previousButton instanceof HTMLButtonElement) previousButton.disabled = activeStepIndex === 0;
+        if (nextButton instanceof HTMLButtonElement) {
+            nextButton.textContent = activeStepIndex === activeSteps.length - 1
+                ? (activeTourMode === 'page' ? 'Finish guide' : 'Finish quest')
+                : 'Next step';
+        }
+
+        activeTarget.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'center',
+            inline: 'nearest',
+        });
+        window.requestAnimationFrame(updateSpotlightPosition);
+        window.setTimeout(updateSpotlightPosition, 250);
+    };
+
+    const restoreNavigation = () => {
+        shell?.classList.toggle('sidebar-collapsed', sidebarWasCollapsed);
+        shell?.classList.toggle('menu-open', menuWasOpen);
+
+        if (sidebarToggle instanceof HTMLButtonElement) {
+            sidebarToggle.setAttribute('aria-pressed', String(sidebarWasCollapsed));
+            sidebarToggle.setAttribute('aria-label', sidebarWasCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+            sidebarToggle.title = sidebarWasCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+        }
+    };
+
+    const closeTour = (markComplete, continueToPage = false) => {
+        if (!tourIsOpen) return;
+
+        if (markComplete) {
+            window.localStorage.setItem(activeTourMode === 'page' ? pageTourStorageKey : tourStorageKey, 'completed');
+        }
+        tourIsOpen = false;
+        workflowTour.hidden = true;
+        document.body.classList.remove('workflow-tour-active');
+        workflowTourButton.setAttribute('aria-expanded', 'false');
+        pageTourButton instanceof HTMLButtonElement && pageTourButton.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('keydown', handleTourKeydown);
+        restoreNavigation();
+        activeTarget = null;
+        previousFocus instanceof HTMLElement && previousFocus.isConnected && previousFocus.focus();
+        previousFocus = null;
+
+        if (continueToPage && activeTourMode === 'workflow' && window.localStorage.getItem(pageTourStorageKey) !== 'completed') {
+            window.setTimeout(() => startTour('page'), 300);
+        }
+    };
+
+    const handleTourKeydown = (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeTour(true, activeTourMode === 'workflow');
+            return;
+        }
+
+        if (event.key === 'ArrowRight' && nextButton instanceof HTMLButtonElement) {
+            event.preventDefault();
+            nextButton.click();
+            return;
+        }
+
+        if (event.key === 'ArrowLeft' && previousButton instanceof HTMLButtonElement && !previousButton.disabled) {
+            event.preventDefault();
+            previousButton.click();
+            return;
+        }
+
+        if (event.key === 'Tab' && tourCard instanceof HTMLElement) {
+            const focusableElements = [...tourCard.querySelectorAll('button:not(:disabled)')];
+            const first = focusableElements[0];
+            const last = focusableElements[focusableElements.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first?.focus();
+            }
+        }
+    };
+
+    const startTour = (mode = 'workflow') => {
+        if (tourIsOpen) return;
+
+        activeTourMode = mode;
+        previousFocus = document.activeElement;
+        sidebarWasCollapsed = shell?.classList.contains('sidebar-collapsed') ?? false;
+        menuWasOpen = shell?.classList.contains('menu-open') ?? false;
+        shell?.classList.remove('sidebar-collapsed');
+
+        if (sidebarToggle instanceof HTMLButtonElement) {
+            sidebarToggle.setAttribute('aria-pressed', 'false');
+            sidebarToggle.setAttribute('aria-label', 'Collapse sidebar');
+            sidebarToggle.title = 'Collapse sidebar';
+        }
+
+        if (window.innerWidth <= 850) shell?.classList.add('menu-open');
+
+        activeSteps = (activeTourMode === 'page' ? pageStepDefinitions : workflowStepDefinitions)
+            .map((element) => ({ element, target: getStepTarget(element) }))
+            .filter((step) => step.target instanceof HTMLElement);
+
+        if (activeSteps.length === 0 || !(tourCard instanceof HTMLElement)) {
+            restoreNavigation();
+            return;
+        }
+
+        tourIsOpen = true;
+        workflowTour.hidden = false;
+        document.body.classList.add('workflow-tour-active');
+        workflowTourButton.setAttribute('aria-expanded', 'true');
+        pageTourButton instanceof HTMLButtonElement && pageTourButton.setAttribute('aria-expanded', 'true');
+        document.addEventListener('keydown', handleTourKeydown);
+        showTourStep(0);
+        nextButton instanceof HTMLButtonElement && nextButton.focus();
+    };
+
+    previousButton instanceof HTMLButtonElement && previousButton.addEventListener('click', () => {
+        if (activeStepIndex > 0) showTourStep(activeStepIndex - 1);
+    });
+
+    nextButton instanceof HTMLButtonElement && nextButton.addEventListener('click', () => {
+        if (activeStepIndex === activeSteps.length - 1) {
+            closeTour(true, activeTourMode === 'workflow');
+            return;
+        }
+
+        showTourStep(activeStepIndex + 1);
+    });
+
+    skipButtons.forEach((button) => {
+        button.addEventListener('click', () => closeTour(true, activeTourMode === 'workflow'));
+    });
+
+    workflowTourButton.addEventListener('click', () => startTour('workflow'));
+    pageTourButton instanceof HTMLButtonElement && pageTourButton.addEventListener('click', () => startTour('page'));
+    window.addEventListener('resize', updateSpotlightPosition);
+    window.addEventListener('scroll', updateSpotlightPosition, true);
+
+    const startFirstVisitTour = () => {
+        const openDialog = document.querySelector('dialog[open]');
+
+        if (openDialog instanceof HTMLDialogElement) {
+            openDialog.addEventListener('close', startFirstVisitTour, { once: true });
+            return;
+        }
+
+        if (window.localStorage.getItem(tourStorageKey) !== 'completed') {
+            startTour('workflow');
+        } else if (window.localStorage.getItem(pageTourStorageKey) !== 'completed') {
+            startTour('page');
+        }
+    };
+
+    if (document.readyState === 'complete') {
+        startFirstVisitTour();
+    } else {
+        window.addEventListener('load', startFirstVisitTour, { once: true });
+    }
+}
+
 document.querySelectorAll('[data-dismiss-flash]').forEach((button) => { // Attach dismissal to each flash message control.
     button.addEventListener('click', () => button.closest('.flash-message')?.remove()); // Remove the associated message.
 });

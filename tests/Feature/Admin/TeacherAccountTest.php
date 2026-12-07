@@ -82,6 +82,8 @@ class TeacherAccountTest extends TestCase
 
         $this->get(route('admin.teachers.index'))
             ->assertOk()
+            ->assertDontSee('data-workflow-tour', false)
+            ->assertDontSee('data-page-tour-replay', false)
             ->assertSee('data-open-modal="create-teacher-account"', false)
             ->assertSee('id="create-teacher-account"', false)
             ->assertSee('name="role"', false)
@@ -377,6 +379,7 @@ class TeacherAccountTest extends TestCase
 
         $this->get(route('admin.teachers.show', $teacher))
             ->assertOk()
+            ->assertDontSee('data-workflow-tour', false)
             ->assertSee($student->student_number)
             ->assertSee('Attendance history')
             ->assertSee('Class assessments')
@@ -397,13 +400,26 @@ class TeacherAccountTest extends TestCase
 
         $this->get(route('admin.workbook.index'))
             ->assertOk()
+            ->assertDontSee('data-workflow-tour', false)
             ->assertSee('Student Names')
             ->assertSee('ROG FINAL Grade');
 
         $this->get(route('admin.workbook.show', 'rog-final-grade'))
             ->assertOk()
+            ->assertDontSee('data-workflow-tour', false)
             ->assertSee('Grade conversion scale')
             ->assertSee('No saved records yet for this course.');
+    }
+
+    public function test_admin_does_not_receive_tutorials(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('data-workflow-tour', false)
+            ->assertDontSee('data-tour-replay', false)
+            ->assertDontSee('data-page-tour-replay', false);
     }
 
     public function test_admin_can_review_a_teachers_saved_workbook_data(): void

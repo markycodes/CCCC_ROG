@@ -1004,7 +1004,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(2, $this->studentNamesPdfPageCount(31));
     }
 
-    public function test_student_names_template_splits_day_and_time_from_hyphenated_schedule(): void
+    public function test_student_names_template_displays_day_and_normalizes_time_range(): void
     {
         $teacher = User::factory()->create([
             'role' => User::ROLE_TEACHER,
@@ -1016,7 +1016,7 @@ class WorkbookPdfPreviewTest extends TestCase
             'course_code' => 'GED 1009',
             'course_title' => 'Life and Works of Rizal',
             'section' => 'ENTREP 102',
-            'schedule' => 'MTH - 7:00-8:30 AM',
+            'schedule' => 'MTH · 7:00–8:30 AM',
             'credits' => 3,
             'room' => '102',
             'department' => 'IABME',

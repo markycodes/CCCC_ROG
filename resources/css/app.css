@@ -79,6 +79,7 @@ svg {
     flex-direction: column;
     width: 254px;
     padding: 27px 16px 16px;
+    overflow-y: auto;
     color: #c4c5d5;
     background: var(--navy);
     transition: width .22s ease, padding .22s ease;
@@ -168,7 +169,11 @@ svg {
 
 .side-nav {
     display: grid;
+    min-height: 0;
+    flex: 1 1 auto;
+    align-content: start;
     gap: 5px;
+    overflow-y: auto;
 }
 
 .nav-link {
@@ -220,6 +225,7 @@ svg {
     border: 1px solid #ffffff12;
     border-radius: 12px;
     background: #ffffff08;
+    flex-shrink: 0;
 }
 
 .course-indicator {
@@ -269,6 +275,13 @@ svg {
     margin-top: auto;
     padding: 14px 5px 0;
     border-top: 1px solid #ffffff12;
+    flex-shrink: 0;
+}
+
+.sidebar-guides {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
 }
 
 .profile-row {
@@ -424,6 +437,236 @@ svg {
 
 .page-footer span:first-child {
     font-weight: 650;
+}
+
+.workflow-tour-help {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 0;
+    padding: 8px 6px;
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    font-size: 9px;
+    font-weight: 700;
+    text-align: left;
+    transition: background .16s ease, transform .16s ease;
+}
+
+.workflow-tour-help:hover {
+    transform: translateY(-1px);
+    background: var(--accent-pale);
+}
+
+.workflow-tour-help svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
+
+.workflow-tour[hidden],
+.workflow-tour-steps[hidden] {
+    display: none;
+}
+
+.workflow-tour {
+    position: fixed;
+    z-index: 2147483100;
+    inset: 0;
+}
+
+.workflow-tour-backdrop {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+}
+
+.workflow-tour-spotlight {
+    position: fixed;
+    z-index: 1;
+    border: 2px solid #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgb(22 28 24 / 68%), 0 0 0 5px rgb(255 255 255 / 28%);
+    pointer-events: none;
+    transition: top .2s ease, left .2s ease, width .2s ease, height .2s ease;
+}
+
+.workflow-tour-card {
+    position: fixed;
+    z-index: 2;
+    width: min(390px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: 20px;
+    border: 1px solid #e8dfd5;
+    border-radius: 14px;
+    color: var(--ink);
+    background: #fffefa;
+    box-shadow: 0 20px 70px rgb(0 0 0 / 25%);
+    animation: workflow-tour-card-enter 220ms ease-out both;
+}
+
+@keyframes workflow-tour-card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.workflow-tour-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.workflow-tour-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.workflow-tour-mark img {
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+    object-fit: contain;
+}
+
+.workflow-tour-heading>div {
+    display: grid;
+    gap: 3px;
+}
+
+.workflow-tour-eyebrow,
+.workflow-tour-step-count {
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.workflow-tour-step-count {
+    color: var(--accent-text);
+    letter-spacing: .6px;
+}
+
+.workflow-tour-skip-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    place-items: center;
+    margin-left: auto;
+    border: 0;
+    border-radius: 8px;
+    color: var(--muted);
+    background: transparent;
+    font-size: 22px;
+}
+
+.workflow-tour-skip-icon:hover {
+    color: var(--ink);
+    background: #f0eee8;
+}
+
+.workflow-tour-progress {
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 17px;
+    border-radius: 999px;
+    background: #eeece6;
+}
+
+.workflow-tour-progress>span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), #e4a654);
+    transition: width .3s ease;
+}
+
+.workflow-tour-kicker {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--accent-text);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.workflow-tour-card h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -.4px;
+}
+
+.workflow-tour-card p {
+    margin: 9px 0 19px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.workflow-tour-footer,
+.workflow-tour-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+}
+
+.workflow-tour-skip {
+    padding: 8px 0;
+    border: 0;
+    color: var(--muted);
+    background: transparent;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.workflow-tour-skip:hover {
+    color: var(--accent-text);
+}
+
+.workflow-tour-controls {
+    justify-content: flex-end;
+}
+
+.workflow-tour-help:focus-visible,
+.workflow-tour-card button:focus-visible {
+    outline: 3px solid #cb8546;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .workflow-tour-card {
+        animation: none;
+    }
+
+    .workflow-tour-spotlight,
+    .workflow-tour-progress>span {
+        transition: none;
+    }
 }
 
 .eyebrow {
@@ -4384,6 +4627,15 @@ h3 {
 
     .app-shell.sidebar-collapsed .sidebar-bottom {
         padding: 12px 0 0;
+    }
+
+    .app-shell.sidebar-collapsed .workflow-tour-help {
+        justify-content: center;
+        padding: 9px 0;
+    }
+
+    .app-shell.sidebar-collapsed .workflow-tour-help span {
+        display: none;
     }
 
     .app-shell.sidebar-collapsed .profile-row {

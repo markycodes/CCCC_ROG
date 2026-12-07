@@ -20,6 +20,11 @@
             2,
             ''
         );
+        $scheduleTime = preg_replace(
+            '/\s*-\s*/',
+            '-',
+            str_replace(['–', '—'], '-', trim($scheduleParts[1]))
+        );
         $programCoordinator = $course?->teacher?->programHead?->name
             ?? $course?->teacher?->name
             ?? '—';
@@ -143,7 +148,7 @@
                 <tr>
                     <td width="19%" style="width: 19%"><span class="field-label">Section</span><span class="field-value">{{ strtoupper($course?->section ?? '—') }}</span></td>
                     <td width="15.5%" style="width: 15.5%"><span class="field-label">Day</span><span class="field-value">{{ strtoupper(trim($scheduleParts[0])) ?: '—' }}</span></td>
-                    <td width="19%" style="width: 19%"><span class="field-label">Time</span><span class="field-value">{{ strtoupper(trim($scheduleParts[1])) ?: '—' }}</span></td>
+                    <td width="19%" style="width: 19%"><span class="field-label">Time</span><span class="field-value">{{ strtoupper($scheduleTime) ?: '—' }}</span></td>
                     <td width="46.5%" style="width: 46.5%"><span class="field-label">Program Coordinator</span><span class="field-value">{{ strtoupper($programCoordinator) }}</span></td>
                 </tr>
             </table>

@@ -22,7 +22,8 @@ class TeacherCourseTest extends TestCase
             'course_code' => 'ENTREP 102',
             'course_title' => 'Entrepreneurship',
             'section' => 'ENTREP 102-A',
-            'schedule' => 'MWF · 9:00 AM',
+            'schedule_day' => 'MWF',
+            'schedule_time' => '9:00 AM',
             'credits' => 3,
             'room' => '201',
             'department' => 'Business',
@@ -30,6 +31,10 @@ class TeacherCourseTest extends TestCase
             ->assertSessionHas('success', 'Course created and selected.');
 
         $course = $teacher->courses()->firstOrFail();
+        $this->assertDatabaseHas('courses', [
+            'id' => $course->id,
+            'schedule' => 'MWF · 9:00 AM',
+        ]);
         $this->assertDatabaseCount('students', 0);
         $this->assertDatabaseCount('assessments', 0);
 
@@ -37,6 +42,37 @@ class TeacherCourseTest extends TestCase
             ->assertOk()
             ->assertSee('ENTREP 102')
             ->assertSessionHas('active_course_id', $course->id);
+    }
+
+    public function test_teacher_can_edit_course_day_and_time(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $this->createCourse($teacher, 'ENTREP 102', 'ENTREP 102-A');
+        $course->update(['schedule' => 'MTH · 7:00–8:30 AM']);
+
+        $this->actingAs($teacher)
+            ->get(route('courses.edit', $course))
+            ->assertOk()
+            ->assertSee('name="schedule_day" value="MTH"', false)
+            ->assertSee('name="schedule_time" value="7:00-8:30 AM"', false);
+
+        $this->patch(route('courses.update', $course), [
+            'semester' => $course->semester,
+            'academic_year' => $course->academic_year,
+            'course_code' => $course->course_code,
+            'course_title' => $course->course_title,
+            'section' => $course->section,
+            'schedule_day' => 'MWF',
+            'schedule_time' => '8:00 – 9:30 AM',
+            'credits' => $course->credits,
+            'room' => $course->room,
+            'department' => $course->department,
+        ])->assertRedirect(route('courses.index'));
+
+        $this->assertDatabaseHas('courses', [
+            'id' => $course->id,
+            'schedule' => 'MWF · 8:00 – 9:30 AM',
+        ]);
     }
 
     public function test_first_course_route_opens_the_creation_modal_on_the_course_list(): void

@@ -55,6 +55,7 @@ class CloudflareTurnstile
         } catch (ConnectionException $exception) {
             Log::warning('Cloudflare Turnstile verification could not reach Cloudflare.', [
                 'exception' => $exception::class,
+                'reason' => $exception->getMessage(),
             ]);
 
             return false;

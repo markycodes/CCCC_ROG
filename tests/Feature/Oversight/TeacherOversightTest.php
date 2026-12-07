@@ -10,6 +10,23 @@ class TeacherOversightTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_program_head_dashboard_includes_a_read_only_records_tour(): void
+    {
+        $programHead = User::factory()->create(['role' => User::ROLE_PROGRAM_HEAD]);
+
+        $this->actingAs($programHead)
+            ->get(route('oversight.dashboard'))
+            ->assertOk()
+            ->assertSee('data-tour-page="oversight.dashboard"', false)
+            ->assertSee('Start with your teacher overview')
+            ->assertSee('data-page-tour-step', false)
+            ->assertSee("Find a teacher's records", false)
+            ->assertSee('Explore workbook sheets')
+            ->assertSee('data-tour-user="'.$programHead->id.'"', false)
+            ->assertDontSee('administrator')
+            ->assertDontSee('registrar');
+    }
+
     public function test_program_head_can_view_only_assigned_teachers_and_their_workbook_read_only(): void
     {
         $programHead = User::factory()->create(['role' => User::ROLE_PROGRAM_HEAD]);
@@ -22,11 +39,17 @@ class TeacherOversightTest extends TestCase
         $this->actingAs($programHead)
             ->get(route('oversight.teachers.index'))
             ->assertOk()
+            ->assertSee('data-tour-page="oversight.teachers.index"', false)
+            ->assertSee('Review your assigned teachers')
+            ->assertSee('data-page-tour-step', false)
             ->assertSee($assignedTeacher->email)
             ->assertDontSee($otherTeacher->email);
 
         $this->get(route('oversight.teachers.show', $assignedTeacher))
             ->assertOk()
+            ->assertSee('data-tour-page="oversight.teachers.show"', false)
+            ->assertSee('Check the teacher and class')
+            ->assertSee('data-page-tour-step', false)
             ->assertSee('Read-only class overview')
             ->assertDontSee('Assign program head')
             ->assertDontSee('Add class/course');
@@ -68,6 +91,8 @@ class TeacherOversightTest extends TestCase
         $this->actingAs($registrar)
             ->get(route('oversight.teachers.index'))
             ->assertOk()
+            ->assertDontSee('data-workflow-tour', false)
+            ->assertDontSee('data-page-tour-replay', false)
             ->assertSee($firstTeacher->email)
             ->assertSee($secondTeacher->email);
 

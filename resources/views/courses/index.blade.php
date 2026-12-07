@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'My courses')
-@section('eyebrow', 'My courses')
+@section('title', 'My classes')
+@section('eyebrow', 'My classes')
 
 @section('content')
     <section class="page-heading-row">
-        <div><span class="eyebrow">TEACHER WORKSPACES</span><h1>My courses</h1><p class="muted">Add classes, update course details, and switch between separate gradebooks.</p></div>
-        <button type="button" class="button button-dark" data-open-modal="add-course" aria-controls="add-course" aria-haspopup="dialog"><span class="button-plus">＋</span> Add course</button>
+        <div><span class="eyebrow">TEACHER WORKSPACES</span><h1>My class</h1><p class="muted">Add classes, update course details, and switch between separate gradebooks.</p></div>
+        <button type="button" class="button button-dark" data-open-modal="add-course" aria-controls="add-course" aria-haspopup="dialog"><span class="button-plus">＋</span> Add class</button>
     </section>
     <dialog class="app-modal modal-wide" id="add-course" aria-labelledby="course-modal-title" @if (request()->boolean('create') || $errors->hasAny(['semester', 'academic_year', 'course_code', 'course_title', 'section', 'schedule', 'credits', 'room', 'department'])) data-auto-open @endif>
         <div class="modal-header">
-            <div><span class="eyebrow">TEACHER WORKSPACES</span><h2 id="course-modal-title">Add a course</h2><p class="muted">Set up a separate workspace for this class.</p></div>
+            <div><span class="eyebrow">TEACHER WORKSPACES</span><h2 id="course-modal-title">Add a class</h2><p class="muted">Set up a separate workspace for this class.</p></div>
             <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
         </div>
         <div class="modal-content">
@@ -22,7 +22,7 @@
         <div class="panel-toolbar"><div><strong class="panel-title">Your classes</strong><span class="record-count">{{ $courses->count() }} {{ \Illuminate\Support\Str::plural('course', $courses->count()) }}</span></div></div>
         <div class="table-wrap">
             <table class="data-table">
-                <thead><tr><th>COURSE</th><th>SECTION</th><th>TERM</th><th>STUDENTS</th><th>ASSESSMENTS</th><th></th></tr></thead>
+                <thead><tr><th>SUBJECT/CODE</th><th>SECTION</th><th>TERM</th><th>STUDENTS</th><th>ASSESSMENTS</th><th></th></tr></thead>
                 <tbody>
                 @forelse ($courses as $course)
                     <tr>

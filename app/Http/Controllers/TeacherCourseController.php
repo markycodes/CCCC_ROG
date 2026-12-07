@@ -28,7 +28,7 @@ class TeacherCourseController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $course = $request->user()->courses()->create($request->validate(CourseDataRules::rules($request)));
+        $course = $request->user()->courses()->create($this->validatedCourseData($request));
         $request->session()->put('active_course_id', $course->id);
 
         return redirect()->route('dashboard')->with('success', 'Course created and selected.');
@@ -44,9 +44,37 @@ class TeacherCourseController extends Controller
     public function update(Request $request, Course $course): RedirectResponse
     {
         $course = $request->user()->courses()->findOrFail($course->id);
-        $course->update($request->validate(CourseDataRules::rules($request, $course)));
+        $course->update($this->validatedCourseData($request, $course));
 
         return redirect()->route('courses.index')->with('success', 'Course details updated.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatedCourseData(Request $request, ?Course $course = null): array
+    {
+        $input = $request->all();
+        $data = $request->validate(CourseDataRules::rules($request, $course));
+
+        if (array_key_exists('schedule_day', $input) || array_key_exists('schedule_time', $input)) {
+            $day = trim($data['schedule_day'] ?? '');
+            $time = trim($data['schedule_time'] ?? '');
+
+            if ($day !== '' && $time !== '') {
+                $data['schedule'] = $day.' · '.$time;
+            } elseif ($day !== '') {
+                $data['schedule'] = $day;
+            } elseif ($time !== '') {
+                $data['schedule'] = ' · '.$time;
+            } else {
+                $data['schedule'] = null;
+            }
+        }
+
+        unset($data['schedule_day'], $data['schedule_time']);
+
+        return $data;
     }
 
     public function activate(Request $request): RedirectResponse

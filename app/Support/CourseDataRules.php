@@ -28,6 +28,8 @@ class CourseDataRules
             'course_title' => ['required', 'string', 'max:180'],
             'section' => ['required', 'string', 'max:80'],
             'schedule' => ['nullable', 'string', 'max:120'],
+            'schedule_day' => ['nullable', 'string', 'max:40'],
+            'schedule_time' => ['nullable', 'string', 'max:60'],
             'credits' => ['required', 'integer', 'between:1,12'],
             'room' => ['nullable', 'string', 'max:60'],
             'department' => ['nullable', 'string', 'max:120'],
