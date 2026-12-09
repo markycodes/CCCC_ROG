@@ -48,6 +48,7 @@ class TeacherIsolationTest extends TestCase
 
         $this->patch(route('students.update', $otherStudent), [
             'student_number' => $otherStudent->student_number,
+            'program' => 'BPA',
             'last_name' => $otherStudent->last_name,
             'first_name' => $otherStudent->first_name,
             'middle_initial' => $otherStudent->middle_initial,

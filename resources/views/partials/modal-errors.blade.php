@@ -1,7 +1,6 @@
 @php($modalErrors = isset($errorBag) ? $errors->getBag($errorBag) : $errors)
 @if ($modalErrors->any())
-    <div class="modal-errors" role="alert">
-        <strong>Please review the form.</strong>
+    <x-alert variant="destructive" title="Please review the form." role="alert" class="modal-errors">
         <ul>@foreach ($modalErrors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-    </div>
+    </x-alert>
 @endif

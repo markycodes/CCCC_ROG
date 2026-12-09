@@ -27,6 +27,41 @@ class TeacherOversightTest extends TestCase
             ->assertDontSee('registrar');
     }
 
+    public function test_dean_has_the_mis_sidebar_and_read_only_oversight_access(): void
+    {
+        $dean = User::factory()->create(['role' => User::ROLE_DEAN]);
+        $teacher = $this->createTeacher('teacher@example.test', null);
+        $course = $teacher->courses()->firstOrFail();
+
+        $this->actingAs($dean)
+            ->get(route('approvals.index'))
+            ->assertOk()
+            ->assertSee(route('oversight.dashboard'))
+            ->assertSee(route('oversight.teachers.index'))
+            ->assertSee(route('oversight.workbook.index'))
+            ->assertSee(route('approvals.index'));
+
+        $this->get(route('oversight.dashboard'))
+            ->assertOk()
+            ->assertSee($teacher->email)
+            ->assertSee('first-stage grade approvals');
+
+        $this->get(route('oversight.teachers.index'))
+            ->assertOk()
+            ->assertSee('DEAN')
+            ->assertSee($teacher->email);
+
+        $this->get(route('oversight.teachers.show', $teacher))
+            ->assertOk()
+            ->assertSee('Read-only class overview')
+            ->assertDontSee('Assign program head')
+            ->assertDontSee('Add class/course');
+
+        $this->get(route('oversight.workbook.index'))
+            ->assertOk()
+            ->assertSee($course->course_code);
+    }
+
     public function test_program_head_can_view_only_assigned_teachers_and_their_workbook_read_only(): void
     {
         $programHead = User::factory()->create(['role' => User::ROLE_PROGRAM_HEAD]);
@@ -112,6 +147,38 @@ class TeacherOversightTest extends TestCase
             'program_head_id' => '',
         ])->assertForbidden();
         $this->post(route('admin.teachers.courses.store', $secondTeacher), [])->assertForbidden();
+    }
+
+    public function test_mis_can_view_all_teacher_records_but_cannot_edit_them(): void
+    {
+        $programHead = User::factory()->create(['role' => User::ROLE_PROGRAM_HEAD]);
+        $firstTeacher = $this->createTeacher('mis.first@example.test', $programHead);
+        $secondTeacher = $this->createTeacher('mis.second@example.test', null);
+        $mis = User::factory()->create(['role' => User::ROLE_MIS]);
+
+        $this->actingAs($mis)
+            ->get(route('oversight.teachers.index'))
+            ->assertOk()
+            ->assertSee($firstTeacher->email)
+            ->assertSee($secondTeacher->email)
+            ->assertDontSee('data-workflow-tour', false);
+
+        $this->get(route('oversight.teachers.show', $secondTeacher))
+            ->assertOk()
+            ->assertSee('Read-only class overview')
+            ->assertDontSee('Assign program head')
+            ->assertDontSee('Add class/course');
+
+        $this->get(route('oversight.workbook.show', [
+            'sheet' => 'student-names',
+            'course' => $secondTeacher->courses()->firstOrFail()->id,
+        ]))->assertOk();
+
+        $this->post(route('attendance.store'), [])->assertForbidden();
+        $this->post(route('admin.teachers.store'), [])->assertForbidden();
+        $this->patch(route('admin.teachers.program-head.update', $secondTeacher), [
+            'program_head_id' => '',
+        ])->assertForbidden();
     }
 
     public function test_program_head_and_registrar_sign_in_to_their_oversight_directory(): void

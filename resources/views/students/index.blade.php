@@ -8,7 +8,7 @@
         <div><span class="eyebrow">YOUR CLASS ROSTER</span><h1>Students</h1><p class="muted">Keep your class list organized and up to date.</p></div>
         <button type="button" class="button button-dark" data-open-modal="add-student" aria-controls="add-student" aria-haspopup="dialog"><span class="button-plus">＋</span> Add student</button>
     </section>
-    <dialog class="app-modal" id="add-student" aria-labelledby="student-modal-title" @if ($errors->hasAny(['student_number', 'last_name', 'first_name', 'middle_initial'])) data-auto-open @endif>
+    <dialog class="app-modal" id="add-student" aria-labelledby="student-modal-title" @if ($errors->hasAny(['student_number', 'program', 'last_name', 'first_name', 'middle_initial'])) data-auto-open @endif>
         <div class="modal-header">
             <div><span class="eyebrow">CLASS ROSTER</span><h2 id="student-modal-title">Add a student</h2><p class="muted">Enter the student’s roster details.</p></div>
             <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
@@ -17,6 +17,12 @@
             @csrf
             @include('partials.modal-errors')
             <label><span>Student number</span><input class="text-input" name="student_number" value="{{ old('student_number') }}" placeholder="e.g. 2026003000" required></label>
+            <label><span>Program</span><select class="select-input" name="program" required>
+                <option value="">Select a program</option>
+                @foreach ($programOptions as $program => $programName)
+                    <option value="{{ $program }}" @selected(old('program') === $program)>{{ $programName }}</option>
+                @endforeach
+            </select></label>
             <label><span>Last name</span><input class="text-input" name="last_name" value="{{ old('last_name') }}" placeholder="Last name" required></label>
             <label><span>First name</span><input class="text-input" name="first_name" value="{{ old('first_name') }}" placeholder="First name" required></label>
             <label><span>Middle initial</span><input class="text-input" name="middle_initial" value="{{ old('middle_initial') }}" placeholder="Optional"></label>
@@ -34,12 +40,13 @@
         </div>
         <div class="table-wrap">
             <table class="data-table" data-server-table>
-                <thead><tr><th>STUDENT</th><th>STUDENT NO.</th><th>MIDDLE INITIAL</th><th>STATUS</th><th>UPDATE STATUS</th><th></th></tr></thead>
+                <thead><tr><th>STUDENT</th><th>STUDENT NO.</th><th>PROGRAM</th><th>MIDDLE INITIAL</th><th>STATUS</th><th>UPDATE STATUS</th><th></th></tr></thead>
                 <tbody>
                 @forelse ($students as $student)
                     <tr>
                         <td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($student->first_name, 0, 1).substr($student->last_name, 0, 1)) }}</span><span><strong>{{ $student->last_name }}, {{ $student->first_name }}</strong><small>Enrolled in {{ $course->section }}</small></span></div></td>
                         <td class="mono">{{ $student->student_number }}</td>
+                        <td>{{ $student->program ?? '—' }}</td>
                         <td>{{ $student->middle_initial ?: '—' }}</td>
                         <td><span class="status-pill {{ $student->status === 'active' ? 'status-success' : 'status-muted' }}">{{ strtoupper($student->status) }}</span></td>
                         <td>
@@ -56,7 +63,7 @@
                         <td><a class="button button-small button-light" href="{{ route('students.edit', $student) }}">Edit details</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="empty-state">No students match “{{ $search }}”. Try another search or add a new student.</td></tr>
+                    <tr><td colspan="7" class="empty-state">No students match “{{ $search }}”. Try another search or add a new student.</td></tr>
                 @endforelse
                 </tbody>
             </table>

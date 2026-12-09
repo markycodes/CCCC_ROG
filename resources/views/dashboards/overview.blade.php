@@ -6,13 +6,17 @@
 @section('content')
     <section class="page-heading-row">
         <div>
-            <span class="eyebrow">{{ $isAdmin ? 'ADMINISTRATION' : ($isProgramHead ? 'PROGRAM HEAD' : 'REGISTRAR') }}</span>
+            <span class="eyebrow">{{ $isAdmin ? 'ADMINISTRATION' : ($isProgramHead ? 'PROGRAM HEAD' : ($isDean ? 'DEAN' : ($isMis ? 'MIS' : 'REGISTRAR'))) }}</span>
             <h1>Welcome, {{ $viewerName }} <span class="wave">✦</span></h1>
             <p class="muted">
                 @if ($isAdmin)
                     A school-wide snapshot of accounts, classes, and gradebook activity.
                 @elseif ($isProgramHead)
                     A live overview of teachers assigned to your program.
+                @elseif ($isMis)
+                    Read-only access to teacher records, with final grade change approvals.
+                @elseif ($isDean)
+                    Read-only access to teacher records, with first-stage grade approvals.
                 @else
                     A read-only overview of teacher workspaces across the school.
                 @endif
@@ -57,6 +61,8 @@
         <section class="admin-stat-grid" aria-label="Account overview">
             <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">P</span><div><small>PROGRAM HEADS</small><strong>{{ $programHeadCount }}</strong><span>Read-only program monitors</span></div></article>
             <article class="admin-stat-card"><span class="admin-stat-mark icon-blue">R</span><div><small>REGISTRARS</small><strong>{{ $registrarCount }}</strong><span>Read-only school-wide access</span></div></article>
+            <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">D</span><div><small>DEANS</small><strong>{{ $deanCount }}</strong><span>First-stage grade approvers</span></div></article>
+            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">M</span><div><small>MIS</small><strong>{{ $misCount }}</strong><span>Final grade approvers</span></div></article>
             <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">!</span><div><small>TEACHERS WITHOUT A PROGRAM HEAD</small><strong>{{ $unassignedTeacherCount }}</strong><span>Can be assigned later</span></div></article>
         </section>
     @endif

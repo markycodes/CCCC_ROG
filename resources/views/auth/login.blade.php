@@ -30,7 +30,9 @@
             <div class="login-form-wrap">
                 <div class="login-mobile-brand"><img src="{{ asset('assets/img/cccc.png') }}" alt=""><strong>{{ config('app.name') }}</strong></div>
                 @if (session('status'))
-                    <div class="login-status" role="status">{{ session('status') }}</div>
+                    <x-alert variant="default" title="Status update" role="status" class="login-status">
+                        {{ session('status') }}
+                    </x-alert>
                 @endif
                 <span class="eyebrow">Secure access</span>
                 <h2>Welcome back</h2>
@@ -61,6 +63,7 @@
             <div class="login-footer">A private workspace for your class records.</div>
         </section>
     </main>
+    <x-alert-dialog />
     @if ($turnstileEnabled)
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif

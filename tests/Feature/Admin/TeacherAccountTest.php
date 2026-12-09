@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\ActivityLog;
 use App\Models\AttendanceEntry;
 use App\Models\Course;
 use App\Models\User;
@@ -26,7 +27,7 @@ class TeacherAccountTest extends TestCase
     public function test_admin_can_create_a_teacher_account_and_assign_the_imported_class(): void
     {
         $this->seed(GradebookSeeder::class);
-        $this->signInAsAdmin();
+        $admin = $this->signInAsAdmin();
         $course = Course::whereNull('teacher_id')->firstOrFail();
 
         $response = $this->post(route('admin.teachers.store'), [
@@ -44,6 +45,19 @@ class TeacherAccountTest extends TestCase
         $this->assertSame('teacher', $teacher->role);
         $this->assertSame($teacher->id, $course->fresh()->teacher_id);
         $this->assertSame(42, $course->students()->count());
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $admin->id,
+            'category' => ActivityLog::CATEGORY_PROFILE,
+            'event' => 'account.created',
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $admin->id,
+            'category' => ActivityLog::CATEGORY_RECORDS,
+            'event' => 'course.assigned',
+        ]);
+        $activityDescriptions = ActivityLog::query()->pluck('description')->implode(' ');
+        $this->assertStringNotContainsString('dario@example.test', $activityDescriptions);
+        $this->assertStringNotContainsString('Secure-Teacher-Password-27', $activityDescriptions);
     }
 
     public function test_admin_can_create_a_teacher_account_with_a_new_course(): void
@@ -86,7 +100,7 @@ class TeacherAccountTest extends TestCase
             ->assertDontSee('data-page-tour-replay', false)
             ->assertSee('data-open-modal="create-teacher-account"', false)
             ->assertSee('id="create-teacher-account"', false)
-            ->assertSee('name="role"', false)
+            ->assertSee('name="roles[]"', false)
             ->assertSee('Program head');
 
         $modalUrl = route('admin.teachers.index', ['create' => 1]);
@@ -149,30 +163,74 @@ class TeacherAccountTest extends TestCase
         $this->signInAsAdmin();
         $password = 'Secure-Role-Password-27';
 
-        $this->post(route('admin.teachers.store'), [
-            'role' => 'program_head',
-            'name' => 'Pat Morgan',
-            'email' => 'pat.programhead@example.test',
-            'password' => $password,
-            'password_confirmation' => $password,
-        ])->assertRedirect(route('admin.teachers.index'));
+        foreach ([
+            ['role' => 'program_head', 'name' => 'Pat Morgan', 'email' => 'pat.programhead@example.test'],
+            ['role' => 'registrar', 'name' => 'Riley Cruz', 'email' => 'riley.registrar@example.test'],
+            ['role' => 'dean', 'name' => 'Drew Lee', 'email' => 'drew.dean@example.test'],
+            ['role' => 'mis', 'name' => 'Morgan Chen', 'email' => 'morgan.mis@example.test'],
+        ] as $account) {
+            $this->post(route('admin.teachers.store'), [
+                ...$account,
+                'password' => $password,
+                'password_confirmation' => $password,
+            ])->assertRedirect(route('admin.teachers.index'));
+
+            $this->assertDatabaseHas('users', [
+                'email' => $account['email'],
+                'role' => $account['role'],
+            ]);
+        }
+    }
+
+    public function test_admin_can_create_a_teacher_and_program_head_dual_role_account(): void
+    {
+        $admin = $this->signInAsAdmin();
 
         $this->post(route('admin.teachers.store'), [
-            'role' => 'registrar',
-            'name' => 'Riley Cruz',
-            'email' => 'riley.registrar@example.test',
-            'password' => $password,
-            'password_confirmation' => $password,
-        ])->assertRedirect(route('admin.teachers.index'));
+            'roles' => [User::ROLE_TEACHER, User::ROLE_PROGRAM_HEAD],
+            'name' => 'Jamie Morgan',
+            'email' => 'jamie.dual@example.test',
+            'password' => 'Secure-Dual-Role-Password-27',
+            'password_confirmation' => 'Secure-Dual-Role-Password-27',
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BIO 101',
+            'course_title' => 'Biology',
+            'section' => 'BIO 101-A',
+            'credits' => 3,
+        ])->assertRedirect();
 
-        $this->assertDatabaseHas('users', [
-            'email' => 'pat.programhead@example.test',
-            'role' => 'program_head',
-        ]);
-        $this->assertDatabaseHas('users', [
-            'email' => 'riley.registrar@example.test',
-            'role' => 'registrar',
-        ]);
+        $account = User::where('email', 'jamie.dual@example.test')->firstOrFail();
+
+        $this->assertSame(User::ROLE_TEACHER, $account->role);
+        $this->assertSame([User::ROLE_TEACHER, User::ROLE_PROGRAM_HEAD], $account->assignedRoles());
+        $this->assertSame($account->id, $account->courses()->firstOrFail()->teacher_id);
+        $this->assertContains('account.created', $admin->notifications()->get()->pluck('data.event')->all());
+        $this->assertSame('account.created', $account->notifications()->firstOrFail()->data['event']);
+    }
+
+    public function test_admin_cannot_create_an_unapproved_role_combination(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->from(route('admin.teachers.index', ['create' => 1]))
+            ->post(route('admin.teachers.store'), [
+                'roles' => [User::ROLE_TEACHER, User::ROLE_DEAN],
+                'name' => 'Invalid Combination',
+                'email' => 'invalid.roles@example.test',
+                'password' => 'Secure-Role-Password-27',
+                'password_confirmation' => 'Secure-Role-Password-27',
+                'semester' => '1st Semester',
+                'academic_year' => '2026-2027',
+                'course_code' => 'BIO 101',
+                'course_title' => 'Biology',
+                'section' => 'BIO 101-A',
+                'credits' => 3,
+            ])
+            ->assertRedirect(route('admin.teachers.index', ['create' => 1]))
+            ->assertSessionHasErrors('roles');
+
+        $this->assertDatabaseMissing('users', ['email' => 'invalid.roles@example.test']);
     }
 
     public function test_admin_can_assign_an_existing_program_head_when_creating_a_teacher(): void
@@ -349,7 +407,7 @@ class TeacherAccountTest extends TestCase
                 'password_confirmation' => 'Secure-Admin-Password-27',
             ])
             ->assertRedirect(route('admin.teachers.index', ['create' => 1]))
-            ->assertSessionHasErrors('role');
+            ->assertSessionHasErrors('roles.0');
 
         $this->assertDatabaseMissing('users', ['email' => 'extra.admin@example.test']);
     }

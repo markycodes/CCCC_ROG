@@ -10,7 +10,7 @@ class EnsureUserHasRole
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        abort_unless(in_array($request->user()?->role, $roles, true), 403);
+        abort_unless(in_array($request->user()?->activeRole(), $roles, true), 403);
 
         return $next($request);
     }

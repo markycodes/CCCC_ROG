@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Exceptions\PasswordResetMailException;
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\ActivityLogger;
+use App\Services\TransactionNotifier;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,28 +59,51 @@ class PasswordResetController extends Controller
         ]);
     }
 
-    public function resetPassword(Request $request): RedirectResponse
-    {
+    public function resetPassword(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $validated = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
+        $resetUser = null;
         $status = Password::reset(
             $validated,
-            function (User $user, string $password): void {
+            function (User $user, string $password) use (&$resetUser): void {
                 $user->forceFill([
                     'password' => Hash::make($password),
                 ])->setRememberToken(Str::random(60));
 
                 $user->save();
+                $resetUser = $user;
 
                 event(new PasswordReset($user));
             }
         );
 
         if ($status === Password::PasswordReset) {
+            if (! $resetUser instanceof User) {
+                throw new \LogicException('A successful password reset did not return its user.');
+            }
+
+            $activityLogger->record(
+                $resetUser,
+                ActivityLog::CATEGORY_PROFILE,
+                'account.password_reset',
+                'Reset the account password for '.$resetUser->name.'.',
+            );
+            $notifier->notifyUsers(
+                [$resetUser],
+                'account.password_reset',
+                'Password reset',
+                'Your account password was reset.',
+                route('home', [], false),
+            );
+
             return redirect()
                 ->route('login')
                 ->with('status', 'Your password has been reset. Sign in with your new password.');

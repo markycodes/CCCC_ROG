@@ -43,4 +43,16 @@ class Course extends Model
     {
         return $this->hasMany(AttendanceSession::class);
     }
+
+    public function gradeChangeRequests(): HasMany
+    {
+        return $this->hasMany(GradeChangeRequest::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'grades_submitted_at' => 'datetime',
+        ];
+    }
 }

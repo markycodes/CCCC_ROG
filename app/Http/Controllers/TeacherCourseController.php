@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Course;
+use App\Services\ActivityLogger;
+use App\Services\TransactionNotifier;
 use App\Support\CourseDataRules;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -26,10 +29,27 @@ class TeacherCourseController extends Controller
         return redirect()->route('courses.index', ['create' => 1]);
     }
 
-    public function store(Request $request): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $request->user()->courses()->create($this->validatedCourseData($request));
         $request->session()->put('active_course_id', $course->id);
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'course.created',
+            'Created course '.$course->course_code.' · '.$course->section.'.',
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'course.created',
+            'Course created',
+            $course->course_code.' · '.$course->section.' was created.',
+            route('home', [], false),
+        );
 
         return redirect()->route('dashboard')->with('success', 'Course created and selected.');
     }
@@ -41,10 +61,28 @@ class TeacherCourseController extends Controller
         return view('courses.edit', compact('course'));
     }
 
-    public function update(Request $request, Course $course): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        Course $course,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $request->user()->courses()->findOrFail($course->id);
         $course->update($this->validatedCourseData($request, $course));
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'course.updated',
+            'Updated course '.$course->course_code.' · '.$course->section.'.',
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'course.updated',
+            'Course updated',
+            $course->course_code.' · '.$course->section.' was updated.',
+            route('home', [], false),
+        );
 
         return redirect()->route('courses.index')->with('success', 'Course details updated.');
     }

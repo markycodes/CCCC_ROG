@@ -7,6 +7,7 @@ use App\Notifications\PasswordResetNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,6 +27,10 @@ class User extends Authenticatable
 
     public const ROLE_REGISTRAR = 'registrar';
 
+    public const ROLE_DEAN = 'dean';
+
+    public const ROLE_MIS = 'mis';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -42,35 +47,92 @@ class User extends Authenticatable
     public function managedTeachers(): HasMany
     {
         return $this->hasMany(self::class, 'program_head_id')
-            ->where('role', self::ROLE_TEACHER);
+            ->where(function (Builder $query): void {
+                $query->where('role', self::ROLE_TEACHER)
+                    ->orWhereJsonContains('additional_roles', self::ROLE_TEACHER);
+            });
+    }
+
+    public function assignedRoles(): array
+    {
+        return array_values(array_unique(array_filter([
+            $this->role,
+            ...($this->additional_roles ?? []),
+        ], fn (mixed $role): bool => is_string($role) && $role !== '')));
+    }
+
+    public function activeRole(): string
+    {
+        $activeRole = session('active_role');
+
+        return is_string($activeRole) && $this->hasRole($activeRole)
+            ? $activeRole
+            : $this->role;
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->assignedRoles(), true);
+    }
+
+    public function scopeWithRole(Builder $query, string $role): Builder
+    {
+        return $query->where(function (Builder $query) use ($role): void {
+            $query->where('role', $role)
+                ->orWhereJsonContains('additional_roles', $role);
+        });
+    }
+
+    public function roleLabel(string $role): string
+    {
+        return match ($role) {
+            self::ROLE_ADMIN => 'Administrator',
+            self::ROLE_TEACHER => 'Teacher',
+            self::ROLE_PROGRAM_HEAD => 'Program head',
+            self::ROLE_REGISTRAR => 'Registrar',
+            self::ROLE_DEAN => 'Dean',
+            self::ROLE_MIS => 'MIS',
+            default => 'Account',
+        };
     }
 
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->activeRole() === self::ROLE_ADMIN;
     }
 
     public function isTeacher(): bool
     {
-        return $this->role === self::ROLE_TEACHER;
+        return $this->activeRole() === self::ROLE_TEACHER;
     }
 
     public function isProgramHead(): bool
     {
-        return $this->role === self::ROLE_PROGRAM_HEAD;
+        return $this->activeRole() === self::ROLE_PROGRAM_HEAD;
     }
 
     public function isRegistrar(): bool
     {
-        return $this->role === self::ROLE_REGISTRAR;
+        return $this->activeRole() === self::ROLE_REGISTRAR;
+    }
+
+    public function isDean(): bool
+    {
+        return $this->activeRole() === self::ROLE_DEAN;
+    }
+
+    public function isMis(): bool
+    {
+        return $this->activeRole() === self::ROLE_MIS;
     }
 
     public function homeRouteName(): string
     {
-        return match ($this->role) {
+        return match ($this->activeRole()) {
             self::ROLE_ADMIN => 'admin.dashboard',
             self::ROLE_TEACHER => 'dashboard',
-            self::ROLE_PROGRAM_HEAD, self::ROLE_REGISTRAR => 'oversight.dashboard',
+            self::ROLE_PROGRAM_HEAD, self::ROLE_REGISTRAR, self::ROLE_MIS => 'oversight.dashboard',
+            self::ROLE_DEAN => 'approvals.index',
             default => 'login',
         };
     }
@@ -96,6 +158,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'additional_roles' => 'array',
             'password' => 'hashed',
         ];
     }

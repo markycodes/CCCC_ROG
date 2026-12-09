@@ -26,7 +26,12 @@ class DashboardController extends Controller
     {
         $viewer = $request->user();
         abort_unless(
-            $viewer instanceof User && ($viewer->isProgramHead() || $viewer->isRegistrar()),
+            $viewer instanceof User && (
+                $viewer->isProgramHead()
+                || $viewer->isRegistrar()
+                || $viewer->isDean()
+                || $viewer->isMis()
+            ),
             403
         );
 
@@ -35,7 +40,7 @@ class DashboardController extends Controller
 
     private function overview(Request $request, User $viewer, bool $isAdmin): View
     {
-        $teacherScope = User::query()->where('role', User::ROLE_TEACHER);
+        $teacherScope = User::query()->withRole(User::ROLE_TEACHER);
 
         if ($viewer->isProgramHead()) {
             $teacherScope->whereBelongsTo($viewer, 'programHead');
@@ -95,19 +100,23 @@ class DashboardController extends Controller
             'viewerName' => $viewer->name,
             'isAdmin' => $isAdmin,
             'isProgramHead' => $viewer->isProgramHead(),
+            'isDean' => $viewer->isDean(),
+            'isMis' => $viewer->isMis(),
             'teacherCount' => (clone $teacherScope)->count(),
             'courseCount' => (clone $courseScope)->count(),
             'activeStudentCount' => $activeStudentQuery->count(),
             'assessmentCount' => $assessmentQuery->count(),
             'attendanceSessionCount' => $attendanceSessionQuery->count(),
             'programHeadCount' => $isAdmin
-                ? User::query()->where('role', User::ROLE_PROGRAM_HEAD)->count()
+                ? User::query()->withRole(User::ROLE_PROGRAM_HEAD)->count()
                 : null,
             'registrarCount' => $isAdmin
-                ? User::query()->where('role', User::ROLE_REGISTRAR)->count()
+                ? User::query()->withRole(User::ROLE_REGISTRAR)->count()
                 : null,
+            'deanCount' => $isAdmin ? User::query()->withRole(User::ROLE_DEAN)->count() : null,
+            'misCount' => $isAdmin ? User::query()->withRole(User::ROLE_MIS)->count() : null,
             'unassignedTeacherCount' => $isAdmin
-                ? User::query()->where('role', User::ROLE_TEACHER)->whereNull('program_head_id')->count()
+                ? User::query()->withRole(User::ROLE_TEACHER)->whereNull('program_head_id')->count()
                 : null,
             'unassignedCourseCount' => $isAdmin
                 ? Course::query()->whereNull('teacher_id')->count()

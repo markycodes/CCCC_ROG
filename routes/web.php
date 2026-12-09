@@ -1,12 +1,19 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Admin\TeacherAccountController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GradeApprovalController;
 use App\Http\Controllers\GradebookController;
+use App\Http\Controllers\GradeChangeRequestController;
+use App\Http\Controllers\GradeSubmissionController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PastAssessmentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Registrar\ProspectusController;
+use App\Http\Controllers\RoleSwitchController;
 use App\Http\Controllers\TeacherCourseController;
 use App\Http\Controllers\WorkbookSheetController;
 use Illuminate\Support\Facades\Route;
@@ -28,9 +35,44 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::post('/active-role', [RoleSwitchController::class, 'update'])->name('active-role.update');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/activity', [ActivityLogController::class, 'index'])
+        ->middleware('role:admin,registrar,dean,mis')
+        ->name('activity.index');
     Route::get('/', function () {
         return redirect()->route(auth()->user()->homeRouteName());
     })->name('home');
+});
+
+Route::middleware(['auth', 'role:dean,mis'])->group(function (): void {
+    Route::get('/approvals', [GradeApprovalController::class, 'index'])->name('approvals.index');
+});
+
+Route::prefix('registrar')
+    ->name('registrar.')
+    ->middleware(['auth', 'role:registrar'])
+    ->group(function (): void {
+        Route::get('/checklist', [ProspectusController::class, 'index'])->name('checklist.index');
+        Route::get('/checklist/{student}', [ProspectusController::class, 'show'])->name('checklist.show');
+        Route::get('/checklist/{student}/prospectus', [ProspectusController::class, 'preview'])->name('prospectus.preview');
+    });
+
+Route::middleware(['auth', 'role:dean'])->group(function (): void {
+    Route::post('/approvals/{gradeChangeRequest}/dean/approve', [GradeApprovalController::class, 'approveAsDean'])
+        ->name('approvals.dean.approve');
+    Route::post('/approvals/{gradeChangeRequest}/dean/reject', [GradeApprovalController::class, 'rejectAsDean'])
+        ->name('approvals.dean.reject');
+});
+
+Route::middleware(['auth', 'role:mis'])->group(function (): void {
+    Route::post('/approvals/{gradeChangeRequest}/mis/approve', [GradeApprovalController::class, 'approveAsMis'])
+        ->name('approvals.mis.approve');
+    Route::post('/approvals/{gradeChangeRequest}/mis/reject', [GradeApprovalController::class, 'rejectAsMis'])
+        ->name('approvals.mis.reject');
 });
 
 Route::prefix('admin')
@@ -51,7 +93,7 @@ Route::prefix('admin')
 
 Route::prefix('oversight')
     ->name('oversight.')
-    ->middleware(['auth', 'role:program_head,registrar'])
+    ->middleware(['auth', 'role:program_head,registrar,dean,mis'])
     ->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'oversight'])->name('dashboard');
         Route::get('/teachers', [TeacherAccountController::class, 'index'])->name('teachers.index');
@@ -79,9 +121,6 @@ Route::middleware(['auth', 'role:teacher', 'teacher.course'])->group(function ()
     Route::get('/courses/{course}/edit', [TeacherCourseController::class, 'edit'])->name('courses.edit');
     Route::patch('/courses/{course}', [TeacherCourseController::class, 'update'])->name('courses.update');
     Route::post('/courses/activate', [TeacherCourseController::class, 'activate'])->name('courses.activate');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-
     Route::get('/students', [GradebookController::class, 'students'])->name('students.index');
     Route::post('/students', [GradebookController::class, 'storeStudent'])->name('students.store');
     Route::get('/students/{student}/edit', [GradebookController::class, 'editStudent'])->name('students.edit');
@@ -96,6 +135,10 @@ Route::middleware(['auth', 'role:teacher', 'teacher.course'])->group(function ()
     Route::get('/assessments/{assessment}/edit', [GradebookController::class, 'editAssessment'])->name('assessments.edit');
     Route::patch('/assessments/{assessment}', [GradebookController::class, 'updateAssessment'])->name('assessments.update');
     Route::post('/assessments/{assessment}/scores', [GradebookController::class, 'saveScores'])->name('assessments.scores');
+
+    Route::post('/grades/submit', [GradeSubmissionController::class, 'store'])->name('grades.submit');
+    Route::get('/grade-change-requests/create', [GradeChangeRequestController::class, 'create'])->name('grade-change-requests.create');
+    Route::post('/grade-change-requests', [GradeChangeRequestController::class, 'store'])->name('grade-change-requests.store');
 
     Route::get('/grades', [GradebookController::class, 'grades'])->name('grades.index');
     Route::get('/workbook', [WorkbookSheetController::class, 'index'])->name('workbook.index');

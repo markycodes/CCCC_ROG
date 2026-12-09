@@ -14,7 +14,7 @@ class CreateGradebookAdmin extends Command
 
     public function handle(): int
     {
-        if (User::where('role', 'admin')->exists()) {
+        if (User::query()->withRole(User::ROLE_ADMIN)->exists()) {
             $this->error('An administrator already exists. Create teacher accounts from the admin workspace.');
 
             return self::FAILURE;
@@ -43,7 +43,7 @@ class CreateGradebookAdmin extends Command
         $admin->name = $name;
         $admin->email = $email;
         $admin->password = $password;
-        $admin->role = 'admin';
+        $admin->role = User::ROLE_ADMIN;
         $admin->save();
 
         $this->components->info('Administrator account created. Sign in to manage teacher accounts.');

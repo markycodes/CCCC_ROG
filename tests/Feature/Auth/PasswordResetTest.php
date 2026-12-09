@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Exceptions\PasswordResetMailException;
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\PhpMailerPasswordResetSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,6 +98,9 @@ class PasswordResetTest extends TestCase
 
         $this->assertTrue(Hash::check('New-password-321', $user->fresh()->password));
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+        $activity = ActivityLog::query()->where('event', 'account.password_reset')->firstOrFail();
+        $this->assertSame($user->id, $activity->actor_id);
+        $this->assertStringNotContainsString('New-password-321', $activity->description);
     }
 
     public function test_password_reset_requires_a_long_confirmed_password(): void

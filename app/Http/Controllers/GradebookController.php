@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Assessment;
 use App\Models\AttendanceEntry;
 use App\Models\Course;
+use App\Models\GradeChangeRequest;
 use App\Models\Student;
 use App\Models\StudentScore;
+use App\Services\ActivityLogger;
 use App\Services\AttendanceCalculator;
 use App\Services\GradeCalculator;
+use App\Services\TransactionNotifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class GradebookController extends Controller
 {
@@ -85,12 +90,17 @@ class GradebookController extends Controller
             'students' => $students,
             'search' => $search,
             'course' => $this->currentCourse(),
+            'programOptions' => $this->programOptions(),
         ]);
     }
 
-    public function storeStudent(Request $request): RedirectResponse
-    {
+    public function storeStudent(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $this->currentCourse();
+        abort_if($course->grades_submitted_at !== null, 403, 'The student roster is locked after course grades are submitted.');
         $data = $request->validate([
             'student_number' => [
                 'required',
@@ -98,12 +108,28 @@ class GradebookController extends Controller
                 'max:32',
                 Rule::unique('students', 'student_number')->where('course_id', $course->id),
             ],
+            'program' => ['required', Rule::in(array_keys(config('prospectus.templates')))],
             'last_name' => ['required', 'string', 'max:100'],
             'first_name' => ['required', 'string', 'max:100'],
             'middle_initial' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $course->students()->create($data);
+        $student = $course->students()->create($data);
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'student.created',
+            'Added a student to '.$course->course_code.' · '.$course->section.'.',
+            [$student->fullName()],
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'student.created',
+            'Student added',
+            'A student was added to '.$course->course_code.' · '.$course->section.'.',
+            route('students.index', [], false),
+        );
 
         return redirect()->route('students.index')->with('success', 'Student added to the roster.');
     }
@@ -113,12 +139,21 @@ class GradebookController extends Controller
         $course = $this->currentCourse();
         $student = $course->students()->findOrFail($student->id);
 
-        return view('students.edit', compact('student', 'course'));
+        return view('students.edit', [
+            'student' => $student,
+            'course' => $course,
+            'programOptions' => $this->programOptions(),
+        ]);
     }
 
-    public function updateStudent(Request $request, Student $student): RedirectResponse
-    {
+    public function updateStudent(
+        Request $request,
+        Student $student,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $this->currentCourse();
+        abort_if($course->grades_submitted_at !== null, 403, 'The student roster is locked after course grades are submitted.');
         $student = $course->students()->findOrFail($student->id);
         $data = $request->validate([
             'student_number' => [
@@ -127,6 +162,7 @@ class GradebookController extends Controller
                 'max:32',
                 Rule::unique('students', 'student_number')->where('course_id', $course->id)->ignore($student->id),
             ],
+            'program' => ['required', Rule::in(array_keys(config('prospectus.templates')))],
             'last_name' => ['required', 'string', 'max:100'],
             'first_name' => ['required', 'string', 'max:100'],
             'middle_initial' => ['nullable', 'string', 'max:20'],
@@ -134,18 +170,54 @@ class GradebookController extends Controller
         ]);
 
         $student->update($data);
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'student.updated',
+            'Updated a student record in '.$course->course_code.' · '.$course->section.'.',
+            [$student->fullName()],
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'student.updated',
+            'Student record updated',
+            'A student record was updated in '.$course->course_code.' · '.$course->section.'.',
+            route('students.index', [], false),
+        );
 
         return redirect()->route('students.index')->with('success', 'Student details updated.');
     }
 
-    public function updateStudentStatus(Request $request, Student $student): RedirectResponse
-    {
-        $student = $this->currentCourse()->students()->findOrFail($student->id);
+    public function updateStudentStatus(
+        Request $request,
+        Student $student,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
+        $course = $this->currentCourse();
+        abort_if($course->grades_submitted_at !== null, 403, 'The student roster is locked after course grades are submitted.');
+        $student = $course->students()->findOrFail($student->id);
         $data = $request->validate([
             'status' => ['required', Rule::in(['active', 'dropped', 'loa'])],
         ]);
 
         $student->update($data);
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'student.status_updated',
+            'Updated a student status in '.$course->course_code.' · '.$course->section.'.',
+            [$student->fullName()],
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'student.status_updated',
+            'Student status updated',
+            'A student status was updated in '.$course->course_code.' · '.$course->section.'.',
+            route('students.index', [], false),
+        );
 
         return back()->with('success', 'Student status updated.');
     }
@@ -190,8 +262,11 @@ class GradebookController extends Controller
         ]);
     }
 
-    public function saveAttendance(Request $request): RedirectResponse
-    {
+    public function saveAttendance(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'term' => ['nullable', Rule::in(['midterm', 'final'])],
@@ -232,6 +307,28 @@ class GradebookController extends Controller
             }
         });
 
+        $studentNames = $course->students()
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get()
+            ->map(fn (Student $student): string => $student->fullName())
+            ->all();
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'attendance.saved',
+            'Saved attendance for '.$course->course_code.' · '.$course->section.' on '.$data['date'].'.',
+            $studentNames,
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'attendance.saved',
+            'Attendance saved',
+            'Attendance was saved for '.$course->course_code.' · '.$course->section.' on '.$data['date'].'.',
+            route('attendance.index', ['date' => $data['date'], 'term' => $term], false),
+        );
+
         return redirect()->route('attendance.index', ['date' => $data['date'], 'term' => $term])
             ->with('success', 'Attendance saved for '.count($absentIds).' absent students.');
     }
@@ -245,13 +342,42 @@ class GradebookController extends Controller
         $assessments = $course->assessments()->where('term', $term)->orderBy('position')->get();
         $selectedAssessment = $assessments->firstWhere('id', (int) $request->query('assessment'))
             ?? $assessments->first();
+        $latestChangeRequest = $course->gradeChangeRequests()
+            ->with(['students', 'deanApprover', 'misApprover'])
+            ->latest('id')
+            ->first();
+        $activeChangeRequest = $course->gradeChangeRequests()
+            ->whereIn('status', [
+                GradeChangeRequest::STATUS_PENDING_DEAN,
+                GradeChangeRequest::STATUS_PENDING_MIS,
+                GradeChangeRequest::STATUS_APPROVED,
+            ])
+            ->with('students')
+            ->latest('id')
+            ->first();
+        $editableStudentIds = $course->grades_submitted_at === null
+            ? $course->students()->pluck('id')->map(fn ($id): int => (int) $id)->all()
+            : [];
+
+        if (
+            $course->grades_submitted_at !== null
+            && $activeChangeRequest?->status === GradeChangeRequest::STATUS_APPROVED
+            && $selectedAssessment !== null
+            && ! $activeChangeRequest->assessments()->whereKey($selectedAssessment->id)->exists()
+        ) {
+            $editableStudentIds = $activeChangeRequest->students->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        }
 
         return view('assessments.index', [
             'course' => $course,
             'term' => $term,
             'assessments' => $assessments,
+            'hasAssessments' => $course->assessments()->exists(),
             'selectedAssessment' => $selectedAssessment,
             'students' => $course->students()->orderBy('last_name')->get(),
+            'editableStudentIds' => $editableStudentIds,
+            'latestChangeRequest' => $latestChangeRequest,
+            'activeChangeRequest' => $activeChangeRequest,
             'scores' => $selectedAssessment
                 ? StudentScore::where('assessment_id', $selectedAssessment->id)
                     ->whereIn('student_id', $course->students()->select('id'))
@@ -267,9 +393,13 @@ class GradebookController extends Controller
         ]);
     }
 
-    public function storeAssessment(Request $request): RedirectResponse
-    {
+    public function storeAssessment(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $this->currentCourse();
+        abort_if($course->grades_submitted_at !== null, 403, 'Assessment details are locked after course grades are submitted.');
         $data = $request->validate([
             'term' => ['required', Rule::in(['midterm', 'final'])],
             'category' => ['required', Rule::in(['written', 'performance', 'major', 'final_output'])],
@@ -290,6 +420,26 @@ class GradebookController extends Controller
 
         $position = (int) $course->assessments()->where('term', $data['term'])->max('position') + 1;
         $assessment = $course->assessments()->create($data + ['position' => $position]);
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'assessment.created',
+            'Created assessment '.$assessment->title.' in '.$course->course_code.' · '.$course->section.'.',
+            $course->students()
+                ->orderBy('last_name')
+                ->orderBy('first_name')
+                ->get()
+                ->map(fn (Student $student): string => $student->fullName())
+                ->all(),
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'assessment.created',
+            'Assessment created',
+            'An assessment was created for '.$course->course_code.' · '.$course->section.'.',
+            route('assessments.index', ['term' => $assessment->term, 'assessment' => $assessment->id], false),
+        );
 
         return redirect()->route('assessments.index', [
             'term' => $assessment->term,
@@ -300,14 +450,20 @@ class GradebookController extends Controller
     public function editAssessment(Assessment $assessment): View
     {
         $course = $this->currentCourse();
+        abort_if($course->grades_submitted_at !== null, 403, 'Assessment details are locked after course grades are submitted.');
         $assessment = $course->assessments()->findOrFail($assessment->id);
 
         return view('assessments.edit', compact('assessment', 'course'));
     }
 
-    public function updateAssessment(Request $request, Assessment $assessment): RedirectResponse
-    {
+    public function updateAssessment(
+        Request $request,
+        Assessment $assessment,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $this->currentCourse();
+        abort_if($course->grades_submitted_at !== null, 403, 'Assessment details are locked after course grades are submitted.');
         $assessment = $course->assessments()->findOrFail($assessment->id);
         $data = $request->validate([
             'term' => ['required', Rule::in(['midterm', 'final'])],
@@ -337,6 +493,26 @@ class GradebookController extends Controller
         }
 
         $assessment->update($data);
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'assessment.updated',
+            'Updated assessment '.$assessment->title.' in '.$course->course_code.' · '.$course->section.'.',
+            $course->students()
+                ->orderBy('last_name')
+                ->orderBy('first_name')
+                ->get()
+                ->map(fn (Student $student): string => $student->fullName())
+                ->all(),
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'assessment.updated',
+            'Assessment updated',
+            'An assessment was updated for '.$course->course_code.' · '.$course->section.'.',
+            route('assessments.index', ['term' => $assessment->term, 'assessment' => $assessment->id], false),
+        );
 
         return redirect()->route('assessments.index', [
             'term' => $assessment->term,
@@ -344,8 +520,12 @@ class GradebookController extends Controller
         ])->with('success', 'Assessment details updated.');
     }
 
-    public function saveScores(Request $request, Assessment $assessment): RedirectResponse
-    {
+    public function saveScores(
+        Request $request,
+        Assessment $assessment,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
         $course = $this->currentCourse();
         $assessment = $course->assessments()->findOrFail($assessment->id);
         $data = $request->validate([
@@ -353,13 +533,43 @@ class GradebookController extends Controller
             'scores.*' => ['nullable', 'numeric', 'min:0', 'max:'.$assessment->max_score],
         ]);
         $scores = $data['scores'] ?? [];
-        $studentIds = $course->students()->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $submittedStudentIds = array_map('intval', array_keys($scores));
 
-        if (array_diff(array_map('intval', array_keys($scores)), $studentIds) !== []) {
-            return back()->withErrors(['scores' => 'Scores included an unknown student.']);
-        }
+        DB::transaction(function () use ($course, $assessment, $scores, $submittedStudentIds): void {
+            $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+            $lockedAssessment = $lockedCourse->assessments()->lockForUpdate()->findOrFail($assessment->id);
+            $studentIds = $lockedCourse->students()->pluck('id')->map(fn ($id): int => (int) $id)->all();
 
-        DB::transaction(function () use ($assessment, $scores, $studentIds): void {
+            if (array_diff($submittedStudentIds, $studentIds) !== []) {
+                throw ValidationException::withMessages(['scores' => 'Scores included an unknown student.']);
+            }
+
+            $approvedChangeRequest = null;
+
+            if ($lockedCourse->grades_submitted_at !== null) {
+                $approvedChangeRequest = $lockedCourse->gradeChangeRequests()
+                    ->where('status', GradeChangeRequest::STATUS_APPROVED)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($approvedChangeRequest === null) {
+                    throw ValidationException::withMessages(['scores' => 'Course grades have been submitted and are locked.']);
+                }
+
+                if ($approvedChangeRequest->assessments()->whereKey($lockedAssessment->id)->exists()) {
+                    throw ValidationException::withMessages(['scores' => 'This assessment has already used its approved grade change.']);
+                }
+
+                $approvedStudentIds = $approvedChangeRequest->students()
+                    ->pluck('students.id')
+                    ->map(fn ($id): int => (int) $id)
+                    ->all();
+
+                if ($submittedStudentIds === [] || array_diff($submittedStudentIds, $approvedStudentIds) !== []) {
+                    throw ValidationException::withMessages(['scores' => 'Only approved student scores can be changed while course grades are locked.']);
+                }
+            }
+
             foreach ($studentIds as $studentId) {
                 $key = (string) $studentId;
 
@@ -371,18 +581,54 @@ class GradebookController extends Controller
 
                 if ($value === null || $value === '') {
                     StudentScore::where('student_id', $studentId)
-                        ->where('assessment_id', $assessment->id)
+                        ->where('assessment_id', $lockedAssessment->id)
                         ->delete();
 
                     continue;
                 }
 
                 StudentScore::updateOrCreate(
-                    ['student_id' => $studentId, 'assessment_id' => $assessment->id],
+                    ['student_id' => $studentId, 'assessment_id' => $lockedAssessment->id],
                     ['score' => $value]
                 );
             }
+
+            if ($approvedChangeRequest !== null) {
+                $approvedChangeRequest->assessments()->attach($lockedAssessment->id, ['used_at' => now()]);
+                $courseAssessmentIds = $lockedCourse->assessments()->pluck('id')->map(fn ($id): int => (int) $id)->all();
+                $usedAssessmentIds = $approvedChangeRequest->assessments()
+                    ->pluck('assessments.id')
+                    ->map(fn ($id): int => (int) $id)
+                    ->all();
+
+                if (array_diff($courseAssessmentIds, $usedAssessmentIds) === []) {
+                    $approvedChangeRequest->update(['status' => GradeChangeRequest::STATUS_CONSUMED]);
+                }
+            }
         });
+
+        $studentNames = $course->students()
+            ->whereKey($submittedStudentIds)
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get()
+            ->map(fn (Student $student): string => $student->fullName())
+            ->all();
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_GRADES,
+            'scores.saved',
+            'Saved scores for '.$assessment->title.' in '.$course->course_code.' · '.$course->section.'.',
+            $studentNames,
+        );
+        $notifier->notifyCourseParticipants(
+            $request->user(),
+            $course,
+            'scores.saved',
+            'Assessment scores saved',
+            'Scores were saved for an assessment in '.$course->course_code.' · '.$course->section.'.',
+            route('assessments.index', ['term' => $assessment->term, 'assessment' => $assessment->id], false),
+        );
 
         return redirect()->route('assessments.index', [
             'term' => $assessment->term,
@@ -431,5 +677,20 @@ class GradebookController extends Controller
         abort_unless($course instanceof Course, 404);
 
         return $course;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function programOptions(): array
+    {
+        $options = [];
+
+        foreach (config('prospectus.templates') as $program => $template) {
+            $programConfig = require $template['config'];
+            $options[$program] = $programConfig['header']['program'];
+        }
+
+        return $options;
     }
 }

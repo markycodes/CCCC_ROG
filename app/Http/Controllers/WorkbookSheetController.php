@@ -207,12 +207,15 @@ class WorkbookSheetController extends Controller
         abort_unless($user instanceof User, 403);
 
         $isAdmin = $user->isAdmin();
-        $isOversight = $user->isProgramHead() || $user->isRegistrar();
+        $isOversight = $user->isProgramHead()
+            || $user->isRegistrar()
+            || $user->isDean()
+            || $user->isMis();
         $availableCourses = Course::query()
             ->with('teacher')
             ->when($isOversight, function (Builder $query) use ($user): void {
                 $query->whereHas('teacher', function (Builder $teacher) use ($user): void {
-                    $teacher->where('role', User::ROLE_TEACHER);
+                    $teacher->withRole(User::ROLE_TEACHER);
 
                     if ($user->isProgramHead()) {
                         $teacher->whereBelongsTo($user, 'programHead');

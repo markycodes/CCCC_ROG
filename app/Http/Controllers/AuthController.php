@@ -57,6 +57,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('active_role');
         $user = Auth::user();
 
         return $user->isTeacher()

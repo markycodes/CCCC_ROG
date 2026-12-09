@@ -104,6 +104,79 @@ window.addEventListener('pageshow', (event) => { // Clear stale loading state wh
     if (event.persisted) hidePageLoadingScreen();
 });
 
+const globalAlertDialog = document.querySelector('[data-global-alert-dialog]');
+
+if (globalAlertDialog instanceof HTMLDialogElement) {
+    const alertDialogDescription = globalAlertDialog.querySelector('#global-alert-dialog-description');
+    const alertDialogConfirm = globalAlertDialog.querySelector('[data-alert-dialog-confirm]');
+    const alertDialogCancel = globalAlertDialog.querySelector('[data-alert-dialog-cancel]');
+    let pendingAlertControl = null;
+
+    const closeGlobalAlertDialog = () => {
+        pendingAlertControl = null;
+        if (globalAlertDialog.open) globalAlertDialog.close();
+    };
+
+    document.addEventListener('click', (event) => {
+        if (
+            !event.isTrusted
+            || event.defaultPrevented
+            || event.button !== 0
+            || event.metaKey
+            || event.ctrlKey
+            || event.shiftKey
+            || event.altKey
+            || !(event.target instanceof Element)
+        ) {
+            return;
+        }
+
+        const control = event.target.closest('[data-confirm-action]');
+        if (
+            !(control instanceof HTMLElement)
+            || control.closest('[data-global-alert-dialog]')
+            || control.matches(':disabled')
+            || control.closest('[inert], [aria-disabled="true"]')
+        ) {
+            return;
+        }
+
+        if (globalAlertDialog.open) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pendingAlertControl = control;
+
+        const label = control.getAttribute('aria-label')
+            || control.innerText?.trim().replace(/\s+/g, ' ')
+            || (control instanceof HTMLInputElement ? control.value : '')
+            || control.getAttribute('title')
+            || 'this action';
+
+        if (alertDialogDescription instanceof HTMLElement) {
+            alertDialogDescription.textContent = `Do you want to continue with "${label}"?`;
+        }
+
+        globalAlertDialog.showModal();
+    }, true);
+
+    alertDialogCancel?.addEventListener('click', closeGlobalAlertDialog);
+    globalAlertDialog.addEventListener('cancel', () => {
+        pendingAlertControl = null;
+    });
+    globalAlertDialog.addEventListener('close', () => {
+        pendingAlertControl = null;
+    });
+    alertDialogConfirm?.addEventListener('click', () => {
+        const control = pendingAlertControl;
+        closeGlobalAlertDialog();
+
+        if (control instanceof HTMLElement && control.isConnected && !control.matches(':disabled')) {
+            control.click();
+        }
+    });
+}
+
 document.addEventListener('click', (event) => { // Show loading feedback for same-origin link navigation.
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
@@ -143,6 +216,89 @@ if (shell && sidebarToggle) {
     });
 }
 
+if (shell && document.querySelector('.side-nav')) {
+    const sidebarTooltip = document.createElement('div');
+    sidebarTooltip.className = 'sidebar-tooltip';
+    sidebarTooltip.id = 'sidebar-tooltip';
+    sidebarTooltip.setAttribute('role', 'tooltip');
+    sidebarTooltip.hidden = true;
+    document.body.append(sidebarTooltip);
+
+    let hoveredSidebarLink = null;
+    let focusedSidebarLink = null;
+    let describedSidebarLink = null;
+
+    const findSidebarLink = (target) => (
+        target instanceof Element ? target.closest('.nav-link[data-tooltip]') : null
+    );
+
+    const updateSidebarTooltip = () => {
+        const link = focusedSidebarLink ?? hoveredSidebarLink;
+        if (
+            !link
+            || !shell.classList.contains('sidebar-collapsed')
+            || !window.matchMedia('(min-width: 851px)').matches
+        ) {
+            sidebarTooltip.hidden = true;
+            describedSidebarLink?.removeAttribute('aria-describedby');
+            describedSidebarLink = null;
+
+            return;
+        }
+
+        sidebarTooltip.textContent = link.dataset.tooltip ?? '';
+        sidebarTooltip.dataset.side = 'right';
+        sidebarTooltip.hidden = false;
+        if (describedSidebarLink !== link) {
+            describedSidebarLink?.removeAttribute('aria-describedby');
+            link.setAttribute('aria-describedby', sidebarTooltip.id);
+            describedSidebarLink = link;
+        }
+
+        const bounds = link.getBoundingClientRect();
+        const left = Math.min(bounds.right + 9, window.innerWidth - sidebarTooltip.offsetWidth - 8);
+        sidebarTooltip.style.left = `${Math.max(8, left)}px`;
+        sidebarTooltip.style.top = `${bounds.top + bounds.height / 2}px`;
+    };
+
+    document.addEventListener('pointerover', (event) => {
+        const link = findSidebarLink(event.target);
+        if (!link) return;
+
+        hoveredSidebarLink = link;
+        updateSidebarTooltip();
+    });
+
+    document.addEventListener('pointerout', (event) => {
+        const link = findSidebarLink(event.target);
+        if (link !== hoveredSidebarLink) return;
+        if (event.relatedTarget instanceof Node && link.contains(event.relatedTarget)) return;
+
+        hoveredSidebarLink = null;
+        updateSidebarTooltip();
+    });
+
+    document.addEventListener('focusin', (event) => {
+        const link = findSidebarLink(event.target);
+        if (!link) return;
+
+        focusedSidebarLink = link;
+        updateSidebarTooltip();
+    });
+
+    document.addEventListener('focusout', (event) => {
+        const link = findSidebarLink(event.target);
+        if (link !== focusedSidebarLink) return;
+        if (event.relatedTarget instanceof Node && link.contains(event.relatedTarget)) return;
+
+        focusedSidebarLink = null;
+        updateSidebarTooltip();
+    });
+
+    window.addEventListener('resize', updateSidebarTooltip);
+    document.addEventListener('scroll', updateSidebarTooltip, true);
+}
+
 document.querySelector('[data-toggle-menu]')?.addEventListener('click', () => { // Open the responsive navigation menu.
     shell?.classList.toggle('menu-open');
 });
@@ -150,6 +306,68 @@ document.querySelector('[data-toggle-menu]')?.addEventListener('click', () => { 
 document.querySelector('[data-close-menu]')?.addEventListener('click', () => { // Close the responsive menu from its scrim.
     shell?.classList.remove('menu-open');
 });
+
+const notificationBell = document.querySelector('[data-notification-bell]');
+const notificationToggle = notificationBell?.querySelector('[data-notification-toggle]');
+const notificationPanel = notificationBell?.querySelector('[data-notification-panel]');
+
+if (notificationToggle instanceof HTMLButtonElement && notificationPanel instanceof HTMLElement) {
+    const closeNotificationPanel = (restoreFocus = false) => {
+        notificationToggle.setAttribute('aria-expanded', 'false');
+        notificationPanel.hidden = true;
+
+        if (restoreFocus) notificationToggle.focus();
+    };
+
+    notificationToggle.addEventListener('click', () => {
+        const isExpanded = notificationToggle.getAttribute('aria-expanded') === 'true';
+        notificationToggle.setAttribute('aria-expanded', String(!isExpanded));
+        notificationPanel.hidden = isExpanded;
+    });
+
+    document.addEventListener('click', (event) => {
+        if (event.target instanceof Node && !notificationBell.contains(event.target)) {
+            closeNotificationPanel();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !notificationPanel.hidden) {
+            closeNotificationPanel(true);
+        }
+    });
+}
+
+const profileMenu = document.querySelector('[data-profile-menu]');
+const profileMenuToggle = profileMenu?.querySelector('[data-profile-menu-toggle]');
+const profileMenuPanel = profileMenu?.querySelector('[data-profile-menu-panel]');
+
+if (profileMenuToggle instanceof HTMLButtonElement && profileMenuPanel instanceof HTMLElement) {
+    const closeProfileMenu = (restoreFocus = false) => {
+        profileMenuToggle.setAttribute('aria-expanded', 'false');
+        profileMenuPanel.hidden = true;
+
+        if (restoreFocus) profileMenuToggle.focus();
+    };
+
+    profileMenuToggle.addEventListener('click', () => {
+        const isExpanded = profileMenuToggle.getAttribute('aria-expanded') === 'true';
+        profileMenuToggle.setAttribute('aria-expanded', String(!isExpanded));
+        profileMenuPanel.hidden = isExpanded;
+    });
+
+    document.addEventListener('click', (event) => {
+        if (event.target instanceof Node && !profileMenu.contains(event.target)) {
+            closeProfileMenu();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !profileMenuPanel.hidden) {
+            closeProfileMenu(true);
+        }
+    });
+}
 
 const workflowTour = document.querySelector('[data-workflow-tour]');
 const workflowTourButton = document.querySelector('[data-tour-replay]');
@@ -563,7 +781,7 @@ document.querySelector('[data-assessment-picker]')?.addEventListener('change', (
 
 const existingCoursePicker = document.querySelector('#existing-course');
 const courseFields = document.querySelector('[data-course-fields]');
-const accountRolePicker = document.querySelector('[data-account-role]');
+const accountRolePickers = [...document.querySelectorAll('[data-account-role]')];
 const teacherAccountFields = document.querySelector('[data-teacher-account-fields]');
 
 // Toggle course fields and validation based on course reuse and account role.
@@ -571,7 +789,7 @@ const syncCourseFields = () => {
     if (!courseFields) return;
 
     const usesExistingCourse = Boolean(existingCoursePicker && existingCoursePicker.value !== '');
-    const isTeacherRole = accountRolePicker?.value === 'teacher';
+    const isTeacherRole = accountRolePickers.some((picker) => picker.checked && picker.value === 'teacher');
     courseFields.hidden = usesExistingCourse;
     courseFields.querySelectorAll('input').forEach((input) => { // Require only the fields needed to create a new teacher course.
         input.required = !usesExistingCourse && ['semester', 'academic_year', 'course_code', 'course_title', 'section', 'credits'].includes(input.name);
@@ -581,9 +799,9 @@ const syncCourseFields = () => {
 
 // Show and enable teacher-only account fields for teacher roles.
 const syncTeacherAccountFields = () => {
-    if (!accountRolePicker || !teacherAccountFields) return;
+    if (accountRolePickers.length === 0 || !teacherAccountFields) return;
 
-    const isTeacherRole = accountRolePicker.value === 'teacher';
+    const isTeacherRole = accountRolePickers.some((picker) => picker.checked && picker.value === 'teacher');
     teacherAccountFields.hidden = !isTeacherRole;
     teacherAccountFields.querySelectorAll('input, select, textarea, button').forEach((control) => { // Disable hidden teacher fields from submission.
         control.disabled = !isTeacherRole;
@@ -591,7 +809,20 @@ const syncTeacherAccountFields = () => {
     syncCourseFields();
 };
 
-accountRolePicker?.addEventListener('change', syncTeacherAccountFields);
+accountRolePickers.forEach((picker) => picker.addEventListener('change', (event) => {
+    if (event.currentTarget.checked) {
+        accountRolePickers.forEach((otherPicker) => {
+            const isDualRolePair = ['teacher', 'program_head'].includes(event.currentTarget.value)
+                && ['teacher', 'program_head'].includes(otherPicker.value);
+
+            if (otherPicker !== event.currentTarget && !isDualRolePair) {
+                otherPicker.checked = false;
+            }
+        });
+    }
+
+    syncTeacherAccountFields();
+}));
 existingCoursePicker?.addEventListener('change', syncCourseFields);
 syncTeacherAccountFields();
 

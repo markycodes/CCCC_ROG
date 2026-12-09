@@ -441,6 +441,7 @@ class GradebookTest extends TestCase
 
         $this->post(route('students.store'), [
             'student_number' => 'TEST-STUDENT-NEW',
+            'program' => 'BPA',
             'last_name' => 'Rivera',
             'first_name' => 'Taylor',
             'middle_initial' => 'A',
@@ -451,7 +452,18 @@ class GradebookTest extends TestCase
             'student_number' => 'TEST-STUDENT-NEW',
             'last_name' => 'Rivera',
             'first_name' => 'Taylor',
+            'program' => 'BPA',
         ]);
+
+        $this->from(route('students.index'))
+            ->post(route('students.store'), [
+                'student_number' => 'TEST-STUDENT-INVALID-PROGRAM',
+                'program' => 'UNKNOWN',
+                'last_name' => 'Invalid',
+                'first_name' => 'Program',
+            ])
+            ->assertSessionHasErrors('program');
+        $this->assertDatabaseMissing('students', ['student_number' => 'TEST-STUDENT-INVALID-PROGRAM']);
 
         $this->get(route('assessments.index'))
             ->assertOk()
@@ -483,6 +495,7 @@ class GradebookTest extends TestCase
             ->followingRedirects()
             ->post(route('students.store'), [
                 'student_number' => 'DEMO-0001',
+                'program' => 'BPA',
                 'last_name' => 'Duplicate',
                 'first_name' => 'Student',
             ]);
@@ -535,6 +548,7 @@ class GradebookTest extends TestCase
 
         $this->patch(route('students.update', $student), [
             'student_number' => 'TEST-STUDENT-EDITED',
+            'program' => 'BPA',
             'last_name' => 'Example',
             'first_name' => 'Alex',
             'middle_initial' => 'M',
@@ -547,6 +561,7 @@ class GradebookTest extends TestCase
             'student_number' => 'TEST-STUDENT-EDITED',
             'first_name' => 'Alex',
             'middle_initial' => 'M',
+            'program' => 'BPA',
         ]);
 
         $this->get(route('assessments.edit', $assessment))

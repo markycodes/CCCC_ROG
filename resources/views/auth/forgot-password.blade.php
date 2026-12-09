@@ -33,7 +33,9 @@
                 <h2>Forgot your password?</h2>
                 <p class="muted login-intro">Enter your account email and we’ll send a password reset link if it matches an account.</p>
                 @if (session('status'))
-                    <div class="login-status" role="status">{{ session('status') }}</div>
+                    <x-alert variant="default" title="Status update" role="status" class="login-status">
+                        {{ session('status') }}
+                    </x-alert>
                 @endif
                 <form method="POST" action="{{ route('password.email') }}" class="form-stack">
                     @csrf
@@ -47,5 +49,6 @@
             <div class="login-footer">A private workspace for your class records.</div>
         </section>
     </main>
+    <x-alert-dialog />
 </body>
 </html>

@@ -50,5 +50,6 @@
             <div class="login-footer">A private workspace for your class records.</div>
         </section>
     </main>
+    <x-alert-dialog />
 </body>
 </html>

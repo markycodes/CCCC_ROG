@@ -7,13 +7,17 @@
     {{-- Present role-specific context and expose account creation only to admins. --}}
     <section class="page-heading-row">
         <div>
-            <span class="eyebrow">{{ $isAdmin ? 'ADMINISTRATION' : ($isProgramHead ? 'PROGRAM HEAD' : 'REGISTRAR') }}</span>
+            <span class="eyebrow">{{ $isAdmin ? 'ADMINISTRATION' : ($isProgramHead ? 'PROGRAM HEAD' : ($isDean ? 'DEAN' : ($isMis ? 'MIS' : 'REGISTRAR'))) }}</span>
             <h1>{{ $isAdmin ? 'Teacher accounts' : 'Teacher oversight' }}</h1>
             <p class="muted">
                 @if ($isAdmin)
                     Create accounts and review teacher records.
                 @elseif ($isProgramHead)
                     Monitor teachers assigned to you. All records are read only.
+                @elseif ($isMis)
+                    Review teacher records read only and complete final grade approvals.
+                @elseif ($isDean)
+                    Review teacher records read only and complete first-stage grade approvals.
                 @else
                     Review records across all teacher accounts. All records are read only.
                 @endif
@@ -42,6 +46,8 @@
             <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">T</span><div><small>TEACHERS</small><strong>{{ $teacherCount }}</strong><span>Teacher workspaces</span></div></article>
             <article class="admin-stat-card"><span class="admin-stat-mark icon-mint">P</span><div><small>PROGRAM HEADS</small><strong>{{ $programHeads->count() }}</strong><span>Read-only teacher monitors</span></div></article>
             <article class="admin-stat-card"><span class="admin-stat-mark icon-blue">R</span><div><small>REGISTRARS</small><strong>{{ $registrars->count() }}</strong><span>Read-only access to all teachers</span></div></article>
+            <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">D</span><div><small>DEANS</small><strong>{{ $deans->count() }}</strong><span>First-stage grade approvers</span></div></article>
+            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">M</span><div><small>MIS</small><strong>{{ $misAccounts->count() }}</strong><span>Read-only + final approvals</span></div></article>
         </section>
     @endif
 
@@ -94,7 +100,7 @@
         {{-- List read-only oversight accounts separately from teacher workspaces. --}}
         <section class="panel admin-record-panel">
             <div class="panel-toolbar">
-                <div><strong class="panel-title">Program heads and registrars</strong><span class="record-count">Read-only oversight roles</span></div>
+                <div><strong class="panel-title">Oversight and approval accounts</strong><span class="record-count">Role access summary</span></div>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
@@ -109,9 +115,14 @@
                     @foreach ($registrars as $registrar)
                         <tr><td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($registrar->name, 0, 2)) }}</span><span><strong>{{ $registrar->name }}</strong><small>{{ $registrar->email }}</small></span></div></td><td>Registrar</td><td>All teachers</td></tr>
                     @endforeach
-                    {{-- Provide an explicit empty state when neither oversight role exists. --}}
-                    @if ($programHeads->isEmpty() && $registrars->isEmpty())
-                        <tr><td class="empty-state" colspan="3">No program head or registrar accounts yet. Create one using the account button.</td></tr>
+                    @foreach ($deans as $dean)
+                        <tr><td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($dean->name, 0, 2)) }}</span><span><strong>{{ $dean->name }}</strong><small>{{ $dean->email }}</small></span></div></td><td>Dean</td><td>Grade approval queue</td></tr>
+                    @endforeach
+                    @foreach ($misAccounts as $misAccount)
+                        <tr><td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($misAccount->name, 0, 2)) }}</span><span><strong>{{ $misAccount->name }}</strong><small>{{ $misAccount->email }}</small></span></div></td><td>MIS</td><td>All teachers + final approvals</td></tr>
+                    @endforeach
+                    @if ($programHeads->isEmpty() && $registrars->isEmpty() && $deans->isEmpty() && $misAccounts->isEmpty())
+                        <tr><td class="empty-state" colspan="3">No oversight or approval accounts yet. Create one using the account button.</td></tr>
                     @endif
                     </tbody>
                 </table>

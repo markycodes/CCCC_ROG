@@ -15,6 +15,12 @@
             <div class="admin-form-heading"><span class="admin-step">01</span><div><strong>Student information</strong><small>These changes apply to {{ $course->section }} only.</small></div></div>
             <div class="admin-form-grid">
                 <label><span>Student number</span><input class="text-input" name="student_number" value="{{ old('student_number', $student->student_number) }}" required></label>
+                <label><span>Program</span><select class="select-input" name="program" required>
+                    <option value="">Select a program</option>
+                    @foreach ($programOptions as $program => $programName)
+                        <option value="{{ $program }}" @selected(old('program', $student->program) === $program)>{{ $programName }}</option>
+                    @endforeach
+                </select></label>
                 <label><span>Last name</span><input class="text-input" name="last_name" value="{{ old('last_name', $student->last_name) }}" required></label>
                 <label><span>First name</span><input class="text-input" name="first_name" value="{{ old('first_name', $student->first_name) }}" required></label>
                 <label><span>Middle initial</span><input class="text-input" name="middle_initial" value="{{ old('middle_initial', $student->middle_initial) }}"></label>

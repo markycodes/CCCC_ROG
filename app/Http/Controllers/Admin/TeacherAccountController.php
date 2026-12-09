@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\AttendanceEntry;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\GradeCalculator;
+use App\Services\TransactionNotifier;
 use App\Support\CourseDataRules;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator as ValidationValidator;
 use Illuminate\View\View;
 
 class TeacherAccountController extends Controller
@@ -28,7 +32,7 @@ class TeacherAccountController extends Controller
             ->orderBy('course_title')
             ->get() : collect();
         $teacherQuery = User::query()
-            ->where('role', 'teacher')
+            ->withRole(User::ROLE_TEACHER)
             ->with([
                 'programHead',
                 'courses' => fn ($query) => $query->withCount(['students', 'assessments', 'attendanceSessions']),
@@ -57,7 +61,7 @@ class TeacherAccountController extends Controller
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
-        $teacherCountQuery = User::query()->where('role', 'teacher');
+        $teacherCountQuery = User::query()->withRole(User::ROLE_TEACHER);
 
         if ($viewer->isProgramHead()) {
             $teacherCountQuery->whereBelongsTo($viewer, 'programHead');
@@ -68,15 +72,23 @@ class TeacherAccountController extends Controller
             'unassignedCourses' => $unassignedCourses,
             'teacherCount' => $teacherCountQuery->count(),
             'programHeads' => $isAdmin
-                ? User::query()->where('role', User::ROLE_PROGRAM_HEAD)->withCount('managedTeachers')->orderBy('name')->get()
+                ? User::query()->withRole(User::ROLE_PROGRAM_HEAD)->withCount('managedTeachers')->orderBy('name')->get()
                 : collect(),
             'registrars' => $isAdmin
-                ? User::query()->where('role', User::ROLE_REGISTRAR)->orderBy('name')->get()
+                ? User::query()->withRole(User::ROLE_REGISTRAR)->orderBy('name')->get()
+                : collect(),
+            'deans' => $isAdmin
+                ? User::query()->withRole(User::ROLE_DEAN)->orderBy('name')->get()
+                : collect(),
+            'misAccounts' => $isAdmin
+                ? User::query()->withRole(User::ROLE_MIS)->orderBy('name')->get()
                 : collect(),
             'search' => $search,
             'isAdmin' => $isAdmin,
             'isProgramHead' => $viewer->isProgramHead(),
             'isRegistrar' => $viewer->isRegistrar(),
+            'isDean' => $viewer->isDean(),
+            'isMis' => $viewer->isMis(),
             'directoryRoute' => $isAdmin ? 'admin.teachers.index' : 'oversight.teachers.index',
             'showRoute' => $isAdmin ? 'admin.teachers.show' : 'oversight.teachers.show',
         ]);
@@ -87,17 +99,28 @@ class TeacherAccountController extends Controller
         return redirect()->route('admin.teachers.index', ['create' => 1]);
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $role = (string) $request->input('role');
-        $isTeacher = $role === User::ROLE_TEACHER;
+    public function store(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
+        if (! $request->has('roles') && $request->has('role')) {
+            $request->merge(['roles' => [$request->input('role')]]);
+        }
+
+        $allowedRoles = [
+            User::ROLE_TEACHER,
+            User::ROLE_PROGRAM_HEAD,
+            User::ROLE_REGISTRAR,
+            User::ROLE_DEAN,
+            User::ROLE_MIS,
+        ];
         $usesExistingCourse = $request->filled('existing_course_id');
+        $requestedRoles = $request->input('roles', []);
+        $isTeacher = is_array($requestedRoles) && in_array(User::ROLE_TEACHER, $requestedRoles, true);
         $rules = [
-            'role' => ['required', Rule::in([
-                User::ROLE_TEACHER,
-                User::ROLE_PROGRAM_HEAD,
-                User::ROLE_REGISTRAR,
-            ])],
+            'roles' => ['required', 'array', 'min:1', 'max:2'],
+            'roles.*' => ['required', 'string', 'distinct', Rule::in($allowedRoles)],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:12', 'confirmed'],
@@ -108,7 +131,9 @@ class TeacherAccountController extends Controller
                 'program_head_id' => [
                     'nullable',
                     'integer',
-                    Rule::exists('users', 'id')->where('role', User::ROLE_PROGRAM_HEAD),
+                    Rule::exists('users', 'id')->where(fn ($query) => $query
+                        ->where('role', User::ROLE_PROGRAM_HEAD)
+                        ->orWhereJsonContains('additional_roles', User::ROLE_PROGRAM_HEAD)),
                 ],
                 'existing_course_id' => [
                     'nullable',
@@ -127,14 +152,39 @@ class TeacherAccountController extends Controller
             ];
         }
 
-        $data = $request->validate($rules);
+        $validator = Validator::make($request->all(), $rules);
+        $validator->after(function (ValidationValidator $validator) use ($request): void {
+            $roles = $request->input('roles');
 
-        $account = DB::transaction(function () use ($data, $isTeacher): User {
+            if (! is_array($roles)) {
+                return;
+            }
+
+            $roles = array_values(array_unique($roles));
+
+            if (
+                count($roles) === 2
+                && (
+                    ! in_array(User::ROLE_TEACHER, $roles, true)
+                    || ! in_array(User::ROLE_PROGRAM_HEAD, $roles, true)
+                )
+            ) {
+                $validator->errors()->add('roles', 'Only Teacher and Program head accounts can be combined.');
+            }
+        });
+        $data = $validator->validate();
+        $roles = $data['roles'];
+        $isTeacher = in_array(User::ROLE_TEACHER, $roles, true);
+        $primaryRole = $isTeacher ? User::ROLE_TEACHER : $roles[0];
+        $additionalRoles = array_values(array_diff($roles, [$primaryRole]));
+
+        $account = DB::transaction(function () use ($data, $isTeacher, $primaryRole, $additionalRoles): User {
             $account = new User;
             $account->name = $data['name'];
             $account->email = $data['email'];
             $account->password = $data['password'];
-            $account->role = $data['role'];
+            $account->role = $primaryRole;
+            $account->additional_roles = $additionalRoles;
             $account->program_head_id = $isTeacher ? ($data['program_head_id'] ?? null) : null;
             $account->save();
 
@@ -161,8 +211,51 @@ class TeacherAccountController extends Controller
             return $account;
         });
 
+        $account->loadMissing('programHead');
+        $roleLabels = implode(' + ', array_map(
+            fn (string $role): string => $account->roleLabel($role),
+            $roles,
+        ));
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_PROFILE,
+            'account.created',
+            'Created '.$account->name.' account with '.$roleLabels.' access.',
+        );
+
+        if ($isTeacher) {
+            $activityLogger->record(
+                $request->user(),
+                ActivityLog::CATEGORY_RECORDS,
+                'course.assigned',
+                'Assigned a course to teacher '.$account->name.'.',
+            );
+        }
+
+        $notifier->notifyUsers(
+            [$request->user()],
+            'account.created',
+            'Account created',
+            $account->name.' was created with '.$roleLabels.' access.',
+            route('admin.teachers.index', [], false),
+        );
+        $notifier->notifyUsers(
+            [$account],
+            'account.created',
+            'Your account was created',
+            'Your '.$roleLabels.' account is ready.',
+            route('home', [], false),
+        );
+        $notifier->notifyUsers(
+            [$account->programHead],
+            'teacher.assigned',
+            'Teacher assigned',
+            'A teacher account was assigned to you.',
+            route('home', [], false),
+        );
+
         if (! $isTeacher) {
-            $roleLabel = $account->isProgramHead() ? 'Program head' : 'Registrar';
+            $roleLabel = $account->roleLabel($primaryRole);
 
             return redirect()->route('admin.teachers.index')
                 ->with('success', "{$roleLabel} account created.");
@@ -175,7 +268,7 @@ class TeacherAccountController extends Controller
     public function show(User $teacher, GradeCalculator $calculator): View
     {
         $viewer = request()->user();
-        abort_unless($teacher->role === User::ROLE_TEACHER, 404);
+        abort_unless($teacher->hasRole(User::ROLE_TEACHER), 404);
         abort_if($viewer->isProgramHead() && $teacher->program_head_id !== $viewer->id, 404);
         $teacher->load('programHead');
 
@@ -184,7 +277,7 @@ class TeacherAccountController extends Controller
             'directoryRoute' => $viewer->isAdmin() ? 'admin.teachers.index' : 'oversight.teachers.index',
             'showRoute' => $viewer->isAdmin() ? 'admin.teachers.show' : 'oversight.teachers.show',
             'programHeads' => $viewer->isAdmin()
-                ? User::query()->where('role', User::ROLE_PROGRAM_HEAD)->orderBy('name')->get()
+                ? User::query()->withRole(User::ROLE_PROGRAM_HEAD)->orderBy('name')->get()
                 : collect(),
         ];
         $courses = $teacher->courses()->orderBy('course_title')->get();
@@ -252,15 +345,21 @@ class TeacherAccountController extends Controller
         ]));
     }
 
-    public function updateProgramHead(Request $request, User $teacher): RedirectResponse
-    {
-        abort_unless($teacher->role === User::ROLE_TEACHER, 404);
+    public function updateProgramHead(
+        Request $request,
+        User $teacher,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
+        abort_unless($teacher->hasRole(User::ROLE_TEACHER), 404);
 
         $validator = Validator::make($request->all(), [
             'program_head_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('users', 'id')->where('role', User::ROLE_PROGRAM_HEAD),
+                Rule::exists('users', 'id')->where(fn ($query) => $query
+                    ->where('role', User::ROLE_PROGRAM_HEAD)
+                    ->orWhereJsonContains('additional_roles', User::ROLE_PROGRAM_HEAD)),
             ],
         ]);
 
@@ -270,16 +369,44 @@ class TeacherAccountController extends Controller
                 ->withInput();
         }
 
-        $teacher->program_head_id = $validator->validated()['program_head_id'] ?? null;
+        $teacher->loadMissing('programHead');
+        $previousProgramHead = $teacher->programHead;
+        $programHeadId = $validator->validated()['program_head_id'] ?? null;
+        $newProgramHead = $programHeadId === null ? null : User::query()->findOrFail($programHeadId);
+        $teacher->program_head_id = $programHeadId;
         $teacher->save();
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_PROFILE,
+            'teacher.program_head_updated',
+            'Updated the program head assignment for teacher '.$teacher->name.'.',
+        );
+        $notifier->notifyUsers(
+            [$request->user()],
+            'teacher.program_head_updated',
+            'Program head assignment updated',
+            'The program head assignment for '.$teacher->name.' was updated.',
+            route('admin.teachers.show', $teacher, false),
+        );
+        $notifier->notifyUsers(
+            [$teacher, $previousProgramHead, $newProgramHead],
+            'teacher.program_head_updated',
+            'Program head assignment updated',
+            'The program head assignment for '.$teacher->name.' was updated.',
+            route('home', [], false),
+        );
 
         return $this->teacherDetailsRedirect($request, $teacher)
             ->with('success', 'Program head assignment updated.');
     }
 
-    public function storeCourse(Request $request, User $teacher): RedirectResponse
-    {
-        abort_unless($teacher->role === User::ROLE_TEACHER, 404);
+    public function storeCourse(
+        Request $request,
+        User $teacher,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
+        abort_unless($teacher->hasRole(User::ROLE_TEACHER), 404);
 
         $validator = Validator::make($request->all(), CourseDataRules::rules($request));
 
@@ -290,6 +417,27 @@ class TeacherAccountController extends Controller
         }
 
         $course = $teacher->courses()->create($validator->validated());
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_RECORDS,
+            'course.created',
+            'Added course '.$course->course_code.' · '.$course->section.' to '.$teacher->name.'’s account.',
+        );
+        $notifier->notifyUsers(
+            [$request->user()],
+            'course.created',
+            'Course added',
+            $course->course_code.' · '.$course->section.' was added to '.$teacher->name.'’s account.',
+            route('admin.teachers.show', ['teacher' => $teacher, 'course' => $course->id], false),
+        );
+        $teacher->loadMissing('programHead');
+        $notifier->notifyUsers(
+            [$teacher, $teacher->programHead],
+            'course.created',
+            'Course added',
+            $course->course_code.' · '.$course->section.' was added to '.$teacher->name.'’s account.',
+            route('home', [], false),
+        );
 
         return redirect()->route('admin.teachers.show', [
             'teacher' => $teacher,
