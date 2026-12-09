@@ -12,12 +12,6 @@
             $gradingPages = [[]];
         }
 
-        foreach ($gradingPages as &$gradingPage) {
-            $gradingPage = array_pad($gradingPage, $rowsPerPage, []);
-        }
-
-        unset($gradingPage);
-
         $scheduleParts = array_pad(
             preg_split('/\s*(?:·|\|)\s*|\s+[-–—]\s+(?=\d)/u', $course?->schedule ?? '', 2),
             2,
@@ -135,13 +129,77 @@
         }
 
         .grading-table tbody td {
-            height: 16pt;
+            height: 14pt;
             line-height: 1;
             white-space: nowrap;
         }
 
         .grading-table tbody td:nth-child(3) {
             font-weight: bold;
+        }
+
+        .grading-table .remarks-failed {
+            color: #f00;
+            font-weight: bold;
+        }
+
+        .grading-table .remarks-passed {
+            color: #000;
+            font-weight: bold;
+        }
+
+        .grading-signature-block {
+            width: 86%;
+            margin: 12pt auto 0;
+            border-collapse: collapse;
+            table-layout: fixed;
+            page-break-inside: avoid;
+        }
+
+        .grading-signature-block td {
+            padding: 0;
+            border: none;
+            vertical-align: top;
+        }
+
+        .grading-signature-submitted {
+            height: 18pt;
+            padding-left: 8% !important;
+            font-size: 7pt;
+        }
+
+        .grading-signature-cell {
+            text-align: center;
+        }
+
+        .grading-signature-name {
+            min-height: 12pt;
+            font-size: 7pt;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .grading-signature-line {
+            width: 54%;
+            margin: 0 auto;
+            border-top: .6pt solid #222;
+        }
+
+        .grading-signature-label,
+        .grading-date-label {
+            font-size: 6pt;
+            line-height: 1.05;
+        }
+
+        .grading-date-cell {
+            padding-top: 16pt !important;
+            text-align: center;
+        }
+
+        .grading-date-line {
+            width: 54%;
+            margin: 0 auto;
+            border-top: .6pt solid #000;
         }
     </style>
 
@@ -238,7 +296,13 @@
                                 @if ($columnIndex === 9)
                                     <td class="grading-gap"></td>
                                 @endif
-                                <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * $rowsPerPage + $rowIndex + 1) : '') }}</td>
+                                @if ($columnIndex === 15 && $cellValue === 'Failed')
+                                    <td class="remarks-failed">{{ $cellValue }}</td>
+                                @elseif ($columnIndex === 15 && $cellValue === 'Passed')
+                                    <td class="remarks-passed">{{ $cellValue }}</td>
+                                @else
+                                    <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * $rowsPerPage + $rowIndex + 1) : '') }}</td>
+                                @endif
                             @endfor
                         </tr>
                     @endforeach
@@ -246,4 +310,32 @@
             </table>
         </div>
     @endforeach
+
+    <table class="grading-signature-block">
+        <tr>
+            <td class="grading-signature-submitted" colspan="2">Submitted by:</td>
+        </tr>
+        <tr>
+            <td class="grading-signature-cell">
+                <div class="grading-signature-name">{{ strtoupper($course?->teacher?->name ?? '—') }}</div>
+                <div class="grading-signature-line"></div>
+                <div class="grading-signature-label">Professor's Signature over Printed Name</div>
+            </td>
+            <td class="grading-signature-cell">
+                <div class="grading-signature-name">&nbsp;</div>
+                <div class="grading-signature-line"></div>
+                <div class="grading-signature-label">Department Head's Signature over Printed Name</div>
+            </td>
+        </tr>
+        <tr>
+            <td class="grading-date-cell">
+                <div class="grading-date-line"></div>
+                <div class="grading-date-label">Date</div>
+            </td>
+            <td class="grading-date-cell">
+                <div class="grading-date-line"></div>
+                <div class="grading-date-label">Date</div>
+            </td>
+        </tr>
+    </table>
 @endsection

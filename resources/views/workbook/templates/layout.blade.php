@@ -21,7 +21,7 @@
             }
         @elseif (($sheetSlug ?? null) === 'grading-sheet-midterm')
             @page {
-                margin-top: 1.95in;
+                margin-top: 1.72in;
             }
         @elseif (in_array($sheetSlug ?? null, ['rog-midterm-grade', 'rog-final-grade'], true))
             @page {
@@ -221,22 +221,9 @@
             height: .32in;
         }
 
-        @if (in_array($sheetSlug ?? null, ['student-names', 'attendance-record', 'performance-tasks', 'written-works', 'major-exams'], true))
-            .pdf-document {
-                font-family: Tahoma, sans-serif;
-            }
-        @else
-            .pdf-document {
-                font-family: Calibri, sans-serif;
-            }
-        @endif
-
-        @if (in_array($sheetSlug ?? null, ['rog-midterm-grade', 'rog-final-grade'], true))
-            .rog-course-meta,
-            .rog-grade-scale {
-                font-family: Tahoma, sans-serif;
-            }
-        @endif
+        .pdf-document {
+            font-family: Tahoma, sans-serif;
+        }
 
     </style>
 </head>
@@ -264,7 +251,7 @@
                             <span>Province of Samar</span>
                             <strong>City of Catbalogan</strong>
                             <strong>Catbalogan City Community College</strong>
-                            <strong class="grading-institute">Institute of Criminal Justice Education and Safety</strong>
+                            <strong class="grading-institute">Office of the Registrar</strong>
                             <strong class="grading-document-title">{{ $sheetSlug === 'rog-midterm-grade' ? 'MIDTERM REPORT OF GRADES' : ($sheetSlug === 'rog-final-grade' ? 'REPORT OF GRADES' : 'MID TERM GRADING SHEET') }}</strong>
                         </td>
                     </tr>

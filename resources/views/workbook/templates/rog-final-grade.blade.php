@@ -104,7 +104,7 @@
 
         .rog-resolution {
             margin-top: 7pt;
-            margin-bottom: 31pt;
+            margin-bottom: 12pt;
             font-size: 7.5pt;
             font-weight: bold;
             text-align: right;
@@ -131,9 +131,19 @@
         }
 
         .rog-student-table tbody td {
-            height: 16pt;
+            height: 13pt;
             line-height: 1;
             white-space: nowrap;
+        }
+
+        .rog-student-table .remarks-failed {
+            color: #f00;
+            font-weight: bold;
+        }
+
+        .rog-student-table .remarks-passed {
+            color: #000;
+            font-weight: bold;
         }
 
         .rog-student-table tbody td:nth-child(3) {
@@ -142,16 +152,68 @@
 
         .rog-student-table tbody td:nth-child(6),
         .rog-student-table tbody td:nth-child(7),
-        .rog-student-table tbody td:nth-child(8),
-        .rog-student-table tbody td:nth-child(9) {
+        .rog-student-table tbody td:nth-child(8) {
             font-weight: bold;
+        }
+
+        .rog-signoff {
+            width: 100%;
+            margin-top: 5pt;
+            border-collapse: collapse;
+            table-layout: fixed;
+            page-break-inside: avoid;
+        }
+
+        .rog-signoff td {
+            height: 22pt;
+            padding: 1pt 2pt;
+            border: .45pt dotted #555;
+            vertical-align: middle;
+        }
+
+        .rog-signoff .rog-signatory {
+            width: 37%;
+        }
+
+        .rog-signoff .rog-signature {
+            width: 45%;
+        }
+
+        .rog-signoff .rog-date {
+            width: 18%;
+        }
+
+        .rog-signatory-heading {
+            font-size: 6pt;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .rog-signatory-name {
+            font-size: 8pt;
+            font-weight: bold;
+            line-height: 1.05;
+            text-align: center;
+        }
+
+        .rog-signatory-role {
+            font-size: 5.5pt;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .rog-signature-space {
+            height: 12pt;
+        }
+
+        .rog-signature,
+        .rog-date {
+            font-size: 6pt;
+            text-align: center;
         }
     </style>
 
     @foreach ($studentPages as $pageIndex => $pageStudents)
-        @php
-            $displayStudents = array_pad($pageStudents, 30, []);
-        @endphp
         <div class="{{ $pageIndex < count($studentPages) - 1 ? 'rog-page-break' : '' }}">
             <table class="rog-course-frame">
                 <tr>
@@ -237,15 +299,14 @@
                         <th width="16%" style="width: 16%">Last Name</th>
                         <th width="16%" style="width: 16%">First Name</th>
                         <th width="5.5%" style="width: 5.5%">MI</th>
-                        <th width="7%" style="width: 7%">Midterm<br>Grade</th>
-                        <th width="7%" style="width: 7%">Final<br>Grade</th>
-                        <th width="7%" style="width: 7%">Point<br>Equivalent</th>
-                        <th width="7%" style="width: 7%">Letter<br>Equivalent</th>
-                        <th width="15.5%" style="width: 15.5%">Remarks</th>
+                        <th width="9.5%" style="width: 9.5%">Final<br>Grade</th>
+                        <th width="9.5%" style="width: 9.5%">Point<br>Equivalent</th>
+                        <th width="9.5%" style="width: 9.5%">Letter<br>Equivalent</th>
+                        <th width="15%" style="width: 15%">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($displayStudents as $rowIndex => $student)
+                    @foreach ($pageStudents as $rowIndex => $student)
                         <tr>
                             @for ($columnIndex = 0; $columnIndex < 10; $columnIndex++)
                                 @php
@@ -255,13 +316,19 @@
                                         $cellValue = strtoupper($cellValue);
                                     }
 
-                                    if (in_array($columnIndex, [5, 6], true) && is_numeric($cellValue)) {
-                                        $cellValue = number_format((float) $cellValue, 0);
-                                    } elseif ($columnIndex === 7 && is_numeric($cellValue)) {
+                                    if (in_array($columnIndex, [6, 7], true) && is_numeric($cellValue)) {
                                         $cellValue = number_format((float) $cellValue, 2);
                                     }
                                 @endphp
-                                <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * 30 + $rowIndex + 1) : '') }}</td>
+                                @if ($columnIndex !== 5)
+                                    @if ($columnIndex === 9 && $cellValue === 'Failed')
+                                        <td class="remarks-failed">{{ $cellValue }}</td>
+                                    @elseif ($columnIndex === 9 && $cellValue === 'Passed')
+                                        <td class="remarks-passed">{{ $cellValue }}</td>
+                                    @else
+                                        <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * 30 + $rowIndex + 1) : '') }}</td>
+                                    @endif
+                                @endif
                             @endfor
                         </tr>
                     @endforeach
@@ -269,4 +336,69 @@
             </table>
         </div>
     @endforeach
+
+    <table class="rog-signoff">
+        <tbody>
+            <tr>
+                <td class="rog-signatory">
+                    <div class="rog-signatory-heading">SUBMITTED BY:</div>
+                    <div class="rog-signatory-name">{{ strtoupper($course?->teacher?->name ?? '—') }}</div>
+                    <div class="rog-signatory-role">CCCC FACULTY</div>
+                </td>
+                <td class="rog-signature">
+                    <div class="rog-signature-space"></div>
+                    SIGNATURE
+                </td>
+                <td class="rog-date">
+                    11/17/2026<br>
+                    DATE
+                </td>
+            </tr>
+            <tr>
+                <td class="rog-signatory">
+                    <div class="rog-signatory-heading">CHECKED BY:</div>
+                    <div class="rog-signatory-name">LEO CARLO B. RONDINA</div>
+                    <div class="rog-signatory-role">DEAN, ICEGPS</div>
+                </td>
+                <td class="rog-signature">
+                    <div class="rog-signature-space"></div>
+                    SIGNATURE
+                </td>
+                <td class="rog-date">
+                    <div class="rog-signature-space"></div>
+                    DATE
+                </td>
+            </tr>
+            <tr>
+                <td class="rog-signatory">
+                    <div class="rog-signatory-heading">NOTED:</div>
+                    <div class="rog-signatory-name">MARY JOY M. CAPITO</div>
+                    <div class="rog-signatory-role">OIC-VICE PRESIDENT FOR ACADEMIC AFFAIRS</div>
+                </td>
+                <td class="rog-signature">
+                    <div class="rog-signature-space"></div>
+                    SIGNATURE
+                </td>
+                <td class="rog-date">
+                    <div class="rog-signature-space"></div>
+                    DATE
+                </td>
+            </tr>
+            <tr>
+                <td class="rog-signatory">
+                    <div class="rog-signatory-heading">SUBMITTED TO:</div>
+                    <div class="rog-signatory-name">ZERRAH JILL P. LOBREGUITO</div>
+                    <div class="rog-signatory-role">REGISTRAR</div>
+                </td>
+                <td class="rog-signature">
+                    <div class="rog-signature-space"></div>
+                    SIGNATURE
+                </td>
+                <td class="rog-date">
+                    <div class="rog-signature-space"></div>
+                    DATE
+                </td>
+            </tr>
+        </tbody>
+    </table>
 @endsection

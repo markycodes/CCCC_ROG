@@ -3,7 +3,7 @@
 @section('content')
     @php
         $gradingRows = $sheet['sections'][0]['rows'] ?? [];
-        $rowsPerPage = 21;
+        $rowsPerPage = 22;
         $gradingPages = array_chunk($gradingRows, $rowsPerPage);
         $percentageColumnIndexes = [5, 7, 10, 13];
         $numericColumnIndexes = [6, 8, 9, 11, 12, 14, 15, 16, 17, 18];
@@ -15,12 +15,6 @@
         if ($gradingPages === []) {
             $gradingPages = [[]];
         }
-
-        foreach ($gradingPages as &$gradingPage) {
-            $gradingPage = array_pad($gradingPage, $rowsPerPage, []);
-        }
-
-        unset($gradingPage);
 
         $scheduleParts = array_pad(
             preg_split('/\s*(?:·|\|)\s*|\s+[-–—]\s+(?=\d)/u', $course?->schedule ?? '', 2),
@@ -78,25 +72,25 @@
         }
 
         .final-brand .final-school {
-            margin-top: 5pt;
+            margin-top: 2pt;
             font-size: 17pt;
             line-height: 1.02;
         }
 
         .final-brand .final-institute {
-            margin-top: 5pt;
+            margin-top: 2pt;
             font-size: 14pt;
             line-height: 1.02;
         }
 
         .final-brand .final-document-title {
-            margin-top: 5pt;
+            margin-top: 2pt;
             font-size: 12pt;
             line-height: 1.02;
         }
 
         .final-course-meta td {
-            height: 22pt;
+            height: 20pt;
             padding: 2pt 4pt;
             border: .6pt solid #222;
             vertical-align: top;
@@ -130,7 +124,7 @@
         }
 
         .final-grade-table {
-            margin-top: 12pt;
+            margin-top: 8pt;
             font-size: 5.5pt;
         }
 
@@ -211,7 +205,7 @@
         }
 
         .final-grade-table tbody td {
-            height: 13pt;
+            height: 11pt;
             line-height: 1;
             white-space: nowrap;
         }
@@ -223,6 +217,73 @@
         .final-grade-table .final-exam-value {
             color: #1769aa;
         }
+
+        .final-grade-table tbody .final-points-value {
+            font-weight: bold;
+        }
+
+        .final-grade-table .remarks-failed {
+            color: #f00;
+            font-weight: bold;
+        }
+
+        .final-grade-table .remarks-passed {
+            color: #000;
+            font-weight: bold;
+        }
+
+        .final-signature-block {
+            width: 100%;
+            margin: 6pt auto 0;
+            border-collapse: collapse;
+            table-layout: fixed;
+            page-break-inside: avoid;
+        }
+
+        .final-signature-block td {
+            padding: 0;
+            border: none;
+            vertical-align: top;
+        }
+
+        .final-signature-heading {
+            height: 12pt;
+            padding-left: 10% !important;
+            font-size: 7pt;
+        }
+
+        .final-signature-cell {
+            text-align: center;
+        }
+
+        .final-signature-name {
+            min-height: 8pt;
+            font-size: 7pt;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .final-signature-line {
+            margin: 0 auto;
+            border-top: .6pt solid #000;
+        }
+
+        .final-signature-submitted-line,
+        .final-signature-received-line {
+            width: 40%;
+        }
+
+        .final-signature-label,
+        .final-signature-date-label {
+            font-size: 6pt;
+            line-height: 1.05;
+        }
+
+        .final-signature-date-cell {
+            padding-top: 8pt !important;
+            text-align: center;
+        }
+
     </style>
 
     @foreach ($gradingPages as $pageIndex => $pageRows)
@@ -361,7 +422,13 @@
                                 @if ($columnIndex === 9)
                                     <td class="final-grade-gap" width="2%" style="width: 2%"></td>
                                 @endif
-                                <td class="{{ $columnIndex === 17 ? 'final-grade-column' : (in_array($columnIndex, [9, 10, 11, 12, 13, 14], true) ? 'final-exam-value' : '') }}"
+                                <td @class([
+                                    'final-grade-column' => $columnIndex === 17,
+                                    'final-exam-value' => in_array($columnIndex, [11, 14], true),
+                                    'final-points-value' => in_array($columnIndex, [6, 8, 11, 14], true),
+                                    'remarks-failed' => $columnIndex === 20 && $cellValue === 'Failed',
+                                    'remarks-passed' => $columnIndex === 20 && $cellValue === 'Passed',
+                                ])
                                     width="{{ $columnWidths[$columnIndex] }}%"
                                     style="width: {{ $columnWidths[$columnIndex] }}%">
                                     {{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * $rowsPerPage + $rowIndex + 1) : '') }}
@@ -373,4 +440,33 @@
             </table>
         </div>
     @endforeach
+
+    <table class="final-signature-block">
+        <tr>
+            <td class="final-signature-heading">Submitted by:</td>
+            <td class="final-signature-heading">Received by:</td>
+        </tr>
+        <tr>
+            <td class="final-signature-cell">
+                <div class="final-signature-name">{{ strtoupper($course?->teacher?->name ?? '—') }}</div>
+                <div class="final-signature-line final-signature-submitted-line"></div>
+                <div class="final-signature-label">Professor's Signature over Printed Name</div>
+            </td>
+            <td class="final-signature-cell">
+                <div class="final-signature-name">LEO CARLO B. RONDINA</div>
+                <div class="final-signature-line final-signature-received-line"></div>
+                <div class="final-signature-label">Department Head's Signature over Printed Name</div>
+            </td>
+        </tr>
+        <tr>
+            <td class="final-signature-date-cell">
+                <div class="final-signature-line final-signature-submitted-line"></div>
+                <div class="final-signature-date-label">Date</div>
+            </td>
+            <td class="final-signature-date-cell">
+                <div class="final-signature-line final-signature-received-line"></div>
+                <div class="final-signature-date-label">Date</div>
+            </td>
+        </tr>
+    </table>
 @endsection

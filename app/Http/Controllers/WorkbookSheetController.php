@@ -27,7 +27,7 @@ class WorkbookSheetController extends Controller
         'student-names' => [
             'title' => 'Student Names',
             'description' => 'Student roster and identification details.',
-            'formula' => 'Student numbers and names come from the roster. Absences links to the Attendance Record final-term absence total.',
+            'formula' => 'Student numbers and names come from the roster. Absences uses the semester-wide midterm absence total; zero values are blank.',
             'sections' => [
                 ['title' => 'Student roster', 'columns' => ['No.', 'Student No.', 'Last Name', 'First Name', 'MI', 'Signature', 'Absences']],
             ],
@@ -389,6 +389,7 @@ class WorkbookSheetController extends Controller
             $midtermEquivalent = $gradeCalculator->equivalent($midterm['grade'], 'midterm');
             $finalEquivalent = $gradeCalculator->equivalent($result['final_grade'], 'final');
             $attendance = $attendanceCalculator->forStudent($student);
+            $midtermAbsences = $attendance['midterm_absences'];
             $studentScores = $student->scores->keyBy('assessment_id');
             $number = $index + 1;
             $identity = [
@@ -404,12 +405,12 @@ class WorkbookSheetController extends Controller
                 ->map(fn ($entry): string => $entry->session->date->format('M j, Y').': '.($entry->is_absent ? 'Absent' : 'Present'))
                 ->implode('; ');
 
-            $rows['student-names'][0][] = [...$identity, '—', $attendance['final_absences']];
+            $rows['student-names'][0][] = [...$identity, '—', $midtermAbsences > 0 ? $midtermAbsences : ''];
             $rows['attendance-record'][0][] = [
                 ...$identity,
                 $attendanceDates !== '' ? $attendanceDates : '—',
-                $attendance['midterm_absences'],
-                $attendance['final_absences'],
+                $midtermAbsences > 0 ? $midtermAbsences : null,
+                $attendance['final_absences'] > 0 ? $attendance['final_absences'] : null,
                 $this->percent($attendance['midterm_percentage']),
                 $this->percent($attendance['final_percentage']),
             ];
@@ -519,15 +520,19 @@ class WorkbookSheetController extends Controller
      */
     private function assessmentScoreList(Collection $assessments, Collection $scores): string
     {
-        if ($assessments->isEmpty()) {
-            return '—';
-        }
-
-        return $assessments->map(function ($assessment) use ($scores): string {
+        $assessmentScores = $assessments->map(function (Assessment $assessment) use ($scores): ?string {
             $score = $scores->get($assessment->id)?->score;
 
-            return $score === null ? '—' : number_format($score, 2);
-        })->implode('; ');
+            return $score === null ? null : number_format((float) $score, 2);
+        });
+
+        if ($assessmentScores->every(fn (?string $score): bool => $score === null)) {
+            return '';
+        }
+
+        return $assessmentScores
+            ->map(fn (?string $score): string => $score ?? '')
+            ->implode('; ');
     }
 
     /**

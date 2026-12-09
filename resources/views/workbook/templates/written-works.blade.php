@@ -9,12 +9,6 @@
             $studentPages = [[]];
         }
 
-        foreach ($studentPages as &$studentPage) {
-            $studentPage = array_pad($studentPage, 30, null);
-        }
-
-        unset($studentPage);
-
         $courseAssessments = $course?->assessments ?? collect();
         $midtermWorks = $courseAssessments
             ->where('term', 'midterm')
@@ -28,11 +22,11 @@
             ->sortBy('position')
             ->values()
             ->all();
-        $midtermMaxTotal = array_sum(array_map(
+        $midtermMaxTotal = $midtermWorks === [] ? null : array_sum(array_map(
             static fn ($work): float => (float) ($work->max_score ?? 0),
             $midtermWorks
         ));
-        $finalMaxTotal = array_sum(array_map(
+        $finalMaxTotal = $finalWorks === [] ? null : array_sum(array_map(
             static fn ($work): float => (float) ($work->max_score ?? 0),
             $finalWorks
         ));
@@ -132,7 +126,7 @@
 
         .written-table thead th {
             border-style: solid;
-            font-size: 5.5pt;
+            font-size: 6.5pt;
             font-weight: bold;
             line-height: 1;
         }
@@ -213,7 +207,7 @@
         }
 
         .written-table tbody td {
-            height: 10pt;
+            height: 12pt;
             line-height: 1;
             white-space: nowrap;
         }

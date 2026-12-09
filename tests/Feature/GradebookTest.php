@@ -59,6 +59,15 @@ class GradebookTest extends TestCase
             'position' => 1,
         ]);
         $writtenWork->scores()->create(['student_id' => $student->id, 'score' => 17]);
+        $midtermSession = $course->attendanceSessions()->create([
+            'date' => '2026-11-30',
+            'term' => 'midterm',
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $midtermSession->id,
+            'student_id' => $student->id,
+            'is_absent' => true,
+        ]);
         $session = $course->attendanceSessions()->create([
             'date' => '2026-12-01',
             'term' => 'final',
@@ -141,6 +150,252 @@ class GradebookTest extends TestCase
             ->assertSee('62.75');
 
         $this->get(route('workbook.show', 'not-a-workbook-sheet'))->assertNotFound();
+    }
+
+    public function test_workbook_reports_midterm_and_final_attendance_totals_separately(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'ENTREP 102',
+            'course_title' => 'Entrepreneurship',
+            'section' => 'ENTREP 102-A',
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-SEMESTER-ABSENCES',
+            'last_name' => 'Example',
+            'first_name' => 'Demo',
+        ]);
+        $studentWithoutAbsences = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-NO-ABSENCES',
+            'last_name' => 'Zero',
+            'first_name' => 'None',
+        ]);
+
+        foreach (['2026-07-13', '2026-07-17'] as $date) {
+            $session = $course->attendanceSessions()->create([
+                'date' => $date,
+                'term' => 'midterm',
+            ]);
+            AttendanceEntry::create([
+                'attendance_session_id' => $session->id,
+                'student_id' => $student->id,
+                'is_absent' => true,
+            ]);
+            AttendanceEntry::create([
+                'attendance_session_id' => $session->id,
+                'student_id' => $studentWithoutAbsences->id,
+                'is_absent' => false,
+            ]);
+        }
+
+        $finalSession = $course->attendanceSessions()->create([
+            'date' => '2026-09-15',
+            'term' => 'final',
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $finalSession->id,
+            'student_id' => $student->id,
+            'is_absent' => true,
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $finalSession->id,
+            'student_id' => $studentWithoutAbsences->id,
+            'is_absent' => false,
+        ]);
+
+        $response = $this->actingAs($teacher)->get(route('workbook.show', [
+            'sheet' => 'attendance-record',
+            'course' => $course->id,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Total FN = sum of final-term absences')
+            ->assertSeeInOrder([
+                $student->student_number,
+                'Jul 13, 2026: Absent; Jul 17, 2026: Absent; Sep 15, 2026: Absent',
+                '2',
+                '1',
+                '88.89%',
+                '97.22%',
+            ]);
+        $this->assertMatchesRegularExpression(
+            '/<td class="workbook-student-number">'.preg_quote($studentWithoutAbsences->student_number, '/').'<\/td>.*?<td class="workbook-cell">Jul 13, 2026: Present; Jul 17, 2026: Present; Sep 15, 2026: Present<\/td>\s*<td class="workbook-cell"><\/td>\s*<td class="workbook-cell"><\/td>/s',
+            $response->getContent()
+        );
+
+        $studentNamesResponse = $this->get(route('workbook.show', [
+            'sheet' => 'student-names',
+            'course' => $course->id,
+        ]));
+
+        $studentNamesResponse->assertOk()
+            ->assertSee('Absences uses the semester-wide midterm absence total; zero values are blank.');
+        $this->assertMatchesRegularExpression(
+            '/<tr>\s*<td class="workbook-cell">1<\/td>\s*<td class="workbook-student-number">TEST-STUDENT-SEMESTER-ABSENCES<\/td>\s*<td class="workbook-cell">Example<\/td>\s*<td class="workbook-cell">Demo<\/td>\s*<td class="workbook-cell">—<\/td>\s*<td class="workbook-cell">—<\/td>\s*<td class="workbook-cell">2<\/td>\s*<\/tr>/s',
+            $studentNamesResponse->getContent()
+        );
+        $this->assertMatchesRegularExpression(
+            '/<tr>\s*<td class="workbook-cell">2<\/td>\s*<td class="workbook-student-number">'.preg_quote($studentWithoutAbsences->student_number, '/').'<\/td>\s*<td class="workbook-cell">Zero<\/td>\s*<td class="workbook-cell">None<\/td>\s*<td class="workbook-cell">—<\/td>\s*<td class="workbook-cell">—<\/td>\s*<td class="workbook-cell"><\/td>\s*<\/tr>/s',
+            $studentNamesResponse->getContent()
+        );
+    }
+
+    public function test_unrecorded_workbook_categories_show_zero_totals_and_default_percentage_points(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'section' => '202',
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-EMPTY-WORKBOOK',
+            'last_name' => 'Example',
+            'first_name' => 'Demo',
+        ]);
+        $session = $course->attendanceSessions()->create([
+            'date' => '2026-07-13',
+            'term' => 'midterm',
+        ]);
+        AttendanceEntry::create([
+            'attendance_session_id' => $session->id,
+            'student_id' => $student->id,
+            'is_absent' => false,
+        ]);
+        $this->actingAs($teacher);
+
+        $attendanceResponse = $this->get(route('workbook.show', [
+            'sheet' => 'attendance-record',
+            'course' => $course->id,
+        ]))->assertOk();
+        $attendanceRows = $attendanceResponse->viewData('sheet')['sections'][0]['rows'];
+        $this->assertNull($attendanceRows[0][6]);
+        $this->assertNull($attendanceRows[0][7]);
+
+        foreach (['performance-tasks', 'written-works'] as $sheet) {
+            $response = $this->get(route('workbook.show', [
+                'sheet' => $sheet,
+                'course' => $course->id,
+            ]))->assertOk();
+            $rows = $response->viewData('sheet')['sections'][0]['rows'];
+            $this->assertSame('', $rows[0][5]);
+            $this->assertSame(0.0, (float) $rows[0][6]);
+            $this->assertSame('50.00%', $rows[0][7]);
+            $this->assertSame(15.0, $rows[0][8]);
+            $this->assertSame('', $rows[0][9]);
+            $this->assertSame(0.0, (float) $rows[0][10]);
+            $this->assertSame('50.00%', $rows[0][11]);
+            $this->assertSame(15.0, $rows[0][12]);
+            $response->assertSee('<td class="workbook-cell"></td>', false);
+        }
+    }
+
+    public function test_explicit_zero_scores_remain_visible_while_unrecorded_categories_show_default_values(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'section' => '202',
+        ]);
+        $unscoredStudent = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-UNSCORED',
+            'last_name' => 'Alpha',
+            'first_name' => 'Blank',
+        ]);
+        $zeroScoreStudent = $course->students()->create([
+            'student_number' => 'TEST-STUDENT-ZERO-SCORE',
+            'last_name' => 'Zero',
+            'first_name' => 'Recorded',
+        ]);
+
+        foreach (['performance', 'written'] as $category) {
+            $assessment = $course->assessments()->create([
+                'term' => 'midterm',
+                'category' => $category,
+                'title' => ucfirst($category).' first assessment',
+                'max_score' => 10,
+                'position' => 1,
+            ]);
+            $assessment->scores()->create([
+                'student_id' => $zeroScoreStudent->id,
+                'score' => 0,
+            ]);
+        }
+
+        $this->actingAs($teacher);
+
+        foreach (['performance-tasks', 'written-works'] as $sheet) {
+            $response = $this->get(route('workbook.show', [
+                'sheet' => $sheet,
+                'course' => $course->id,
+            ]))->assertOk();
+            $html = $response->getContent();
+            $rows = $response->viewData('sheet')['sections'][0]['rows'];
+
+            $this->assertSame(0.0, (float) $rows[0][6]);
+            $this->assertSame('50.00%', $rows[0][7]);
+            $this->assertSame(15.0, $rows[0][8]);
+            $this->assertSame(0.0, (float) $rows[1][6]);
+            $this->assertSame('50.00%', $rows[1][7]);
+            $this->assertSame(15.0, $rows[1][8]);
+            $this->assertSame('', $rows[0][5]);
+            $this->assertSame('0.00', $rows[1][5]);
+            $this->assertSame(0.0, (float) $rows[0][10]);
+            $this->assertSame('50.00%', $rows[0][11]);
+            $this->assertSame(15.0, $rows[0][12]);
+            $this->assertSame(0.0, (float) $rows[1][10]);
+            $this->assertSame('50.00%', $rows[1][11]);
+            $this->assertSame(15.0, $rows[1][12]);
+            $this->assertSame('', $rows[0][9]);
+            $this->assertStringContainsString('<td class="workbook-cell">0</td>', $html);
+            $this->assertStringContainsString('<td class="workbook-cell"></td>', $html);
+            $this->assertStringContainsString($unscoredStudent->student_number, $html);
+        }
+    }
+
+    public function test_performance_tasks_header_shows_assessment_maximum_totals(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'section' => '202',
+        ]);
+        foreach ([
+            ['midterm', 'Performance Task 1', 100, 1],
+            ['midterm', 'Performance Task 2', 100, 2],
+            ['midterm', 'Performance Task 3', 100, 3],
+            ['final', 'Performance Task 1', 100, 1],
+            ['final', 'Performance 2', 35, 2],
+        ] as [$term, $title, $maxScore, $position]) {
+            $course->assessments()->create([
+                'term' => $term,
+                'category' => 'performance',
+                'title' => $title,
+                'max_score' => $maxScore,
+                'position' => $position,
+            ]);
+        }
+
+        $course->load(['assessments', 'teacher']);
+        $html = view('workbook.templates.performance-tasks', [
+            'course' => $course,
+            'sheetSlug' => 'performance-tasks',
+            'students' => collect(),
+            'sheet' => ['sections' => [['rows' => []]]],
+        ])->render();
+
+        $this->assertStringContainsString('>300</th>', $html);
+        $this->assertStringContainsString('>135</th>', $html);
     }
 
     public function test_major_exams_workbook_displays_aggregated_exam_and_output_scores(): void
