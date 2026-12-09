@@ -9,12 +9,6 @@
             $studentPages = [[]];
         }
 
-        foreach ($studentPages as &$studentPage) {
-            $studentPage = array_pad($studentPage, 30, []);
-        }
-
-        unset($studentPage);
-
         $scheduleParts = array_pad(
             preg_split('/\s*(?:·|\|)\s*|\s+[-–—]\s+(?=\d)/u', $course?->schedule ?? '', 2),
             2,

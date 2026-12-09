@@ -4256,6 +4256,12 @@ h3 {
     background: #333;
 }
 
+@media (min-width: 601px) {
+    .app-modal.pdf-preview-modal.pdf-preview-modal-landscape[open] {
+        width: min(1280px, calc(100vw - 32px));
+    }
+}
+
 .pdf-preview-modal-bar {
     display: flex;
     min-height: 40px;

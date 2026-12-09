@@ -95,7 +95,7 @@
                                             default => null,
                                         };
                                     @endphp
-                                    <td class="{{ $cellClass ?? 'workbook-cell' }}">{{ $cell ?? '—' }}</td>
+                                    <td class="{{ $cellClass ?? 'workbook-cell' }}">{{ $cell ?? '' }}</td>
                                 @endforeach
                             </tr>
                         @empty
@@ -139,7 +139,17 @@
         </div>
     </details>
 
-    <dialog class="app-modal pdf-preview-modal" id="workbook-template-preview" aria-labelledby="workbook-template-title">
+    <dialog @class([
+        'app-modal',
+        'pdf-preview-modal',
+        'pdf-preview-modal-landscape' => in_array($sheetSlug, [
+            'grading-sheet-midterm',
+            'grading-sheet-finals',
+            'attendance-record',
+            'performance-tasks',
+            'written-works',
+        ], true),
+    ]) id="workbook-template-preview" aria-labelledby="workbook-template-title">
         <div class="pdf-preview-modal-bar">
             <a href="{{ route($routePrefix.'.preview', ['sheet' => $sheetSlug] + $courseQuery) }}" target="_blank" rel="noopener">
                 Open in new tab

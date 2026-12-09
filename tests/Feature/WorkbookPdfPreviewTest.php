@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class WorkbookPdfPreviewTest extends TestCase
@@ -65,6 +66,16 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(1, count($pages[0]));
     }
 
+    public function test_performance_tasks_fits_thirty_students_on_one_page(): void
+    {
+        $this->assertSame(1, $this->workbookSheetPdfPageCount('performance-tasks', 30));
+    }
+
+    public function test_performance_tasks_starts_a_new_page_after_thirty_students(): void
+    {
+        $this->assertSame(2, $this->workbookSheetPdfPageCount('performance-tasks', 31));
+    }
+
     public function test_performance_tasks_template_renders_dynamic_term_scores_and_totals(): void
     {
         $assessments = collect([
@@ -109,6 +120,14 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringNotContainsString('performance-print-header', $html);
         $this->assertStringContainsString('<footer class="pdf-footer">', $html);
         $this->assertStringContainsString('Performance Tasks</td>', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table thead th\s*\{[^}]*font-size:\s*6\.5pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.performance-table tbody td\s*\{[^}]*height:\s*12pt;/s',
+            $html
+        );
         $this->assertStringContainsString('MIDTERM</th>', $html);
         $this->assertStringContainsString('FINALS</th>', $html);
         $this->assertSame(3, substr_count($html, '>50</th>'));
@@ -221,6 +240,78 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*bottom:\s*-\.75in;/s', $html);
     }
 
+    public function test_assessment_maximum_totals_are_blank_when_no_tasks_exist(): void
+    {
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'section' => '202',
+            'schedule' => '',
+            'credits' => null,
+            'room' => null,
+            'teacher' => (object) ['name' => 'Professor Sample'],
+            'assessments' => collect(),
+        ];
+
+        foreach (['performance-tasks', 'written-works'] as $sheetSlug) {
+            $html = view('workbook.templates.'.$sheetSlug, [
+                'course' => $course,
+                'sheetSlug' => $sheetSlug,
+                'students' => collect(),
+                'sheet' => ['sections' => [['rows' => []]]],
+            ])->render();
+
+            preg_match('/<tr class="column-row">(.*?)<\/tr>/s', $html, $columnHeaders);
+            preg_match_all('/<th class="total-column"[^>]*><\/th>/', $columnHeaders[1], $blankTotals);
+            $this->assertSame(2, count($blankTotals[0]));
+        }
+    }
+
+    public function test_unrecorded_performance_and_written_scores_render_blank_with_zero_totals_and_default_points(): void
+    {
+        foreach ([
+            'performance-tasks' => 'performance',
+            'written-works' => 'written',
+        ] as $sheetSlug => $category) {
+            $course = (object) [
+                'semester' => '1st Semester',
+                'academic_year' => '2026-2027',
+                'course_code' => 'GED 1009',
+                'course_title' => 'Life and Works of Rizal',
+                'section' => 'BPA 101',
+                'schedule' => '',
+                'credits' => 3,
+                'room' => '102',
+                'teacher' => (object) ['name' => 'Professor Sample'],
+                'assessments' => collect([
+                    (object) ['id' => 1, 'term' => 'midterm', 'category' => $category, 'position' => 1, 'max_score' => 10],
+                    (object) ['id' => 2, 'term' => 'final', 'category' => $category, 'position' => 1, 'max_score' => 10],
+                ]),
+            ];
+            $student = (object) ['scores' => collect()];
+            $html = view('workbook.templates.'.$sheetSlug, [
+                'course' => $course,
+                'sheetSlug' => $sheetSlug,
+                'students' => collect([$student]),
+                'sheet' => ['sections' => [['rows' => [[
+                    1, '2026000001', 'EXAMPLE', 'STUDENT', 'A',
+                    '', 0, '50.00%', 15,
+                    '', 0, '50.00%', 15,
+                ]]]]],
+            ])->render();
+
+            preg_match('/<tbody>\s*<tr>(.*?)<\/tr>\s*<\/tbody>/s', $html, $studentRow);
+            $studentRowHtml = $studentRow[1] ?? '';
+
+            $this->assertSame(10, substr_count($studentRowHtml, '<td></td>'));
+            $this->assertSame(2, substr_count($studentRowHtml, '<td class="total-cell">0</td>'));
+            $this->assertSame(2, substr_count($studentRowHtml, '<td>50.00</td>'));
+            $this->assertSame(2, substr_count($studentRowHtml, '<td class="points-cell">15</td>'));
+        }
+    }
+
     public function test_written_works_preview_is_landscape_and_uses_shared_header_assets(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -237,6 +328,16 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('/Subtype /Image', $pdf);
         preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
         $this->assertSame(1, count($pages[0]));
+    }
+
+    public function test_written_works_fits_thirty_students_on_one_page(): void
+    {
+        $this->assertSame(1, $this->workbookSheetPdfPageCount('written-works', 30));
+    }
+
+    public function test_written_works_starts_a_new_page_after_thirty_students(): void
+    {
+        $this->assertSame(2, $this->workbookSheetPdfPageCount('written-works', 31));
     }
 
     public function test_written_works_template_renders_five_score_columns_before_each_total(): void
@@ -297,6 +398,14 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('>45</th>', $html);
         $this->assertStringContainsString('>60</th>', $html);
         $this->assertStringContainsString('>20</th>', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.written-table tbody td\s*\{[^}]*height:\s*12pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.written-table thead th\s*\{[^}]*font-size:\s*6\.5pt;/s',
+            $html
+        );
         $this->assertStringContainsString('<td>9</td>', $html);
         $this->assertStringContainsString('<td>19</td>', $html);
         $this->assertStringContainsString('<td class="total-cell">39</td>', $html);
@@ -342,6 +451,16 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('/Subtype /Image', $pdf);
         preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
         $this->assertSame(1, count($pages[0]));
+    }
+
+    public function test_major_exams_fits_thirty_students_per_page(): void
+    {
+        $this->assertSame(1, $this->workbookSheetPdfPageCount('major-exams', 30));
+    }
+
+    public function test_major_exams_starts_a_new_page_after_thirty_students(): void
+    {
+        $this->assertSame(2, $this->workbookSheetPdfPageCount('major-exams', 31));
     }
 
     public function test_major_exams_template_renders_metadata_question_maximums_and_exam_scores(): void
@@ -400,6 +519,10 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertMatchesRegularExpression(
+            '/\.major-records thead th\s*\{[^}]*font-size:\s*7pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
             '/<th class="exam-heading" width="[^"]+" style="width: [^"]+">ME Score<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">%<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">FE Score<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">%<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">Final Output<\/th>\s*<th class="exam-heading" width="[^"]+" style="width: [^"]+">%<\/th>/',
             $html
         );
@@ -448,7 +571,7 @@ class WorkbookPdfPreviewTest extends TestCase
             ]]]]],
         ])->render();
 
-        $this->assertStringContainsString('Institute of Criminal Justice Education and Safety', $html);
+        $this->assertStringContainsString('Office of the Registrar', $html);
         $this->assertStringContainsString('City of Catbalogan', $html);
         $this->assertStringContainsString('MID TERM GRADING SHEET', $html);
         $this->assertStringContainsString('Written Works</th>', $html);
@@ -472,7 +595,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('>40%</th>', $html);
         $this->assertSame(3, substr_count($html, 'bgcolor="#fff"'));
         $this->assertSame(18, substr_count($html, 'class="grading-spacer"'));
-        $this->assertSame(18, substr_count($html, 'class="grading-gap"'));
+        $this->assertSame(4, substr_count($html, 'class="grading-gap"'));
         $this->assertSame(3, substr_count($html, 'class="grading-gap" width="2.5%" style="width: 2.5%"'));
         $this->assertMatchesRegularExpression(
             '/\.grading-table thead \.grading-spacer\s*\{\s*background:\s*#fff;\s*border:\s*none;/',
@@ -486,7 +609,60 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('<td>34.80</td>', $html);
         $this->assertStringContainsString('<td>91.30</td>', $html);
         $this->assertStringContainsString('<td>3.25</td>', $html);
-        $this->assertStringContainsString('<td>Passed</td>', $html);
+        $this->assertStringContainsString('<td class="remarks-passed">Passed</td>', $html);
+    }
+
+    public function test_midterm_grading_sheet_shows_one_signature_block_after_the_student_pages(): void
+    {
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'credits' => 4,
+            'teacher' => (object) ['name' => 'CEFERINA A. LABRO'],
+            'section' => '204',
+            'room' => '101',
+            'schedule' => '0 · 3:00-5:00 PM',
+        ];
+        $studentRows = [];
+
+        for ($studentNumber = 1; $studentNumber <= 16; $studentNumber++) {
+            $studentRows[] = [
+                $studentNumber,
+                'STUDENT-'.$studentNumber,
+                'LAST',
+                'FIRST',
+                'A',
+                '93.33%',
+                28,
+                '95.00%',
+                28.5,
+                74,
+                '87.00%',
+                34.8,
+                91.3,
+                3.25,
+                'B+',
+                'Passed',
+            ];
+        }
+
+        $html = view('workbook.templates.grading-sheet-midterm', [
+            'course' => $course,
+            'sheetSlug' => 'grading-sheet-midterm',
+            'sheet' => ['sections' => [['rows' => $studentRows]]],
+        ])->render();
+
+        $lastStudentPosition = strpos($html, '<td>STUDENT-16</td>');
+        $submittedPosition = strpos($html, 'Submitted by:');
+
+        $this->assertSame(1, substr_count($html, 'Submitted by:'));
+        $this->assertSame(1, substr_count($html, "Professor's Signature over Printed Name"));
+        $this->assertSame(1, substr_count($html, "Department Head's Signature over Printed Name"));
+        $this->assertSame(2, substr_count($html, 'grading-date-label">Date</div>'));
+        $this->assertStringContainsString('CEFERINA A. LABRO', $html);
+        $this->assertLessThan($submittedPosition, $lastStudentPosition);
     }
 
     public function test_midterm_grading_sheet_fits_fifteen_students_on_one_page(): void
@@ -497,6 +673,11 @@ class WorkbookPdfPreviewTest extends TestCase
     public function test_midterm_grading_sheet_starts_a_new_page_after_fifteen_students(): void
     {
         $this->assertSame(2, $this->midtermGradingSheetPdfPageCount(16));
+    }
+
+    public function test_midterm_grading_sheet_fits_signature_after_forty_one_students(): void
+    {
+        $this->assertSame(3, $this->midtermGradingSheetPdfPageCount(41));
     }
 
     public function test_finals_grading_sheet_preview_is_landscape_and_uses_its_own_header(): void
@@ -528,8 +709,15 @@ class WorkbookPdfPreviewTest extends TestCase
         ])->render();
 
         $normalizedHtml = preg_replace('/\s+/', '', $html);
+        preg_match_all(
+            '/<table class="final-grade-table">.*?<tbody>(.*?)<\/tbody>/s',
+            $html,
+            $studentTableBodies
+        );
+        preg_match_all('/<tr>/', $studentTableBodies[1][0], $studentTableRows);
 
         $this->assertStringContainsString('<header class="final-header">', $html);
+        $this->assertSame(1, count($studentTableRows[0]));
         $this->assertStringNotContainsString('<header class="pdf-header', $html);
         $this->assertStringContainsString('<footer class="pdf-footer">', $html);
         $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*0 \.34in \.82in;/s', $html);
@@ -599,20 +787,125 @@ class WorkbookPdfPreviewTest extends TestCase
             '/<td class="final-grade-column"\s+width="4%"\s+style="width: 4%">\s*91\.74\s*<\/td>/s',
             $html
         );
+        $this->assertMatchesRegularExpression(
+            '/\.final-grade-table tbody \.final-points-value\s*\{\s*font-weight:\s*bold;/s',
+            $html
+        );
+        preg_match_all('/<td class="[^\"]*final-points-value[^\"]*"[^>]*>\s*([^<]+)\s*<\/td>/', $html, $pointsValues);
+        $this->assertSame(['27.25', '29.00', '13.28', '22.50'], array_map('trim', $pointsValues[1]));
+        preg_match_all('/<td class="[^\"]*final-exam-value[^\"]*"[^>]*>\s*([^<]+)\s*<\/td>/', $html, $bluePoints);
+        $this->assertSame(['13.28', '22.50'], array_map('trim', $bluePoints[1]));
 
         foreach (['90.83', '27.25', '77.00', '13.28', '22.50', '91.74', '3.50', 'Passed'] as $value) {
             $this->assertStringContainsString('>'.$value.'</td>', $normalizedHtml);
         }
     }
 
-    public function test_finals_grading_sheet_fits_twenty_one_students_on_one_page(): void
+    public function test_grade_remarks_render_failed_in_red_and_passed_in_bold_black(): void
     {
-        $this->assertSame(1, $this->finalsGradingSheetPdfPageCount(21));
+        $templates = [
+            ['grading-sheet-midterm', 16, 15, false],
+            ['grading-sheet-finals', 21, 20, false],
+            ['rog-midterm-grade', 9, 8, true],
+            ['rog-final-grade', 10, 9, true],
+        ];
+
+        foreach ($templates as [$sheetSlug, $columnCount, $remarksColumnIndex, $isReportOfGrades]) {
+            $rows = [];
+
+            foreach (['Failed', 'Passed'] as $index => $remark) {
+                $row = array_fill(0, $columnCount, null);
+                $row[0] = $index + 1;
+                $row[$remarksColumnIndex] = $remark;
+                $rows[] = $row;
+            }
+
+            $sections = $isReportOfGrades
+                ? [['rows' => []], ['rows' => $rows]]
+                : [['rows' => $rows]];
+            $html = view('workbook.templates.'.$sheetSlug, [
+                'course' => null,
+                'sheetSlug' => $sheetSlug,
+                'sheet' => ['sections' => $sections],
+            ])->render();
+
+            $this->assertMatchesRegularExpression(
+                '/<td class="remarks-failed"[^>]*>\s*Failed\s*<\/td>/s',
+                $html
+            );
+            $this->assertMatchesRegularExpression(
+                '/<td class="remarks-passed"[^>]*>\s*Passed\s*<\/td>/s',
+                $html
+            );
+            $this->assertMatchesRegularExpression(
+                '/\.remarks-failed\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/',
+                $html
+            );
+            $this->assertMatchesRegularExpression(
+                '/\.remarks-passed\s*\{\s*color:\s*#000;\s*font-weight:\s*bold;/',
+                $html
+            );
+        }
     }
 
-    public function test_finals_grading_sheet_starts_a_new_page_after_twenty_one_students(): void
+    public function test_finals_grading_sheet_fits_twenty_two_students_on_one_page(): void
     {
-        $this->assertSame(2, $this->finalsGradingSheetPdfPageCount(22));
+        $this->assertSame(1, $this->finalsGradingSheetPdfPageCount(22));
+    }
+
+    public function test_finals_grading_sheet_starts_a_new_page_after_twenty_two_students(): void
+    {
+        $this->assertSame(2, $this->finalsGradingSheetPdfPageCount(23));
+    }
+
+    public function test_finals_grading_sheet_fits_signatures_after_forty_one_students(): void
+    {
+        $this->assertSame(2, $this->finalsGradingSheetPdfPageCount(41));
+    }
+
+    public function test_finals_grading_sheet_renders_signature_block_after_student_rows(): void
+    {
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'credits' => 4,
+            'section' => '204',
+            'room' => '101',
+            'schedule' => '0 · 3:00-5:00 PM',
+            'teacher' => (object) ['name' => 'CEFERINA A. LABRO'],
+        ];
+        $studentRows = [];
+
+        for ($studentNumber = 1; $studentNumber <= 23; $studentNumber++) {
+            $row = array_fill(0, 21, null);
+            $row[0] = $studentNumber;
+            $row[1] = 'STUDENT-'.$studentNumber;
+            $row[2] = 'LAST';
+            $row[3] = 'FIRST';
+            $row[4] = 'A';
+            $studentRows[] = $row;
+        }
+
+        $html = view('workbook.templates.grading-sheet-finals', [
+            'course' => $course,
+            'sheetSlug' => 'grading-sheet-finals',
+            'sheet' => ['sections' => [['rows' => $studentRows]]],
+        ])->render();
+
+        $lastStudentPosition = strpos($html, 'STUDENT-23');
+        $signaturePosition = strpos($html, 'Submitted by:');
+
+        $this->assertSame(1, substr_count($html, 'class="final-signature-block"'));
+        $this->assertSame(1, substr_count($html, 'Submitted by:'));
+        $this->assertSame(1, substr_count($html, 'Received by:'));
+        $this->assertSame(2, substr_count($html, 'Date'));
+        $this->assertStringContainsString('CEFERINA A. LABRO', $html);
+        $this->assertStringContainsString('LEO CARLO B. RONDINA', $html);
+        $this->assertStringContainsString("Professor's Signature over Printed Name", $html);
+        $this->assertSame(1, substr_count($html, "Department Head's Signature over Printed Name"));
+        $this->assertLessThan($signaturePosition, $lastStudentPosition);
     }
 
     public function test_rog_midterm_grade_preview_is_portrait_and_uses_shared_header_assets(): void
@@ -659,9 +952,72 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(2, $this->rogGradeReportPdfPageCount('rog-midterm-grade', 31));
     }
 
-    public function test_rog_midterm_grade_keeps_thirty_rows_for_a_short_roster_on_one_page(): void
+    public function test_rog_midterm_grade_fits_signatories_after_forty_one_students(): void
+    {
+        $this->assertSame(2, $this->rogGradeReportPdfPageCount('rog-midterm-grade', 41));
+    }
+
+    public function test_rog_midterm_grade_renders_a_short_roster_on_one_page(): void
     {
         $this->assertSame(1, $this->rogGradeReportPdfPageCount('rog-midterm-grade', 1));
+    }
+
+    public function test_rog_midterm_grade_renders_signatories_after_the_last_student_page(): void
+    {
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'department' => 'Criminology',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'section' => '204',
+            'credits' => 4,
+            'schedule' => '0 · 3:00-5:00 PM',
+            'room' => '101',
+            'teacher' => (object) ['name' => 'CEFERINA A. LABRO'],
+        ];
+        $studentRows = [];
+
+        for ($studentNumber = 1; $studentNumber <= 31; $studentNumber++) {
+            $studentRows[] = [
+                $studentNumber,
+                'STUDENT-'.$studentNumber,
+                'LAST',
+                'FIRST',
+                'A',
+                91.3,
+                3.25,
+                'B+',
+                'Passed',
+            ];
+        }
+
+        $html = view('workbook.templates.rog-midterm-grade', [
+            'course' => $course,
+            'sheetSlug' => 'rog-midterm-grade',
+            'sheet' => [
+                'sections' => [
+                    ['rows' => []],
+                    ['rows' => $studentRows],
+                ],
+            ],
+        ])->render();
+
+        $lastStudentPosition = strpos($html, '<td>STUDENT-31</td>');
+        $signoffPosition = strpos($html, 'SUBMITTED BY:');
+
+        $this->assertSame(1, substr_count($html, 'class="rog-signoff"'));
+        $this->assertSame(1, substr_count($html, 'SUBMITTED BY:'));
+        $this->assertSame(1, substr_count($html, 'CHECKED BY:'));
+        $this->assertSame(1, substr_count($html, 'NOTED:'));
+        $this->assertSame(1, substr_count($html, 'SUBMITTED TO:'));
+        $this->assertSame(4, substr_count($html, 'SIGNATURE'));
+        $this->assertSame(4, substr_count($html, 'DATE'));
+        $this->assertStringContainsString('CEFERINA A. LABRO', $html);
+        $this->assertStringContainsString('ROSARIO M. CABREZA, PhD', $html);
+        $this->assertStringContainsString('LEO CARLO B. RONDINA, PhD', $html);
+        $this->assertStringContainsString('ZERRAH JILL LOBREGUITO', $html);
+        $this->assertLessThan($signoffPosition, $lastStudentPosition);
     }
 
     public function test_rog_midterm_grade_template_renders_course_scale_and_student_report(): void
@@ -696,7 +1052,7 @@ class WorkbookPdfPreviewTest extends TestCase
         preg_match_all('/<tr>/', $studentTableBodies[1][0], $studentTableRows);
 
         $this->assertStringContainsString('MIDTERM REPORT OF GRADES', $html);
-        $this->assertSame(30, count($studentTableRows[0]));
+        $this->assertSame(1, count($studentTableRows[0]));
         $this->assertStringContainsString('GRADING SYSTEM</th>', $html);
         $this->assertMatchesRegularExpression(
             '/<td width="47%" style="width: 47%"><span class="field-label">Academic Year<\/span>/',
@@ -751,7 +1107,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('Letter Equiv</th>', $html);
         $this->assertStringContainsString('<td>91.30</td>', $html);
         $this->assertStringContainsString('<td>3.25</td>', $html);
-        $this->assertStringContainsString('<td>Passed</td>', $html);
+        $this->assertStringContainsString('<td class="remarks-passed">Passed</td>', $html);
         $this->assertStringContainsString('Brgy. Payao, Catbalogan City, Samar, Philippines 6700', $html);
     }
 
@@ -763,6 +1119,11 @@ class WorkbookPdfPreviewTest extends TestCase
     public function test_rog_final_grade_starts_a_new_page_after_thirty_students(): void
     {
         $this->assertSame(2, $this->rogGradeReportPdfPageCount('rog-final-grade', 31));
+    }
+
+    public function test_rog_final_grade_fits_signatories_after_forty_one_students(): void
+    {
+        $this->assertSame(2, $this->rogGradeReportPdfPageCount('rog-final-grade', 41));
     }
 
     public function test_rog_final_grade_template_renders_all_scale_rows_and_final_report_columns(): void
@@ -799,8 +1160,9 @@ class WorkbookPdfPreviewTest extends TestCase
 
         $this->assertStringContainsString('<header class="pdf-header grading-header', $html);
         $this->assertStringContainsString('<footer class="pdf-footer">', $html);
+        $this->assertStringContainsString('Office of the Registrar', $html);
         $this->assertStringContainsString('REPORT OF GRADES', $html);
-        $this->assertSame(30, count($studentTableRows[0]));
+        $this->assertSame(1, count($studentTableRows[0]));
         $this->assertStringContainsString('GRADING SYSTEM</th>', $html);
         $this->assertMatchesRegularExpression(
             '/<td width="47%" style="width: 47%"><span class="field-label">Academic Year<\/span>/',
@@ -828,17 +1190,79 @@ class WorkbookPdfPreviewTest extends TestCase
         );
         $this->assertStringContainsString('<td>98 - 100</td>', $html);
         $this->assertStringContainsString('Below 69.5', $html);
-        $this->assertStringContainsString('<th width="7%" style="width: 7%">Midterm<br>Grade</th>', $html);
-        $this->assertStringContainsString('<th width="7%" style="width: 7%">Final<br>Grade</th>', $html);
-        $this->assertStringContainsString('<th width="15.5%" style="width: 15.5%">Remarks</th>', $html);
+        $this->assertStringContainsString('<th width="9.5%" style="width: 9.5%">Final<br>Grade</th>', $html);
+        $this->assertStringContainsString('<th width="9.5%" style="width: 9.5%">Point<br>Equivalent</th>', $html);
+        $this->assertStringContainsString('<th width="9.5%" style="width: 9.5%">Letter<br>Equivalent</th>', $html);
+        $this->assertStringNotContainsString('Midterm<br>Grade</th>', $html);
+        $this->assertStringContainsString('<th width="15%" style="width: 15%">Remarks</th>', $html);
         $this->assertStringContainsString('As per Board Resolution No. 18, Series 2024', $html);
         $this->assertStringContainsString('<td>ABAIGAR</td>', $html);
         $this->assertStringContainsString('<td>ROCHELLE</td>', $html);
-        $this->assertStringContainsString('<td>91</td>', $html);
-        $this->assertStringContainsString('<td>92</td>', $html);
+        $this->assertStringNotContainsString('<td>91</td>', $html);
+        $this->assertStringContainsString('<td>92.40</td>', $html);
         $this->assertStringContainsString('<td>3.50</td>', $html);
-        $this->assertStringContainsString('<td>Passed</td>', $html);
+        $this->assertStringContainsString('<td class="remarks-passed">Passed</td>', $html);
         $this->assertStringContainsString('Brgy. Payao, Catbalogan City, Samar, Philippines 6700', $html);
+    }
+
+    public function test_rog_final_grade_renders_signatories_after_the_last_student_page(): void
+    {
+        $course = (object) [
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'department' => 'Criminology',
+            'course_code' => 'CDI 2101',
+            'course_title' => 'Fundamentals of Criminal Investigation and Intelligence',
+            'section' => '204',
+            'credits' => 4,
+            'schedule' => '0 · 3:00-5:00 PM',
+            'room' => '101',
+            'teacher' => (object) ['name' => 'CEFERINA A. LABRO'],
+        ];
+        $studentRows = [];
+
+        for ($studentNumber = 1; $studentNumber <= 31; $studentNumber++) {
+            $row = array_fill(0, 10, null);
+            $row[0] = $studentNumber;
+            $row[1] = 'STUDENT-'.$studentNumber;
+            $row[2] = 'LAST';
+            $row[3] = 'FIRST';
+            $row[4] = 'A';
+            $row[6] = 91.3;
+            $row[7] = 3.25;
+            $row[8] = 'B+';
+            $row[9] = 'Passed';
+            $studentRows[] = $row;
+        }
+
+        $html = view('workbook.templates.rog-final-grade', [
+            'course' => $course,
+            'sheetSlug' => 'rog-final-grade',
+            'sheet' => [
+                'sections' => [
+                    ['rows' => []],
+                    ['rows' => $studentRows],
+                ],
+            ],
+        ])->render();
+
+        $lastStudentPosition = strpos($html, 'STUDENT-31');
+        $signoffPosition = strpos($html, 'class="rog-signoff"');
+
+        $this->assertSame(1, substr_count($html, 'class="rog-signoff"'));
+        $this->assertSame(4, substr_count($html, 'class="rog-signatory"'));
+        $this->assertSame(4, substr_count($html, 'SIGNATURE'));
+        $this->assertSame(4, substr_count($html, 'DATE'));
+        $this->assertStringContainsString('CEFERINA A. LABRO', $html);
+        $this->assertStringContainsString('CCCC FACULTY', $html);
+        $this->assertStringContainsString('LEO CARLO B. RONDINA', $html);
+        $this->assertStringContainsString('DEAN, ICEGPS', $html);
+        $this->assertStringContainsString('MARY JOY M. CAPITO', $html);
+        $this->assertStringContainsString('OIC-VICE PRESIDENT FOR ACADEMIC AFFAIRS', $html);
+        $this->assertStringContainsString('ZERRAH JILL P. LOBREGUITO', $html);
+        $this->assertStringContainsString('REGISTRAR', $html);
+        $this->assertStringContainsString('11/17/2026', $html);
+        $this->assertLessThan($signoffPosition, $lastStudentPosition);
     }
 
     public function test_attendance_record_details_are_rendered_in_one_metadata_row(): void
@@ -916,6 +1340,11 @@ class WorkbookPdfPreviewTest extends TestCase
 
             $this->assertStringContainsString($longName, $html);
             $this->assertMatchesRegularExpression(
+                '/\.pdf-document\s*\{\s*font-family:\s*Tahoma, sans-serif;\s*\}/s',
+                $html,
+                $sheetSlug
+            );
+            $this->assertMatchesRegularExpression(
                 '/'.preg_quote($metadataSelector, '/').' \.field-value\s*\{[^}]*white-space:\s*normal;\s*word-wrap:\s*break-word;/s',
                 $html,
                 $sheetSlug
@@ -923,7 +1352,7 @@ class WorkbookPdfPreviewTest extends TestCase
         }
     }
 
-    public function test_attendance_record_has_compact_blank_term_bands_above_column_headers(): void
+    public function test_attendance_record_keeps_thirty_six_available_columns_when_no_sessions_are_recorded(): void
     {
         $html = view('workbook.templates.attendance-record', [
             'attendanceSessions' => collect(),
@@ -932,23 +1361,173 @@ class WorkbookPdfPreviewTest extends TestCase
             'students' => collect(),
         ])->render();
 
-        $this->assertStringContainsString('class="midterm-band"', $html);
-        $this->assertStringContainsString('class="final-band"', $html);
-        $this->assertSame(18, substr_count($html, 'class="midterm-date"'));
-        $this->assertSame(18, substr_count($html, 'class="final-date"'));
+        $this->assertSame(0, substr_count($html, 'class="dated-session-band"'));
+        $this->assertSame(36, substr_count($html, 'class="unused-session-band"'));
+        $this->assertSame(0, substr_count($html, 'class="dated-session-heading"'));
+        $this->assertSame(36, substr_count($html, 'class="unused-session-heading"'));
+        $this->assertSame(0, preg_match('/<th class="(?:dated|unused)-session-band"[^>]*>\s*\d+<\/th>/', $html));
+        preg_match('/<th class="unused-session-band" width="([\d.]+)%"/', $html, $dateColumnWidth);
+        $this->assertGreaterThan(1.6, (float) $dateColumnWidth[1]);
         $this->assertMatchesRegularExpression(
-            '/\.attendance-table thead \.midterm-date\s*\{\s*background:\s*#fff200;/',
+            '/\.attendance-table thead \.dated-session-band,\s*\.attendance-table thead \.dated-session-heading\s*\{\s*background:\s*#fff200;/',
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/\.attendance-table thead \.final-date\s*\{\s*background:\s*#f4d0b3;/',
+            '/\.attendance-table thead \.unused-session-band\s*\{\s*height:\s*8pt;\s*background:\s*#f4d0b3;/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.attendance-table thead \.unused-session-heading\s*\{\s*background:\s*#f4d0b3;/',
             $html
         );
         $this->assertMatchesRegularExpression(
             '/\.attendance-table thead tr:first-child th\s*\{\s*height:\s*8pt;\s*border-left:\s*none;\s*border-right:\s*none;/',
             $html
         );
+        $this->assertMatchesRegularExpression(
+            '/\.attendance-table thead tr:first-child \.dated-session-band,\s*\.attendance-table thead tr:first-child \.unused-session-band\s*\{\s*border:\s*none;/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.attendance-table thead th\s*\{[^}]*font-size:\s*6pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.attendance-table tbody td\s*\{[^}]*height:\s*11pt;/s',
+            $html
+        );
         $this->assertStringNotContainsString('>MAIN TIME</th>', $html);
+    }
+
+    public function test_attendance_record_colors_midterm_overflow_yellow_and_keeps_remaining_columns_peach(): void
+    {
+        $sessions = collect(range(0, 24))
+            ->map(fn (int $index): object => (object) [
+                'id' => $index + 1,
+                'term' => 'midterm',
+                'date' => Carbon::parse('2026-07-13')->addDays($index),
+            ]);
+
+        $html = view('workbook.templates.attendance-record', [
+            'attendanceSessions' => $sessions,
+            'course' => null,
+            'sheet' => ['sections' => [['rows' => []]]],
+            'students' => collect(),
+        ])->render();
+
+        $this->assertSame(25, substr_count($html, 'class="dated-session-band"'));
+        $this->assertSame(11, substr_count($html, 'class="unused-session-band"'));
+        $this->assertSame(25, substr_count($html, 'class="dated-session-heading"'));
+        $this->assertSame(11, substr_count($html, 'class="unused-session-heading"'));
+        $this->assertMatchesRegularExpression('/<th class="dated-session-heading"[^>]*>06<br>Aug<\/th>/', $html);
+    }
+
+    public function test_attendance_record_continues_yellow_columns_across_midterm_and_final_dates(): void
+    {
+        $midtermSessions = collect(range(0, 17))
+            ->map(fn (int $index): object => (object) [
+                'id' => $index + 1,
+                'term' => 'midterm',
+                'date' => Carbon::parse('2026-07-14')->addDays($index),
+            ]);
+        $finalSessions = collect(range(0, 8))
+            ->map(fn (int $index): object => (object) [
+                'id' => $index + 19,
+                'term' => 'final',
+                'date' => Carbon::parse('2026-09-15')->addDays($index),
+            ]);
+
+        $html = view('workbook.templates.attendance-record', [
+            'attendanceSessions' => $midtermSessions->concat($finalSessions),
+            'course' => null,
+            'sheet' => ['sections' => [['rows' => []]]],
+            'students' => collect(),
+        ])->render();
+
+        $this->assertSame(27, substr_count($html, 'class="dated-session-band"'));
+        $this->assertSame(9, substr_count($html, 'class="unused-session-band"'));
+        $this->assertSame(27, substr_count($html, 'class="dated-session-heading"'));
+        $this->assertSame(9, substr_count($html, 'class="unused-session-heading"'));
+        $this->assertMatchesRegularExpression('/<th class="dated-session-heading"[^>]*>15<br>Sep<\/th>/', $html);
+    }
+
+    public function test_attendance_record_adds_a_column_only_after_all_thirty_six_slots_are_used(): void
+    {
+        $midtermSessions = collect(range(0, 24))
+            ->map(fn (int $index): object => (object) [
+                'id' => $index + 1,
+                'term' => 'midterm',
+                'date' => Carbon::parse('2026-07-13')->addDays($index),
+            ]);
+        $finalSessions = collect(range(0, 11))
+            ->map(fn (int $index): object => (object) [
+                'id' => $index + 26,
+                'term' => 'final',
+                'date' => Carbon::parse('2026-11-01')->addDays($index),
+            ]);
+
+        $html = view('workbook.templates.attendance-record', [
+            'attendanceSessions' => $midtermSessions->concat($finalSessions),
+            'course' => null,
+            'sheet' => ['sections' => [['rows' => []]]],
+            'students' => collect(),
+        ])->render();
+
+        $this->assertSame(37, substr_count($html, 'class="dated-session-band"'));
+        $this->assertSame(0, substr_count($html, 'class="unused-session-band"'));
+        $this->assertSame(37, substr_count($html, 'class="dated-session-heading"'));
+        $this->assertSame(0, substr_count($html, 'class="unused-session-heading"'));
+        $this->assertMatchesRegularExpression('/<th class="dated-session-heading"[^>]*>12<br>Nov<\/th>/', $html);
+    }
+
+    public function test_attendance_record_formats_dates_and_keeps_present_and_unrecorded_cells_blank(): void
+    {
+        $sessions = collect([
+            (object) [
+                'id' => 1,
+                'term' => 'midterm',
+                'date' => Carbon::parse('2026-07-21'),
+            ],
+            (object) [
+                'id' => 2,
+                'term' => 'midterm',
+                'date' => Carbon::parse('2026-07-24'),
+            ],
+            (object) [
+                'id' => 3,
+                'term' => 'midterm',
+                'date' => Carbon::parse('2026-10-16'),
+            ],
+        ]);
+        $student = (object) [
+            'attendanceEntries' => collect([
+                (object) ['attendance_session_id' => 2, 'is_absent' => true],
+                (object) ['attendance_session_id' => 3, 'is_absent' => false],
+            ]),
+        ];
+
+        $html = view('workbook.templates.attendance-record', [
+            'attendanceSessions' => $sessions,
+            'course' => null,
+            'sheet' => ['sections' => [['rows' => [[1, '2025001421', 'ABAIGAR', 'RAYMARK', 'A', null, 1, 0, 94.44, 97.22]]]]],
+            'students' => collect([$student]),
+        ])->render();
+
+        foreach (['21' => 'Jul', '24' => 'Jul', '16' => 'Oct'] as $day => $month) {
+            $this->assertMatchesRegularExpression(
+                '/<th class="dated-session-heading"[^>]*>'.$day.'<br>'.$month.'<\/th>/',
+                $html
+            );
+        }
+
+        $this->assertMatchesRegularExpression(
+            '/\.attendance-table thead \.dated-session-heading,\s*\.attendance-table thead \.unused-session-heading\s*\{[^}]*font-size:\s*5\.5pt;[^}]*white-space:\s*normal;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td class="absence-cell">\s*<\/td>\s*<td class="absence-cell">\s*1\s*<\/td>\s*<td class="absence-cell">\s*<\/td>/s',
+            $html
+        );
     }
 
     public function test_attendance_record_spacer_cells_preserve_roster_and_summary_column_widths(): void
@@ -960,10 +1539,9 @@ class WorkbookPdfPreviewTest extends TestCase
             'students' => collect(),
         ])->render();
 
-        $this->assertStringContainsString('<th class="student-cell" width="10%" style="width: 10%"></th>', $html);
-        $this->assertStringContainsString('<th class="student-cell" width="9%" style="width: 9%"></th>', $html);
-        $this->assertStringContainsString('<th class="student-cell" width="11%" style="width: 11%"></th>', $html);
-        $this->assertSame(4, substr_count($html, '<th class="summary-heading" width="4%" style="width: 4%"></th>'));
+        $this->assertStringContainsString('<th class="student-cell" width="8%" style="width: 8%"></th>', $html);
+        $this->assertStringContainsString('<th class="student-cell" width="7.5%" style="width: 7.5%"></th>', $html);
+        $this->assertSame(4, substr_count($html, '<th class="summary-heading" width="3.5%" style="width: 3.5%"></th>'));
         $this->assertStringNotContainsString('colspan="5"', $html);
         $this->assertStringNotContainsString('colspan="4"', $html);
         $this->assertMatchesRegularExpression(
@@ -981,7 +1559,12 @@ class WorkbookPdfPreviewTest extends TestCase
             ->get(route('admin.workbook.show', ['sheet' => 'student-names']))
             ->assertOk()
             ->assertSee('class="pdf-preview-frame"', false)
+            ->assertDontSee('pdf-preview-modal-landscape', false)
             ->assertSee('data-src="'.$previewUrl, false);
+
+        $this->get(route('admin.workbook.show', ['sheet' => 'written-works']))
+            ->assertOk()
+            ->assertSee('pdf-preview-modal-landscape', false);
     }
 
     public function test_sheets_without_a_custom_template_use_the_shared_blank_template(): void
@@ -1186,6 +1769,44 @@ class WorkbookPdfPreviewTest extends TestCase
         $response = $this->actingAs($admin)
             ->get(route('admin.workbook.preview', [
                 'sheet' => 'grading-sheet-finals',
+                'course' => $course->id,
+            ]));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        preg_match_all('/\/Type\s*\/Page\b/', $response->getContent(), $pages);
+
+        return \count($pages[0]);
+    }
+
+    private function workbookSheetPdfPageCount(string $sheetSlug, int $studentCount): int
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $teacher = User::factory()->create(['role' => User::ROLE_TEACHER]);
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'GED 1009',
+            'course_title' => 'Life and Works of Rizal',
+            'section' => 'ENTREP 102',
+            'schedule' => 'MTH - 7:00-8:30 AM',
+            'credits' => 3,
+            'room' => '102',
+            'department' => 'IABME',
+        ]);
+
+        for ($index = 1; $index <= $studentCount; $index++) {
+            $course->students()->create([
+                'student_number' => sprintf('202600%04d', $index),
+                'last_name' => 'Student'.$index,
+                'first_name' => 'Test',
+            ]);
+        }
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.workbook.preview', [
+                'sheet' => $sheetSlug,
                 'course' => $course->id,
             ]));
 

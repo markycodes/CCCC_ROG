@@ -9,27 +9,10 @@
             $studentPages = [[]];
         }
 
-        foreach ($studentPages as &$studentPage) {
-            $studentPage = array_pad($studentPage, 30, null);
-        }
-
-        unset($studentPage);
-
-        $sessionsByTerm = $attendanceSessions->groupBy('term');
-        $termColumns = [];
-
-        foreach (['midterm', 'final'] as $term) {
-            $termSessions = $sessionsByTerm->get($term, collect())->values();
-            $columnCount = max(18, $termSessions->count());
-            $termColumns[$term] = [];
-
-            for ($index = 0; $index < $columnCount; $index++) {
-                $termColumns[$term][] = $termSessions->get($index);
-            }
-        }
-
-        $dateColumnCount = array_sum(array_map('count', $termColumns));
-        $dateColumnWidth = 49 / $dateColumnCount;
+        $attendanceSessions = $attendanceSessions->values();
+        $dateColumnCount = max(36, $attendanceSessions->count());
+        $attendanceColumns = array_pad($attendanceSessions->all(), $dateColumnCount, null);
+        $dateColumnWidth = 59 / $dateColumnCount;
         $scheduleParts = array_pad(
             preg_split('/\s*(?:·|\|)\s*|\s+[-–—]\s+(?=\d)/u', $course?->schedule ?? '', 2),
             2,
@@ -122,7 +105,7 @@
             height: 13pt;
             background: #f4d0b3;
             border-style: solid;
-            font-size: 5.5pt;
+            font-size: 6pt;
             line-height: 1;
         }
 
@@ -140,31 +123,39 @@
             border-right: .45pt solid #555;
         }
 
+        .attendance-table thead tr:first-child .dated-session-band,
+        .attendance-table thead tr:first-child .unused-session-band {
+            border: none;
+        }
+
         .attendance-table thead .summary-heading {
             background: #fff;
             white-space: nowrap;
         }
 
-        .attendance-table thead .midterm-band {
-            height: 8pt;
+        .attendance-table thead .dated-session-band,
+        .attendance-table thead .dated-session-heading {
             background: #fff200;
         }
 
-        .attendance-table thead .midterm-date {
-            background: #fff200;
-        }
-
-        .attendance-table thead .final-band {
+        .attendance-table thead .unused-session-band {
             height: 8pt;
             background: #f4d0b3;
         }
 
-        .attendance-table thead .final-date {
+        .attendance-table thead .unused-session-heading {
             background: #f4d0b3;
+        }
+
+        .attendance-table thead .dated-session-heading,
+        .attendance-table thead .unused-session-heading {
+            padding: 0;
+            font-size: 5.5pt;
+            white-space: normal;
         }
 
         .attendance-table tbody td {
-            height: 10pt;
+            height: 11pt;
             line-height: 1;
             white-space: nowrap;
         }
@@ -214,7 +205,7 @@
             <table class="attendance-note">
                 <tr>
                     <td>
-                        Note: Encode <span class="warning">1</span> if the student is absent, otherwise, leave the cell blank.
+                        Note: Encode <span class="warning">1</span> if the student is absent; leave present and unrecorded sessions blank.
                         If Authorized Dropped (<span class="warning">AD or LOA</span>), encode <span class="warning">1</span>
                         until the last day of the semester.
                     </td>
@@ -224,33 +215,32 @@
             <table class="attendance-table">
                 <thead>
                     <tr>
+                        <th class="student-cell" width="1.5%" style="width: 1.5%"></th>
+                        <th class="student-cell" width="8%" style="width: 8%"></th>
+                        <th class="student-cell" width="7.5%" style="width: 7.5%"></th>
+                        <th class="student-cell" width="8%" style="width: 8%"></th>
                         <th class="student-cell" width="2%" style="width: 2%"></th>
-                        <th class="student-cell" width="10%" style="width: 10%"></th>
-                        <th class="student-cell" width="9%" style="width: 9%"></th>
-                        <th class="student-cell" width="11%" style="width: 11%"></th>
-                        <th class="student-cell" width="3%" style="width: 3%"></th>
-                        <th class="midterm-band" colspan="{{ count($termColumns['midterm']) }}" width="{{ $dateColumnWidth * count($termColumns['midterm']) }}%" style="width: {{ $dateColumnWidth * count($termColumns['midterm']) }}%"></th>
-                        <th class="final-band" colspan="{{ count($termColumns['final']) }}" width="{{ $dateColumnWidth * count($termColumns['final']) }}%" style="width: {{ $dateColumnWidth * count($termColumns['final']) }}%"></th>
-                        <th class="summary-heading" width="4%" style="width: 4%"></th>
-                        <th class="summary-heading" width="4%" style="width: 4%"></th>
-                        <th class="summary-heading" width="4%" style="width: 4%"></th>
-                        <th class="summary-heading" width="4%" style="width: 4%"></th>
+                        @foreach ($attendanceColumns as $session)
+                            <th class="{{ $session === null ? 'unused-session-band' : 'dated-session-band' }}" width="{{ $dateColumnWidth }}%" style="width: {{ $dateColumnWidth }}%"></th>
+                        @endforeach
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%"></th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%"></th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%"></th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%"></th>
                     </tr>
                     <tr>
-                        <th class="student-cell" width="2%" style="width: 2%">No.</th>
-                        <th class="student-cell" width="10%" style="width: 10%">Student No.</th>
-                        <th class="student-cell" width="9%" style="width: 9%">Last Name</th>
-                        <th class="student-cell" width="11%" style="width: 11%">First Name</th>
-                        <th class="student-cell" width="3%" style="width: 3%">MI</th>
-                        @foreach (['midterm', 'final'] as $term)
-                            @foreach ($termColumns[$term] as $session)
-                                <th class="{{ $term === 'midterm' ? 'midterm-date' : 'final-date' }}" width="{{ $dateColumnWidth }}%" style="width: {{ $dateColumnWidth }}%">{{ $session?->date?->format('n/j') ?? '' }}</th>
-                            @endforeach
+                        <th class="student-cell" width="1.5%" style="width: 1.5%">No.</th>
+                        <th class="student-cell" width="8%" style="width: 8%">Student No.</th>
+                        <th class="student-cell" width="7.5%" style="width: 7.5%">Last Name</th>
+                        <th class="student-cell" width="8%" style="width: 8%">First Name</th>
+                        <th class="student-cell" width="2%" style="width: 2%">MI</th>
+                        @foreach ($attendanceColumns as $session)
+                            <th class="{{ $session === null ? 'unused-session-heading' : 'dated-session-heading' }}" width="{{ $dateColumnWidth }}%" style="width: {{ $dateColumnWidth }}%">@if ($session?->date){{ $session->date->format('d') }}<br>{{ $session->date->format('M') }}@endif</th>
                         @endforeach
-                        <th class="summary-heading" width="4%" style="width: 4%">Total MT</th>
-                        <th class="summary-heading" width="4%" style="width: 4%">Total FN</th>
-                        <th class="summary-heading" width="4%" style="width: 4%">Midterm</th>
-                        <th class="summary-heading" width="4%" style="width: 4%">Finals</th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%">Total MT</th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%">Total FN</th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%">Midterm</th>
+                        <th class="summary-heading" width="3.5%" style="width: 3.5%">Finals</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -268,17 +258,15 @@
                             <td class="student-cell">{{ strtoupper($row[2] ?? '') }}</td>
                             <td class="student-cell">{{ strtoupper($row[3] ?? '') }}</td>
                             <td class="student-cell">{{ strtoupper($row[4] ?? '') }}</td>
-                            @foreach (['midterm', 'final'] as $term)
-                                @foreach ($termColumns[$term] as $session)
-                                    @php
-                                        $entry = $session === null ? null : $entriesBySession->get($session->id);
-                                        $attendanceCellClass = $term === 'midterm' ? 'absence-cell' : 'regular-cell';
-                                    @endphp
-                                    <td class="{{ $attendanceCellClass }}">{{ $entry?->is_absent ? '1' : '' }}</td>
-                                @endforeach
+                            @foreach ($attendanceColumns as $session)
+                                @php
+                                    $entry = $session === null ? null : $entriesBySession->get($session->id);
+                                    $attendanceCellClass = $session === null ? 'regular-cell' : 'absence-cell';
+                                @endphp
+                                <td class="{{ $attendanceCellClass }}">{{ $entry?->is_absent ? '1' : '' }}</td>
                             @endforeach
-                            <td class="student-cell summary-cell">{{ $row[6] ?? 0 }}</td>
-                            <td class="student-cell summary-cell">{{ $row[7] ?? 0 }}</td>
+                            <td class="student-cell summary-cell">{{ $row[6] ?? '' }}</td>
+                            <td class="student-cell summary-cell">{{ $row[7] ?? '' }}</td>
                             <td class="student-cell summary-cell">{{ isset($row[8]) ? number_format((float) $row[8], 2) : '100.00' }}</td>
                             <td class="student-cell summary-cell">{{ isset($row[9]) ? number_format((float) $row[9], 2) : '100.00' }}</td>
                         </tr>

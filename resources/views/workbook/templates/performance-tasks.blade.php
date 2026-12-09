@@ -9,12 +9,6 @@
             $studentPages = [[]];
         }
 
-        foreach ($studentPages as &$studentPage) {
-            $studentPage = array_pad($studentPage, 30, null);
-        }
-
-        unset($studentPage);
-
         $courseAssessments = $course?->assessments ?? collect();
         $midtermTasks = $courseAssessments
             ->where('term', 'midterm')
@@ -28,6 +22,14 @@
             ->sortBy('position')
             ->values()
             ->all();
+        $midtermMaxTotal = $midtermTasks === [] ? null : array_sum(array_map(
+            static fn ($task): float => (float) ($task->max_score ?? 0),
+            $midtermTasks
+        ));
+        $finalMaxTotal = $finalTasks === [] ? null : array_sum(array_map(
+            static fn ($task): float => (float) ($task->max_score ?? 0),
+            $finalTasks
+        ));
 
         $scoreColumnCount = 5;
         $midtermColumns = array_pad($midtermTasks, max($scoreColumnCount, count($midtermTasks)), null);
@@ -124,7 +126,7 @@
 
         .performance-table thead th {
             border-style: solid;
-            font-size: 5.5pt;
+            font-size: 6.5pt;
             font-weight: bold;
             line-height: 1;
         }
@@ -213,7 +215,7 @@
         }
 
         .performance-table tbody td {
-            height: 10pt;
+            height: 12pt;
             line-height: 1;
             white-space: nowrap;
         }
@@ -286,14 +288,14 @@
                         @foreach ($midtermColumns as $task)
                             <th class="midterm-column midterm-score-column" width="{{ $termScoreWidth }}%" style="width: {{ $termScoreWidth }}%">{{ $task?->max_score === null ? '' : $formatScore($task->max_score) }}</th>
                         @endforeach
-                        <th class="total-column" width="{{ $totalWidth }}%" style="width: {{ $totalWidth }}%"></th>
+                        <th class="total-column" width="{{ $totalWidth }}%" style="width: {{ $totalWidth }}%">{{ $formatScore($midtermMaxTotal) }}</th>
                         <th class="term-gap" width="{{ $termColumnGapWidth }}%" style="width: {{ $termColumnGapWidth }}%"></th>
                         <th class="midterm-column midterm-summary-column" width="{{ $percentWidth }}%" style="width: {{ $percentWidth }}%">Percent</th>
                         <th class="midterm-column midterm-summary-column" width="{{ $pointsWidth }}%" style="width: {{ $pointsWidth }}%">Points</th>
                         @foreach ($finalColumns as $task)
                             <th class="final-column" width="{{ $finalScoreWidth }}%" style="width: {{ $finalScoreWidth }}%">{{ $task?->max_score === null ? '' : $formatScore($task->max_score) }}</th>
                         @endforeach
-                        <th class="total-column" width="{{ $totalWidth }}%" style="width: {{ $totalWidth }}%"></th>
+                        <th class="total-column" width="{{ $totalWidth }}%" style="width: {{ $totalWidth }}%">{{ $formatScore($finalMaxTotal) }}</th>
                         <th class="term-gap" width="{{ $termColumnGapWidth }}%" style="width: {{ $termColumnGapWidth }}%"></th>
                         <th class="final-column" width="{{ $percentWidth }}%" style="width: {{ $percentWidth }}%">Percent</th>
                         <th class="final-column" width="{{ $pointsWidth }}%" style="width: {{ $pointsWidth }}%">Points</th>

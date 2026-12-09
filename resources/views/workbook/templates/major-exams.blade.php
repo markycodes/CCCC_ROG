@@ -13,12 +13,6 @@
             $majorPages = [[]];
         }
 
-        foreach ($majorPages as &$majorPage) {
-            $majorPage = array_pad($majorPage, $rowsPerPage, []);
-        }
-
-        unset($majorPage);
-
         $scheduleParts = array_pad(
             preg_split('/\s*(?:·|\|)\s*|\s+[-–—]\s+(?=\d)/u', $course?->schedule ?? '', 2),
             2,
@@ -116,7 +110,7 @@
 
         .major-records thead th {
             border-style: solid;
-            font-size: 6pt;
+            font-size: 7pt;
             font-weight: bold;
             line-height: 1.05;
         }
@@ -145,12 +139,13 @@
         }
 
         .major-records tbody td {
-            height: 14pt;
+            height: 18pt;
             line-height: 1;
             white-space: nowrap;
         }
 
-        .major-records tbody td:nth-child(3) {
+        .major-records tbody td:nth-child(3),
+        .major-records tbody td:nth-child(n + 6) {
             font-weight: bold;
         }
     </style>
