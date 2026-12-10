@@ -66,7 +66,7 @@
                             @endphp
                             <article class="student-directory-card">
                                 <a class="student-card-main" href="{{ route('students.edit', $student) }}">
-                                    <span class="student-card-avatar">{{ strtoupper(substr($student->first_name, 0, 1).substr($student->last_name, 0, 1)) }}</span>
+                                    <span class="student-card-avatar">{{ strtoupper(substr($student->first_name, 0, 1)) }}</span>
                                     <span class="student-card-copy">
                                         <strong>{{ $student->fullName() }}</strong>
                                         <small>{{ $student->student_number }} <span aria-hidden="true">·</span> {{ $student->program ?? 'Program not set' }}</small>
@@ -97,6 +97,14 @@
                                     @else
                                         <span class="student-roster-locked">Roster locked</span>
                                     @endif
+                                    <button
+                                        class="student-prospectus-button"
+                                        type="button"
+                                        data-prospectus-preview
+                                        data-prospectus-url="{{ route('students.prospectus.preview', $student) }}"
+                                        data-student-name="{{ $student->fullName() }}"
+                                        aria-label="Preview prospectus for {{ $student->fullName() }}"
+                                    >Preview Prospectus <span aria-hidden="true">↗</span></button>
                                     <a class="student-edit-link" href="{{ route('students.edit', $student) }}">Edit details</a>
                                 </div>
                             </article>
@@ -151,5 +159,26 @@
                 @endif
             </aside>
         </div>
+
+        <dialog id="prospectus-preview-dialog" class="student-prospectus-dialog" aria-labelledby="prospectus-preview-title">
+            <div class="student-prospectus-modal">
+                <header class="student-prospectus-modal-header">
+                    <div>
+                        <span class="students-eyebrow">STUDENT RECORD</span>
+                        <h2 id="prospectus-preview-title">Prospectus preview</h2>
+                    </div>
+                    <button class="student-prospectus-close" type="button" data-close-prospectus aria-label="Close prospectus preview">×</button>
+                </header>
+                <div class="student-prospectus-viewer">
+                    <p class="student-prospectus-loading" data-prospectus-loading role="status">Preparing the prospectus PDF…</p>
+                    <div class="student-prospectus-error" data-prospectus-error role="alert" hidden>
+                        <strong>Could not load the prospectus.</strong>
+                        <p>Please try again. If the problem continues, contact your administrator.</p>
+                        <button class="button button-light" type="button" data-prospectus-retry>Try again</button>
+                    </div>
+                    <iframe id="prospectus-preview-frame" data-prospectus-frame title="Student prospectus PDF" hidden></iframe>
+                </div>
+            </div>
+        </dialog>
     </div>
 @endsection

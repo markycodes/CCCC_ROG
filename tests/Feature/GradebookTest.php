@@ -674,7 +674,9 @@ class GradebookTest extends TestCase
             ->assertSee('Add a student')
             ->assertSee('Student directory')
             ->assertSee('Find a student')
-            ->assertSee('student-create-form');
+            ->assertSee('student-create-form')
+            ->assertSee('id="prospectus-preview-dialog"', false)
+            ->assertSee('data-prospectus-error', false);
         $this->get(route('attendance.index'))
             ->assertOk()
             ->assertSee('data-tour-page="attendance.index"', false)
@@ -755,6 +757,63 @@ class GradebookTest extends TestCase
             ->assertSee($studentWithLaterNumber->student_number)
             ->assertDontSee($differentProgramStudent->student_number)
             ->assertDontSee($otherCourseStudent->student_number);
+    }
+
+    public function test_teacher_can_preview_an_active_course_student_prospectus_inline_as_a_pdf(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BPA 101',
+            'course_title' => 'Public Administration',
+            'section' => 'BPA 101-A',
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'BPA-PDF-0001',
+            'program' => 'BPA',
+            'last_name' => 'Rivera',
+            'first_name' => 'Taylor',
+        ]);
+        $otherCourse = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BPA 102',
+            'course_title' => 'Public Policy',
+            'section' => 'BPA 102-A',
+        ]);
+        $otherStudent = $otherCourse->students()->create([
+            'student_number' => 'BPA-PDF-0002',
+            'program' => 'BPA',
+            'last_name' => 'Santos',
+            'first_name' => 'Morgan',
+        ]);
+
+        $this->actingAs($teacher)
+            ->withSession(['active_course_id' => $course->id])
+            ->get(route('students.index'))
+            ->assertOk()
+            ->assertSee('Preview Prospectus')
+            ->assertSee(route('students.prospectus.preview', $student), false)
+            ->assertSee('data-prospectus-preview', false);
+
+        $pdfResponse = $this->withSession(['active_course_id' => $course->id])
+            ->get(route('students.prospectus.preview', $student));
+
+        $pdfResponse->assertOk();
+        $this->assertSame('application/pdf', $pdfResponse->headers->get('Content-Type'));
+        $this->assertTrue(str_starts_with($pdfResponse->headers->get('Content-Disposition', ''), 'inline;'));
+        $this->assertSame('%PDF', substr($pdfResponse->getContent(), 0, 4));
+
+        $this->withSession(['active_course_id' => $course->id])
+            ->get(route('students.prospectus.preview', $otherStudent))
+            ->assertNotFound();
+
+        $registrar = User::factory()->create(['role' => User::ROLE_REGISTRAR]);
+
+        $this->actingAs($registrar)
+            ->get(route('students.prospectus.preview', $student))
+            ->assertForbidden();
     }
 
     public function test_teacher_can_open_student_and_assessment_forms_and_save_records(): void

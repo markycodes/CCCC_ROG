@@ -668,6 +668,98 @@ document.querySelectorAll('dialog.app-modal').forEach((dialog) => { // Allow cli
     });
 });
 
+const prospectusPreviewDialog = document.querySelector('#prospectus-preview-dialog');
+
+if (prospectusPreviewDialog instanceof HTMLDialogElement) {
+    const prospectusTitle = prospectusPreviewDialog.querySelector('#prospectus-preview-title');
+    const prospectusFrame = prospectusPreviewDialog.querySelector('[data-prospectus-frame]');
+    const prospectusLoading = prospectusPreviewDialog.querySelector('[data-prospectus-loading]');
+    const prospectusError = prospectusPreviewDialog.querySelector('[data-prospectus-error]');
+    const prospectusRetry = prospectusPreviewDialog.querySelector('[data-prospectus-retry]');
+    let activeRequest = 0;
+    let requestController = null;
+    let pdfObjectUrl = null;
+    let lastProspectusUrl = '';
+    let lastStudentName = '';
+
+    const showProspectusError = () => {
+        prospectusLoading.hidden = true;
+        prospectusFrame.hidden = true;
+        prospectusError.hidden = false;
+    };
+
+    const loadProspectus = async (url, studentName) => {
+        const requestId = ++activeRequest;
+        requestController?.abort();
+        requestController = new AbortController();
+        lastProspectusUrl = url;
+        lastStudentName = studentName;
+        prospectusTitle.textContent = `Prospectus · ${studentName}`;
+        prospectusLoading.hidden = false;
+        prospectusError.hidden = true;
+        prospectusFrame.hidden = true;
+
+        if (!prospectusPreviewDialog.open) prospectusPreviewDialog.showModal();
+
+        try {
+            const response = await fetch(url, {
+                headers: { Accept: 'application/pdf' },
+                signal: requestController.signal,
+            });
+            const contentType = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+
+            if (!response.ok || contentType !== 'application/pdf') throw new Error('The PDF response was unavailable.');
+
+            const pdf = await response.blob();
+            if (await pdf.slice(0, 4).text() !== '%PDF') throw new Error('The PDF response was invalid.');
+            if (requestId !== activeRequest) return;
+
+            if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+            pdfObjectUrl = URL.createObjectURL(pdf);
+            prospectusFrame.src = pdfObjectUrl;
+            prospectusFrame.hidden = false;
+        } catch (error) {
+            if (requestId !== activeRequest || error.name === 'AbortError') return;
+
+            showProspectusError();
+        }
+    };
+
+    prospectusFrame.addEventListener('load', () => {
+        if (pdfObjectUrl && prospectusFrame.src === pdfObjectUrl) prospectusLoading.hidden = true;
+    });
+    prospectusFrame.addEventListener('error', showProspectusError);
+    prospectusRetry.addEventListener('click', () => loadProspectus(lastProspectusUrl, lastStudentName));
+    prospectusPreviewDialog.querySelector('[data-close-prospectus]').addEventListener('click', () => {
+        prospectusPreviewDialog.close();
+    });
+    prospectusPreviewDialog.addEventListener('click', (event) => {
+        if (event.target === prospectusPreviewDialog) prospectusPreviewDialog.close();
+    });
+    prospectusPreviewDialog.addEventListener('close', () => {
+        activeRequest += 1;
+        requestController?.abort();
+        requestController = null;
+
+        if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+        pdfObjectUrl = null;
+        prospectusFrame.removeAttribute('src');
+        prospectusFrame.hidden = true;
+        prospectusLoading.hidden = true;
+        prospectusError.hidden = true;
+    });
+    document.addEventListener('click', (event) => {
+        const trigger = event.target instanceof Element
+            ? event.target.closest('[data-prospectus-preview]')
+            : null;
+
+        if (!(trigger instanceof HTMLButtonElement) || !trigger.dataset.prospectusUrl) return;
+
+        event.preventDefault();
+        loadProspectus(trigger.dataset.prospectusUrl, trigger.dataset.studentName ?? 'Student');
+    });
+}
+
 const tableRenderers = [];
 
 document.querySelectorAll('.data-table:not([data-server-table])').forEach((table) => { // Add client-side tools to eligible tables.

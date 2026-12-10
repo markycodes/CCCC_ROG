@@ -64,10 +64,12 @@ class ProspectusTest extends TestCase
             ->assertSee(route('registrar.checklist.show', $otherStudent), false)
             ->assertDontSee('percentage_score', false);
 
-        $this->get(route('registrar.prospectus.preview', $student))
-            ->assertOk()
-            ->assertSee('PAC 1101')
-            ->assertDontSee('class="chk chk-grade chk-failing">50</span>PAC 1101', false);
+        $pdfResponse = $this->get(route('registrar.prospectus.preview', $student));
+
+        $pdfResponse->assertOk();
+        $this->assertSame('application/pdf', $pdfResponse->headers->get('Content-Type'));
+        $this->assertTrue(str_starts_with($pdfResponse->headers->get('Content-Disposition', ''), 'inline;'));
+        $this->assertSame('%PDF', substr($pdfResponse->getContent(), 0, 4));
 
         $course->forceFill(['grades_submitted_at' => now()])->save();
 
@@ -76,9 +78,11 @@ class ProspectusTest extends TestCase
             ->assertSee('percentage_score', false)
             ->assertSee('PAC 1101');
 
-        $this->get(route('registrar.prospectus.preview', $student))
-            ->assertOk()
-            ->assertSee('class="chk chk-grade chk-failing">50</span>PAC 1101', false);
+        $pdfResponse = $this->get(route('registrar.prospectus.preview', $student));
+
+        $pdfResponse->assertOk();
+        $this->assertSame('application/pdf', $pdfResponse->headers->get('Content-Type'));
+        $this->assertSame('%PDF', substr($pdfResponse->getContent(), 0, 4));
 
         $this->actingAs($teacher)
             ->get(route('registrar.checklist.show', $student))
@@ -99,11 +103,12 @@ class ProspectusTest extends TestCase
                 'first_name' => 'Student',
             ]);
 
-            $this->actingAs($registrar)
-                ->get(route('registrar.prospectus.preview', $student))
-                ->assertOk()
-                ->assertSee($program)
-                ->assertSee('Student ID No.');
+            $pdfResponse = $this->actingAs($registrar)
+                ->get(route('registrar.prospectus.preview', $student));
+
+            $pdfResponse->assertOk();
+            $this->assertSame('application/pdf', $pdfResponse->headers->get('Content-Type'));
+            $this->assertSame('%PDF', substr($pdfResponse->getContent(), 0, 4));
         }
     }
 }

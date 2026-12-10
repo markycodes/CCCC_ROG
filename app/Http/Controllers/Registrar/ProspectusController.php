@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Registrar;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\Student;
 use App\Services\GradeCalculator;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class ProspectusController extends Controller
@@ -145,30 +148,49 @@ class ProspectusController extends Controller
         ]);
     }
 
-    public function preview(Request $request, Student $student, GradeCalculator $calculator): View
+    public function preview(Student $student, GradeCalculator $calculator): Response
+    {
+        return $this->prospectusPdf($student, $calculator);
+    }
+
+    public function previewForTeacher(Request $request, Student $student, GradeCalculator $calculator): Response
+    {
+        $activeCourse = $request->attributes->get('activeCourse');
+        abort_unless($activeCourse instanceof Course && $student->course_id === $activeCourse->id, 404);
+
+        return $this->prospectusPdf($student, $calculator);
+    }
+
+    private function prospectusPdf(Student $student, GradeCalculator $calculator): Response
     {
         $data = $this->studentData($student, $calculator);
         $cfg = $data['cfg'];
-        $logos = array_map(function (string $filename): array {
-            $path = public_path('assets/img/'.$filename);
-            [$width, $height] = getimagesize($path);
+        $logos = [];
 
-            return [
-                'src' => asset('assets/img/'.$filename),
-                'w' => round(34 * $width / $height, 1),
-            ];
-        }, $cfg['logos']);
+        if (extension_loaded('gd')) {
+            $logos = array_map(function (string $filename): array {
+                $path = public_path('assets/img/'.$filename);
+                [$width, $height] = getimagesize($path);
 
-        return view($data['template']['view'].'.preview', [
+                return [
+                    'src' => $path,
+                    'w' => round(34 * $width / $height, 1),
+                ];
+            }, $cfg['logos']);
+        }
+
+        return Pdf::loadView($data['template']['view'].'.pdf', [
             'student' => $student,
             'programCode' => $student->program,
             'cfg' => $cfg,
             'logos' => $logos,
             'grandTotal' => $this->totalUnits($cfg),
-            'forPdf' => false,
-            'autoprint' => $request->boolean('print'),
+            'forPdf' => true,
+            'autoprint' => false,
             'courseGrades' => $data['courseGrades'],
-        ]);
+        ])
+            ->setPaper($cfg['paper'])
+            ->stream('prospectus-'.$student->id.'.pdf');
     }
 
     /**
