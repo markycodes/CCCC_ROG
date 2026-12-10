@@ -68,10 +68,10 @@
             <span class="read-only-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Read only</span>
         </section>
         <section class="admin-stat-grid teacher-record-stats">
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">S</span><div><small>STUDENTS</small><strong>{{ $students->count() }}</strong><span>{{ $students->where('status', 'active')->count() }} active</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-mint">G</span><div><small>CLASS FINAL AVERAGE</small><strong>{{ number_format($averageFinal, 1) }}%</strong><span>Based on current saved scores</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-blue">A</span><div><small>ATTENDANCE RATE</small><strong>{{ $attendanceRate === null ? '—' : number_format($attendanceRate, 1).'%' }}</strong><span>{{ $attendanceSessions->count() }} recent sessions</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">E</span><div><small>GRADEBOOK</small><strong>{{ $enteredScores }} / {{ $students->count() * $assessmentsCount }}</strong><span>{{ $assessmentsCount }} assessments</span></div></article>
+            <article class="admin-stat-card"><div><small>STUDENTS</small><strong>{{ $students->count() }}</strong><span>{{ $students->where('status', 'active')->count() }} active</span></div></article>
+            <article class="admin-stat-card"><div><small>CLASS FINAL AVERAGE</small><strong>{{ number_format($averageFinal, 1) }}%</strong><span>Based on current saved scores</span></div></article>
+            <article class="admin-stat-card"><div><small>ATTENDANCE RATE</small><strong>{{ $attendanceRate === null ? '—' : number_format($attendanceRate, 1).'%' }}</strong><span>{{ $attendanceSessions->count() }} recent sessions</span></div></article>
+            <article class="admin-stat-card"><div><small>GRADEBOOK</small><strong>{{ $enteredScores }} / {{ $students->count() * $assessmentsCount }}</strong><span>{{ $assessmentsCount }} assessments</span></div></article>
         </section>
         <section class="panel admin-record-panel">
             <div class="panel-heading"><div><span class="eyebrow">ENROLLED LEARNERS</span><h2>Student roster</h2><p class="muted">Attendance totals and computed final grades.</p></div></div>

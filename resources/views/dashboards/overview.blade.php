@@ -32,25 +32,25 @@
 
     <section class="stat-grid" aria-label="Dashboard statistics">
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-lilac"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.5 3.5 0 0 1 0 6.7M17.5 14.2a5.5 5.5 0 0 1 3 4.9V20h-3"/></svg></span><span class="stat-trend">TEACHERS</span></div>
+            <span class="stat-trend">TEACHERS</span>
             <strong class="stat-value">{{ $teacherCount }}</strong>
             <span class="stat-label">{{ $isProgramHead ? 'Assigned teachers' : 'Teacher accounts' }}</span>
             <span class="stat-note">{{ $isProgramHead ? 'Your assigned program' : 'In your dashboard scope' }}</span>
         </article>
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></span><span class="stat-trend">CLASSES</span></div>
+            <span class="stat-trend">CLASSES</span>
             <strong class="stat-value">{{ $courseCount }}</strong>
             <span class="stat-label">Course workspaces</span>
             <span class="stat-note">{{ $isAdmin ? 'Includes unassigned workbook courses' : 'Belonging to teachers in scope' }}</span>
         </article>
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-mint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.5 3.5 0 0 1 0 6.7M17.5 14.2a5.5 5.5 0 0 1 3 4.9V20h-3"/></svg></span><span class="stat-trend">ROSTER</span></div>
+            <span class="stat-trend">ROSTER</span>
             <strong class="stat-value">{{ $activeStudentCount }}</strong>
             <span class="stat-label">Active students</span>
             <span class="stat-note">Across visible course workspaces</span>
         </article>
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A1.5 1.5 0 0 1 19.5 6v14L12 16l-7.5 4V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M9 8h6M9 11.5h6"/></svg></span><span class="stat-trend">ASSESSMENTS</span></div>
+            <span class="stat-trend">ASSESSMENTS</span>
             <strong class="stat-value">{{ $assessmentCount }}</strong>
             <span class="stat-label">Assessment items</span>
             <span class="stat-note">Defined across visible classes</span>
@@ -59,11 +59,11 @@
 
     @if ($isAdmin)
         <section class="admin-stat-grid" aria-label="Account overview">
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">P</span><div><small>PROGRAM HEADS</small><strong>{{ $programHeadCount }}</strong><span>Read-only program monitors</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-blue">R</span><div><small>REGISTRARS</small><strong>{{ $registrarCount }}</strong><span>Read-only school-wide access</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">D</span><div><small>DEANS</small><strong>{{ $deanCount }}</strong><span>First-stage grade approvers</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">M</span><div><small>MIS</small><strong>{{ $misCount }}</strong><span>Final grade approvers</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">!</span><div><small>TEACHERS WITHOUT A PROGRAM HEAD</small><strong>{{ $unassignedTeacherCount }}</strong><span>Can be assigned later</span></div></article>
+            <article class="admin-stat-card"><div><small>PROGRAM HEADS</small><strong>{{ $programHeadCount }}</strong><span>Read-only program monitors</span></div></article>
+            <article class="admin-stat-card"><div><small>REGISTRARS</small><strong>{{ $registrarCount }}</strong><span>Read-only school-wide access</span></div></article>
+            <article class="admin-stat-card"><div><small>DEANS</small><strong>{{ $deanCount }}</strong><span>First-stage grade approvers</span></div></article>
+            <article class="admin-stat-card"><div><small>MIS</small><strong>{{ $misCount }}</strong><span>Final grade approvers</span></div></article>
+            <article class="admin-stat-card"><div><small>TEACHERS WITHOUT A PROGRAM HEAD</small><strong>{{ $unassignedTeacherCount }}</strong><span>Can be assigned later</span></div></article>
         </section>
     @endif
 

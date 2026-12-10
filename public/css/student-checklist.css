@@ -201,6 +201,17 @@ a {
     padding: 0 42px;
 }
 
+body.registrar-checklist-page:not([data-student-id]) .topbar {
+    padding-right: max(calc((100vw - 840px) / 2), 18px);
+    padding-left: max(calc((100vw - 840px) / 2), 18px);
+}
+
+body.registrar-checklist-page:not([data-student-id]) .page-shell {
+    max-width: 840px;
+    padding-right: 18px;
+    padding-left: 18px;
+}
+
 .welcome-row {
     position: relative;
     min-height: 319px;
@@ -494,28 +505,6 @@ p {
     font-size: 6px;
     font-weight: 700;
     letter-spacing: .1em;
-}
-
-.stat-icon {
-    position: absolute;
-    top: 16px;
-    right: 17px;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    font-size: 12px;
-}
-
-.icon-gold {
-    background: var(--gold-light);
-    color: #9c7831;
-}
-
-.icon-orange {
-    background: var(--orange-light);
-    color: var(--orange);
 }
 
 .stat-next {
@@ -827,7 +816,7 @@ p {
 .student-switcher-item {
     min-width: 0;
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) 12px;
+    grid-template-columns: 34px minmax(0, 1fr) max-content;
     align-items: center;
     gap: 8px;
     min-height: 62px;
@@ -900,8 +889,36 @@ p {
 .student-switcher-current,
 .student-switcher-arrow {
     color: #a94720;
-    font-size: 12px;
-    text-align: center;
+    font-size: 10px;
+    font-weight: 650;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.student-switcher-arrow {
+    padding: 8px 10px;
+    border: 1px solid #e8d5c7;
+    border-radius: 4px;
+    background: #fffaf6;
+    text-decoration: none;
+}
+
+.student-switcher-arrow:hover {
+    border-color: #cf7d5a;
+    background: #fff2eb;
+    color: #7d331d;
+}
+
+.student-switcher-arrow:focus-visible {
+    outline: 2px solid #b45b32;
+    outline-offset: 2px;
+}
+
+.student-switcher-item>span.student-switcher-arrow {
+    border-color: transparent;
+    background: transparent;
+    color: #777065;
+    font-weight: 500;
 }
 
 .student-switcher-empty {
@@ -1741,14 +1758,6 @@ p {
 
     .ring-inner span {
         font-size: 14px;
-    }
-
-    .stat-icon {
-        top: 12px;
-        right: 12px;
-        width: 21px;
-        height: 21px;
-        font-size: 10px;
     }
 
     .stat-label {

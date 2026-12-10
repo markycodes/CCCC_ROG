@@ -32,25 +32,21 @@
 
     <section class="stat-grid" aria-label="Class statistics">
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-lilac"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.5 3.5 0 0 1 0 6.7M17.5 14.2a5.5 5.5 0 0 1 3 4.9V20h-3"/></svg></span><span class="stat-trend">ROSTER</span></div>
             <strong class="stat-value">{{ $activeCount }}<small> / 50</small></strong><span class="stat-label">Active students</span>
             <div class="stat-progress"><span style="width: {{ min(100, ($activeCount / 50) * 100) }}%"></span></div>
             <span class="stat-note">of course capacity</span>
         </article>
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-mint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span><span class="stat-trend">MIDTERM</span></div>
             <strong class="stat-value">{{ number_format($averageMidterm, 1) }}<small>%</small></strong><span class="stat-label">Class average</span>
             <div class="stat-progress mint-progress"><span style="width: {{ min(100, $averageMidterm) }}%"></span></div>
             <span class="stat-note">weighted assessment score</span>
         </article>
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h3M8 16.5h3"/></svg></span><span class="stat-trend">ATTENDANCE</span></div>
             <strong class="stat-value">{{ $attendanceRate === null ? '—' : number_format($attendanceRate, 0) }}<small>{{ $attendanceRate === null ? '' : '%' }}</small></strong><span class="stat-label">Attendance rate</span>
             <div class="stat-progress blue-progress"><span style="width: {{ $attendanceRate === null ? 0 : min(100, $attendanceRate) }}%"></span></div>
             <span class="stat-note">{{ $sessionCount }} {{ \Illuminate\Support\Str::plural('session', $sessionCount) }} recorded</span>
         </article>
         <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A1.5 1.5 0 0 1 19.5 6v14L12 16l-7.5 4V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M9 8h6M9 11.5h6"/></svg></span><span class="stat-trend">GRADEBOOK</span></div>
             <strong class="stat-value">{{ $enteredScores }}<small> / {{ $scoreCapacity }}</small></strong><span class="stat-label">Scores entered</span>
             <div class="stat-progress amber-progress"><span style="width: {{ $scoreCapacity > 0 ? min(100, ($enteredScores / $scoreCapacity) * 100) : 0 }}%"></span></div>
             <span class="stat-note">{{ $assessmentsCount }} assessments · {{ $atRiskCount }} below passing</span>

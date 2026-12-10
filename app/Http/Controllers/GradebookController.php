@@ -73,24 +73,48 @@ class GradebookController extends Controller
 
     public function students(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
-        $students = $this->currentCourse()->students()
+        $course = $this->currentCourse();
+        $programOptions = $this->programOptions();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'program' => ['nullable', 'string', Rule::in(array_keys($programOptions))],
+            'sort' => ['nullable', 'string', Rule::in(['name', 'student_number'])],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $program = $filters['program'] ?? '';
+        $sort = $filters['sort'] ?? 'name';
+        $studentsQuery = $course->students()
+            ->withCount(['scores' => fn ($query) => $query->whereHas(
+                'assessment',
+                fn ($assessmentQuery) => $assessmentQuery->where('course_id', $course->id),
+            )])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('student_number', 'like', "%{$search}%")
                         ->orWhere('last_name', 'like', "%{$search}%")
-                        ->orWhere('first_name', 'like', "%{$search}%");
+                        ->orWhere('first_name', 'like', "%{$search}%")
+                        ->orWhere('middle_initial', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('last_name')
-            ->paginate(15)
-            ->withQueryString();
+            ->when($program !== '', fn ($query) => $query->where('program', $program));
+
+        if ($sort === 'student_number') {
+            $studentsQuery->orderBy('student_number')->orderBy('last_name');
+        } else {
+            $studentsQuery->orderBy('last_name')->orderBy('first_name')->orderBy('student_number');
+        }
+
+        $students = $studentsQuery->paginate(15)->withQueryString();
 
         return view('students.index', [
             'students' => $students,
             'search' => $search,
-            'course' => $this->currentCourse(),
-            'programOptions' => $this->programOptions(),
+            'course' => $course,
+            'courseStudentCount' => $course->students()->count(),
+            'assessmentCount' => $course->assessments()->count(),
+            'filterProgram' => $program,
+            'sort' => $sort,
+            'programOptions' => $programOptions,
         ]);
     }
 

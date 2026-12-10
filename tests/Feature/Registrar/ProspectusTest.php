@@ -41,6 +41,12 @@ class ProspectusTest extends TestCase
             'last_name' => 'Rivera',
             'first_name' => 'Taylor',
         ]);
+        $otherStudent = $course->students()->create([
+            'student_number' => 'REG-0002',
+            'program' => 'BPA',
+            'last_name' => 'Santos',
+            'first_name' => 'Morgan',
+        ]);
 
         $this->actingAs($registrar)
             ->get(route('registrar.checklist.index'))
@@ -50,6 +56,12 @@ class ProspectusTest extends TestCase
 
         $this->get(route('registrar.checklist.show', $student))
             ->assertOk()
+            ->assertSee('class="student-detail-layout"', false)
+            ->assertSee('id="year-tabs"', false)
+            ->assertSee('class="student-switcher"', false)
+            ->assertSee('id="student-switcher-search"', false)
+            ->assertSee($otherStudent->student_number)
+            ->assertSee(route('registrar.checklist.show', $otherStudent), false)
             ->assertDontSee('percentage_score', false);
 
         $this->get(route('registrar.prospectus.preview', $student))

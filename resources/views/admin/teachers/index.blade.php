@@ -43,11 +43,11 @@
 
         {{-- Summarize the admin-managed accounts above the teacher directory. --}}
         <section class="admin-stat-grid">
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">T</span><div><small>TEACHERS</small><strong>{{ $teacherCount }}</strong><span>Teacher workspaces</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-mint">P</span><div><small>PROGRAM HEADS</small><strong>{{ $programHeads->count() }}</strong><span>Read-only teacher monitors</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-blue">R</span><div><small>REGISTRARS</small><strong>{{ $registrars->count() }}</strong><span>Read-only access to all teachers</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-amber">D</span><div><small>DEANS</small><strong>{{ $deans->count() }}</strong><span>First-stage grade approvers</span></div></article>
-            <article class="admin-stat-card"><span class="admin-stat-mark icon-lilac">M</span><div><small>MIS</small><strong>{{ $misAccounts->count() }}</strong><span>Read-only + final approvals</span></div></article>
+            <article class="admin-stat-card"><div><small>TEACHERS</small><strong>{{ $teacherCount }}</strong><span>Teacher workspaces</span></div></article>
+            <article class="admin-stat-card"><div><small>PROGRAM HEADS</small><strong>{{ $programHeads->count() }}</strong><span>Read-only teacher monitors</span></div></article>
+            <article class="admin-stat-card"><div><small>REGISTRARS</small><strong>{{ $registrars->count() }}</strong><span>Read-only access to all teachers</span></div></article>
+            <article class="admin-stat-card"><div><small>DEANS</small><strong>{{ $deans->count() }}</strong><span>First-stage grade approvers</span></div></article>
+            <article class="admin-stat-card"><div><small>MIS</small><strong>{{ $misAccounts->count() }}</strong><span>Read-only + final approvals</span></div></article>
         </section>
     @endif
 
