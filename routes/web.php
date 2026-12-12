@@ -122,6 +122,7 @@ Route::middleware(['auth', 'role:teacher', 'teacher.course'])->group(function ()
     Route::patch('/courses/{course}', [TeacherCourseController::class, 'update'])->name('courses.update');
     Route::post('/courses/activate', [TeacherCourseController::class, 'activate'])->name('courses.activate');
     Route::get('/students', [GradebookController::class, 'students'])->name('students.index');
+    Route::get('/students/{student}/prospectus.pdf', [ProspectusController::class, 'previewForTeacher'])->name('students.prospectus.preview');
     Route::post('/students', [GradebookController::class, 'storeStudent'])->name('students.store');
     Route::get('/students/{student}/edit', [GradebookController::class, 'editStudent'])->name('students.edit');
     Route::patch('/students/{student}', [GradebookController::class, 'updateStudent'])->name('students.update');

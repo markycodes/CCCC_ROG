@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Student checklist') · {{ config('app.name') }}</title>
-    <link rel="stylesheet" href="{{ asset('css/student-checklist.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/claude-amber.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/student-checklist.css') }}?v={{ filemtime(public_path('css/student-checklist.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/claude-amber.css') }}?v={{ filemtime(public_path('css/claude-amber.css')) }}">
     <link rel="icon" href="{{ asset('assets/img/cccc.png') }}" type="image/png">
     <script src="{{ asset('js/theme-toggle.js') }}"></script>
 </head>
-<body class="portal-body" @yield('body-attributes')>
+<body class="portal-body registrar-checklist-page" @yield('body-attributes')>
     <header class="topbar">
         <a class="brand" href="{{ route('registrar.checklist.index') }}" aria-label="Registrar student checklist">
             <img class="college-logo" src="{{ asset('assets/img/cccc.png') }}" width="45" height="47" alt="">
@@ -20,6 +20,9 @@
                 <span>CATBALOGAN CITY COMMUNITY COLLEGE</span>
             </span>
         </a>
+        <button class="checklist-menu-toggle" type="button" data-checklist-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="checklist-mobile-menu">
+            <span></span><span></span><span></span>
+        </button>
         <div class="topbar-right">
             <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
                 <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -30,7 +33,11 @@
                     <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
                 </svg>
             </button>
-            <a class="topbar-link" href="{{ route('registrar.checklist.index') }}">Student checklist</a>
+            @if (request()->routeIs('registrar.checklist.show'))
+                <a class="topbar-link is-active" href="{{ route('registrar.checklist.index') }}"><span aria-hidden="true">←</span> All students</a>
+            @else
+                <a class="topbar-link is-active" href="{{ route('registrar.checklist.index') }}" aria-current="page">Student checklist</a>
+            @endif
             <span class="account-name">Registrar · {{ auth()->user()->name }}</span>
             <form class="logout-form" method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -40,5 +47,6 @@
     </header>
 
     @yield('content')
+    <script src="{{ asset('js/registrar-checklist.js') }}?v={{ filemtime(public_path('js/registrar-checklist.js')) }}" defer></script>
 </body>
 </html>

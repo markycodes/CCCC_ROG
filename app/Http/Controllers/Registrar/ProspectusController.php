@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Registrar;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\Student;
 use App\Services\GradeCalculator;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class ProspectusController extends Controller
@@ -14,12 +18,7 @@ class ProspectusController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
-        $representativeStudentIds = Student::query()
-            ->selectRaw('COALESCE(MAX(CASE WHEN program IS NOT NULL THEN id END), MAX(id))')
-            ->groupBy('student_number');
-        $students = Student::query()
-            ->with('course')
-            ->whereIn('id', $representativeStudentIds)
+        $students = $this->studentRecordsQuery()
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
                     $query->where('student_number', 'like', "%{$search}%")
@@ -41,6 +40,7 @@ class ProspectusController extends Controller
 
     public function show(Student $student, GradeCalculator $calculator): View
     {
+        $student->loadMissing('course');
         $data = $this->studentData($student, $calculator);
         $checklistCurriculum = array_map(
             function (array $year): array {
@@ -85,6 +85,53 @@ class ProspectusController extends Controller
         }
 
         $totalUnits = $this->totalUnits($data['cfg']);
+        $studentRecords = $this->studentRecordsQuery()
+            ->where('student_number', '!=', $student->student_number)
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->limit(4)
+            ->get()
+            ->prepend($student);
+        $studentRecordsCount = $this->studentRecordsQuery()->count();
+        $programOptions = $this->programOptions();
+        $studentProgress = [];
+
+        foreach ($studentRecords as $studentRecord) {
+            $recordData = $studentRecord->is($student)
+                ? $data
+                : ($studentRecord->program !== null && isset($programOptions[$studentRecord->program])
+                    ? $this->studentData($studentRecord, $calculator)
+                    : null);
+
+            if ($recordData === null) {
+                $studentProgress[$studentRecord->id] = ['completed' => 0, 'total' => 0, 'percent' => 0];
+
+                continue;
+            }
+
+            $completedCount = 0;
+
+            foreach ($recordData['cfg']['curriculum'] as $year) {
+                foreach ($year['semesters'] as $semester) {
+                    foreach ($semester['courses'] as $course) {
+                        $grade = $recordData['courseGrades'][$this->normalizeCourseCode($course[0])] ?? null;
+
+                        if ($grade !== null && $grade['passed']) {
+                            $completedCount++;
+                        }
+                    }
+                }
+            }
+
+            $studentTotalCourses = $this->totalCourses($recordData['cfg']);
+            $studentProgress[$studentRecord->id] = [
+                'completed' => $completedCount,
+                'total' => $studentTotalCourses,
+                'percent' => $studentTotalCourses > 0
+                    ? min(100, (int) round(($completedCount / $studentTotalCourses) * 100))
+                    : 0,
+            ];
+        }
 
         return view('registrar.checklist.show', [
             'student' => $student,
@@ -94,33 +141,56 @@ class ProspectusController extends Controller
             'completedCourseGrades' => $completedCourseGrades,
             'totalUnits' => $totalUnits,
             'totalCourses' => $this->totalCourses($data['cfg']),
+            'studentRecords' => $studentRecords,
+            'studentRecordsCount' => $studentRecordsCount,
+            'studentProgress' => $studentProgress,
+            'programOptions' => $programOptions,
         ]);
     }
 
-    public function preview(Request $request, Student $student, GradeCalculator $calculator): View
+    public function preview(Student $student, GradeCalculator $calculator): Response
+    {
+        return $this->prospectusPdf($student, $calculator);
+    }
+
+    public function previewForTeacher(Request $request, Student $student, GradeCalculator $calculator): Response
+    {
+        $activeCourse = $request->attributes->get('activeCourse');
+        abort_unless($activeCourse instanceof Course && $student->course_id === $activeCourse->id, 404);
+
+        return $this->prospectusPdf($student, $calculator);
+    }
+
+    private function prospectusPdf(Student $student, GradeCalculator $calculator): Response
     {
         $data = $this->studentData($student, $calculator);
         $cfg = $data['cfg'];
-        $logos = array_map(function (string $filename): array {
-            $path = public_path('assets/img/'.$filename);
-            [$width, $height] = getimagesize($path);
+        $logos = [];
 
-            return [
-                'src' => asset('assets/img/'.$filename),
-                'w' => round(34 * $width / $height, 1),
-            ];
-        }, $cfg['logos']);
+        if (extension_loaded('gd')) {
+            $logos = array_map(function (string $filename): array {
+                $path = public_path('assets/img/'.$filename);
+                [$width, $height] = getimagesize($path);
 
-        return view($data['template']['view'].'.preview', [
+                return [
+                    'src' => $path,
+                    'w' => round(34 * $width / $height, 1),
+                ];
+            }, $cfg['logos']);
+        }
+
+        return Pdf::loadView($data['template']['view'].'.pdf', [
             'student' => $student,
             'programCode' => $student->program,
             'cfg' => $cfg,
             'logos' => $logos,
             'grandTotal' => $this->totalUnits($cfg),
-            'forPdf' => false,
-            'autoprint' => $request->boolean('print'),
+            'forPdf' => true,
+            'autoprint' => false,
             'courseGrades' => $data['courseGrades'],
-        ]);
+        ])
+            ->setPaper($cfg['paper'])
+            ->stream('prospectus-'.$student->id.'.pdf');
     }
 
     /**
@@ -207,6 +277,17 @@ class ProspectusController extends Controller
         }
 
         return $total;
+    }
+
+    private function studentRecordsQuery(): Builder
+    {
+        $representativeStudentIds = Student::query()
+            ->selectRaw('COALESCE(MAX(CASE WHEN program IS NOT NULL THEN id END), MAX(id))')
+            ->groupBy('student_number');
+
+        return Student::query()
+            ->with('course')
+            ->whereIn('id', $representativeStudentIds);
     }
 
     /**

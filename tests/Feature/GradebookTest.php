@@ -672,7 +672,11 @@ class GradebookTest extends TestCase
             ->assertOk()
             ->assertSee('data-tour-page="students.index"', false)
             ->assertSee('Add a student')
-            ->assertSee('Class roster');
+            ->assertSee('Student directory')
+            ->assertSee('Find a student')
+            ->assertSee('student-create-form')
+            ->assertSee('id="prospectus-preview-dialog"', false)
+            ->assertSee('data-prospectus-error', false);
         $this->get(route('attendance.index'))
             ->assertOk()
             ->assertSee('data-tour-page="attendance.index"', false)
@@ -687,14 +691,142 @@ class GradebookTest extends TestCase
             ->assertSee('Midterm written work 1');
     }
 
+    public function test_student_directory_filters_by_program_and_sorts_by_student_number(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BPA 101',
+            'course_title' => 'Public Administration',
+            'section' => 'BPA 101-A',
+        ]);
+        $studentWithLaterNumber = $course->students()->create([
+            'student_number' => 'BPA-20',
+            'program' => 'BPA',
+            'last_name' => 'Alpha',
+            'first_name' => 'Zed',
+        ]);
+        $studentWithEarlierNumber = $course->students()->create([
+            'student_number' => 'BPA-10',
+            'program' => 'BPA',
+            'last_name' => 'Zulu',
+            'first_name' => 'Amy',
+        ]);
+        $differentProgramStudent = $course->students()->create([
+            'student_number' => 'BSA-10',
+            'program' => 'BSA',
+            'last_name' => 'Other',
+            'first_name' => 'Program',
+        ]);
+        $otherCourse = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BPA 102',
+            'course_title' => 'Public Policy',
+            'section' => 'BPA 102-A',
+        ]);
+        $otherCourseStudent = $otherCourse->students()->create([
+            'student_number' => 'BPA-OTHER',
+            'program' => 'BPA',
+            'last_name' => 'Outsider',
+            'first_name' => 'Course',
+        ]);
+        $assessment = $course->assessments()->create([
+            'term' => 'midterm',
+            'category' => 'written',
+            'title' => 'Policy brief',
+            'max_score' => 20,
+            'position' => 1,
+        ]);
+        $assessment->scores()->create([
+            'student_id' => $studentWithEarlierNumber->id,
+            'score' => 18,
+        ]);
+
+        $response = $this->actingAs($teacher)
+            ->withSession(['active_course_id' => $course->id])
+            ->get(route('students.index', ['program' => 'BPA', 'sort' => 'student_number']));
+
+        $response->assertOk()
+            ->assertViewHas('students', fn ($students): bool => $students->getCollection()->modelKeys() === [
+                $studentWithEarlierNumber->id,
+                $studentWithLaterNumber->id,
+            ])
+            ->assertSee('1 of 1 assessments scored')
+            ->assertSee('0 of 1 assessments scored')
+            ->assertSee($studentWithEarlierNumber->student_number)
+            ->assertSee($studentWithLaterNumber->student_number)
+            ->assertDontSee($differentProgramStudent->student_number)
+            ->assertDontSee($otherCourseStudent->student_number);
+    }
+
+    public function test_teacher_can_preview_an_active_course_student_prospectus_inline_as_a_pdf(): void
+    {
+        $teacher = User::factory()->create();
+        $course = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BPA 101',
+            'course_title' => 'Public Administration',
+            'section' => 'BPA 101-A',
+        ]);
+        $student = $course->students()->create([
+            'student_number' => 'BPA-PDF-0001',
+            'program' => 'BPA',
+            'last_name' => 'Rivera',
+            'first_name' => 'Taylor',
+        ]);
+        $otherCourse = $teacher->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'BPA 102',
+            'course_title' => 'Public Policy',
+            'section' => 'BPA 102-A',
+        ]);
+        $otherStudent = $otherCourse->students()->create([
+            'student_number' => 'BPA-PDF-0002',
+            'program' => 'BPA',
+            'last_name' => 'Santos',
+            'first_name' => 'Morgan',
+        ]);
+
+        $this->actingAs($teacher)
+            ->withSession(['active_course_id' => $course->id])
+            ->get(route('students.index'))
+            ->assertOk()
+            ->assertSee('Preview Prospectus')
+            ->assertSee(route('students.prospectus.preview', $student), false)
+            ->assertSee('data-prospectus-preview', false);
+
+        $pdfResponse = $this->withSession(['active_course_id' => $course->id])
+            ->get(route('students.prospectus.preview', $student));
+
+        $pdfResponse->assertOk();
+        $this->assertSame('application/pdf', $pdfResponse->headers->get('Content-Type'));
+        $this->assertTrue(str_starts_with($pdfResponse->headers->get('Content-Disposition', ''), 'inline;'));
+        $this->assertSame('%PDF', substr($pdfResponse->getContent(), 0, 4));
+
+        $this->withSession(['active_course_id' => $course->id])
+            ->get(route('students.prospectus.preview', $otherStudent))
+            ->assertNotFound();
+
+        $registrar = User::factory()->create(['role' => User::ROLE_REGISTRAR]);
+
+        $this->actingAs($registrar)
+            ->get(route('students.prospectus.preview', $student))
+            ->assertForbidden();
+    }
+
     public function test_teacher_can_open_student_and_assessment_forms_and_save_records(): void
     {
         $this->signInAsTeacher();
 
         $this->get(route('students.index'))
             ->assertOk()
-            ->assertSee('data-open-modal="add-student"', false)
-            ->assertSee('id="add-student"', false);
+            ->assertSee('id="student-create-form"', false)
+            ->assertSee('id="student-number"', false)
+            ->assertDontSee('data-open-modal="add-student"', false);
 
         $this->post(route('students.store'), [
             'student_number' => 'TEST-STUDENT-NEW',
@@ -744,7 +876,7 @@ class GradebookTest extends TestCase
         ]);
     }
 
-    public function test_add_modals_reopen_after_validation_errors(): void
+    public function test_student_form_retains_invalid_input_and_assessment_modal_reopens_after_validation_errors(): void
     {
         $this->signInAsTeacher();
 
@@ -757,8 +889,9 @@ class GradebookTest extends TestCase
                 'first_name' => 'Student',
             ]);
         $studentResponse->assertOk();
-        $studentResponse->assertSee('data-open-modal="add-student"', false);
-        $this->assertMatchesRegularExpression('/<dialog[^>]*id="add-student"[^>]*data-auto-open/', $studentResponse->getContent());
+        $studentResponse->assertSee('id="student-create-form"', false)
+            ->assertSee('value="DEMO-0001"', false)
+            ->assertDontSee('data-auto-open', false);
 
         $assessmentResponse = $this->from(route('assessments.index'))
             ->followingRedirects()

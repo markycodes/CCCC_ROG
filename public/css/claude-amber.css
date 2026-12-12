@@ -7112,3 +7112,229 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
         transition: none;
     }
 }
+
+body[data-student-id] .topbar {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 clamp(16px, 3.4vw, 50px);
+}
+
+body[data-student-id] .topbar-link.is-active {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--workspace-soft);
+}
+
+body[data-student-id] .topbar-link.is-active::after {
+    display: none;
+}
+
+body[data-student-id] .student-detail-page {
+    width: 100%;
+    max-width: none;
+    padding: 0 14px 32px;
+}
+
+body[data-student-id] .student-detail-layout {
+    display: grid;
+    max-width: 1600px;
+    grid-template-columns: 168px minmax(0, 1fr) 184px;
+    align-items: start;
+    gap: 16px;
+    margin: 0 auto;
+}
+
+body[data-student-id] .student-year-rail {
+    position: sticky;
+    z-index: 20;
+    top: 78px;
+    right: auto;
+    left: auto;
+    grid-column: 1;
+    grid-row: 1;
+    width: 124px;
+    max-height: calc(100vh - 94px);
+    margin: 16px 0 0;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+body[data-student-id] .student-year-rail .rail-label {
+    padding: 2px 0 9px;
+}
+
+body[data-student-id] .student-year-rail .rail-note {
+    margin-top: 10px;
+}
+
+body[data-student-id] .student-detail-main {
+    min-width: 0;
+    grid-column: 2;
+    grid-row: 1;
+}
+
+body[data-student-id] .student-detail-main .student-record-bar {
+    margin: 16px 0;
+}
+
+body[data-student-id] .student-record-action {
+    min-height: 38px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 5px;
+    background: var(--workspace-bg);
+    color: var(--workspace-ink);
+    font-size: 10px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+body[data-student-id] .student-record-action:hover {
+    border-color: var(--color-ring);
+    background: var(--workspace-soft);
+}
+
+body[data-student-id] .student-detail-main .welcome-row {
+    margin-top: 0;
+}
+
+body[data-student-id] .student-detail-main .curriculum-layout {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-student-id] .student-detail-main .student-year-rail {
+    display: none;
+}
+
+body[data-student-id] .student-detail-layout > .student-switcher {
+    position: sticky;
+    z-index: 20;
+    top: 78px;
+    right: auto;
+    left: auto;
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    max-height: calc(100vh - 94px);
+    margin-top: 16px;
+    overflow: hidden;
+}
+
+body[data-student-id] .student-detail-layout .student-switcher-list {
+    max-height: min(430px, calc(100vh - 250px));
+}
+
+body[data-student-id] .student-detail-layout .student-switcher-item {
+    grid-template-columns: 28px minmax(0, 1fr) max-content;
+    gap: 6px;
+    min-height: 54px;
+    padding: 6px;
+}
+
+body[data-student-id] .student-detail-layout .student-switcher-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+}
+
+body[data-student-id] .student-detail-layout .student-switcher-copy strong {
+    font-size: 9px;
+}
+
+body[data-student-id] .student-detail-layout .student-switcher-copy > span {
+    font-size: 8px;
+}
+
+body[data-student-id] .student-detail-layout .student-switcher-current,
+body[data-student-id] .student-detail-layout .student-switcher-arrow {
+    padding: 3px;
+    font-size: 10px;
+}
+
+@media (max-width: 1200px) {
+    body[data-student-id] .student-detail-layout {
+        grid-template-columns: 150px minmax(0, 1fr) 180px;
+        gap: 12px;
+    }
+
+    body[data-student-id] .student-year-rail {
+        width: 138px;
+    }
+}
+
+@media (max-width: 1050px) {
+    body[data-student-id] .student-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "years"
+            "main"
+            "students";
+    }
+
+    body[data-student-id] .student-year-rail {
+        position: static;
+        width: auto;
+        max-height: none;
+        grid-area: years;
+        margin: 12px 0 0;
+    }
+
+    body[data-student-id] .student-year-rail .year-tabs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    body[data-student-id] .student-detail-main {
+        grid-area: main;
+    }
+
+    body[data-student-id] .student-detail-layout > .student-switcher {
+        position: static;
+        max-height: none;
+        grid-area: students;
+        margin: 0;
+    }
+
+    body[data-student-id] .student-detail-layout .student-switcher-list {
+        max-height: 240px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-student-id] .student-detail-main .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-student-id] .student-detail-main .stat-next {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    body[data-student-id] .student-detail-page {
+        padding: 0 12px 24px;
+    }
+
+    body[data-student-id] .student-record-bar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    body[data-student-id] .student-detail-layout .student-switcher-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-student-id] .student-detail-layout .student-switcher-item {
+        grid-template-columns: 34px minmax(0, 1fr) max-content;
+        min-height: 60px;
+        padding: 8px;
+    }
+
+    body[data-student-id] .student-detail-layout .student-switcher-avatar {
+        width: 32px;
+        height: 32px;
+    }
+}
