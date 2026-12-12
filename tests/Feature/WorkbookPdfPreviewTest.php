@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AttendanceEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -1205,6 +1206,33 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('Brgy. Payao, Catbalogan City, Samar, Philippines 6700', $html);
     }
 
+    public function test_rog_final_grade_renders_ud_in_red_equivalents_and_black_bold_remarks(): void
+    {
+        $html = view('workbook.templates.rog-final-grade', [
+            'course' => null,
+            'sheetSlug' => 'rog-final-grade',
+            'sheet' => [
+                'sections' => [
+                    ['rows' => []],
+                    ['rows' => [[1, '2025001063', 'OBLINO', 'CLARENCE', 'P', 66.44, 66.44, 'UD', 'UD', 'UD']]],
+                ],
+            ],
+        ])->render();
+
+        $this->assertMatchesRegularExpression(
+            '/<td class="equivalent-undetermined">UD<\/td>\s*<td class="equivalent-undetermined">UD<\/td>\s*<td class="remarks-undetermined">UD<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table \.equivalent-undetermined\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table \.remarks-undetermined\s*\{\s*color:\s*#000;\s*font-weight:\s*bold;/s',
+            $html
+        );
+    }
+
     public function test_rog_final_grade_renders_signatories_after_the_last_student_page(): void
     {
         $course = (object) [
@@ -1498,11 +1526,23 @@ class WorkbookPdfPreviewTest extends TestCase
                 'term' => 'midterm',
                 'date' => Carbon::parse('2026-10-16'),
             ],
+            (object) [
+                'id' => 4,
+                'term' => 'final',
+                'date' => Carbon::parse('2026-10-17'),
+            ],
+            (object) [
+                'id' => 5,
+                'term' => 'final',
+                'date' => Carbon::parse('2026-10-18'),
+            ],
         ]);
         $student = (object) [
             'attendanceEntries' => collect([
-                (object) ['attendance_session_id' => 2, 'is_absent' => true],
-                (object) ['attendance_session_id' => 3, 'is_absent' => false],
+                new AttendanceEntry(['attendance_session_id' => 1, 'status' => 'present']),
+                new AttendanceEntry(['attendance_session_id' => 2, 'status' => 'absent']),
+                new AttendanceEntry(['attendance_session_id' => 3, 'status' => 'excused']),
+                new AttendanceEntry(['attendance_session_id' => 4, 'status' => 'late']),
             ]),
         ];
 
@@ -1513,7 +1553,7 @@ class WorkbookPdfPreviewTest extends TestCase
             'students' => collect([$student]),
         ])->render();
 
-        foreach (['21' => 'Jul', '24' => 'Jul', '16' => 'Oct'] as $day => $month) {
+        foreach (['21' => 'Jul', '24' => 'Jul', '16' => 'Oct', '17' => 'Oct', '18' => 'Oct'] as $day => $month) {
             $this->assertMatchesRegularExpression(
                 '/<th class="dated-session-heading"[^>]*>'.$day.'<br>'.$month.'<\/th>/',
                 $html
@@ -1525,7 +1565,7 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/<td class="absence-cell">\s*<\/td>\s*<td class="absence-cell">\s*1\s*<\/td>\s*<td class="absence-cell">\s*<\/td>/s',
+            '/<td class="absence-cell">\s*<\/td>\s*<td class="absence-cell">\s*1\s*<\/td>\s*<td class="absence-cell">\s*E\s*<\/td>\s*<td class="absence-cell">\s*L\s*<\/td>\s*<td class="absence-cell">\s*<\/td>/s',
             $html
         );
     }

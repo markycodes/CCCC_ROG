@@ -402,7 +402,7 @@ class WorkbookSheetController extends Controller
             $attendanceDates = $student->attendanceEntries
                 ->filter(fn ($entry): bool => $entry->session !== null)
                 ->sortBy(fn ($entry): string => $entry->session->date->format('Y-m-d'))
-                ->map(fn ($entry): string => $entry->session->date->format('M j, Y').': '.($entry->is_absent ? 'Absent' : 'Present'))
+                ->map(fn ($entry): string => $entry->session->date->format('M j, Y').': '.$entry->statusLabel())
                 ->implode('; ');
 
             $rows['student-names'][0][] = [...$identity, '—', $midtermAbsences > 0 ? $midtermAbsences : ''];

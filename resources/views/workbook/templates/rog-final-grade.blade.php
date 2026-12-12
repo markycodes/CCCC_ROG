@@ -146,6 +146,16 @@
             font-weight: bold;
         }
 
+        .rog-student-table .equivalent-undetermined {
+            color: #f00;
+            font-weight: bold;
+        }
+
+        .rog-student-table .remarks-undetermined {
+            color: #000;
+            font-weight: bold;
+        }
+
         .rog-student-table tbody td:nth-child(3) {
             font-weight: bold;
         }
@@ -325,6 +335,10 @@
                                         <td class="remarks-failed">{{ $cellValue }}</td>
                                     @elseif ($columnIndex === 9 && $cellValue === 'Passed')
                                         <td class="remarks-passed">{{ $cellValue }}</td>
+                                    @elseif (in_array($columnIndex, [7, 8], true) && $cellValue === 'UD')
+                                        <td class="equivalent-undetermined">{{ $cellValue }}</td>
+                                    @elseif ($columnIndex === 9 && $cellValue === 'UD')
+                                        <td class="remarks-undetermined">{{ $cellValue }}</td>
                                     @else
                                         <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * 30 + $rowIndex + 1) : '') }}</td>
                                     @endif

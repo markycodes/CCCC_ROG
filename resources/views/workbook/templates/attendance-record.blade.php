@@ -262,8 +262,9 @@
                                 @php
                                     $entry = $session === null ? null : $entriesBySession->get($session->id);
                                     $attendanceCellClass = $session === null ? 'regular-cell' : 'absence-cell';
+                                    $attendanceCode = $entry?->statusCode() ?? '';
                                 @endphp
-                                <td class="{{ $attendanceCellClass }}">{{ $entry?->is_absent ? '1' : '' }}</td>
+                                <td class="{{ $attendanceCellClass }}">{{ $attendanceCode }}</td>
                             @endforeach
                             <td class="student-cell summary-cell">{{ $row[6] ?? '' }}</td>
                             <td class="student-cell summary-cell">{{ $row[7] ?? '' }}</td>

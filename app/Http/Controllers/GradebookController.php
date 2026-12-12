@@ -235,15 +235,17 @@ class GradebookController extends Controller
             ->whereDate('date', $date)
             ->where('term', $term)
             ->first();
-        $absentStudentIds = $session?->entries
-            ->where('is_absent', true)
-            ->pluck('student_id')
-            ->all() ?? [];
 
         $students = $course->students()
             ->with('attendanceEntries.session')
             ->orderBy('last_name')
             ->get();
+        $attendanceStatuses = $session?->entries
+            ->mapWithKeys(fn (AttendanceEntry $entry): array => [$entry->student_id => $entry->status])
+            ->all() ?? [];
+        $attendanceCounts = $students->countBy(
+            fn (Student $student): string => $attendanceStatuses[$student->id] ?? AttendanceEntry::STATUS_PRESENT
+        );
 
         return view('attendance.index', [
             'course' => $course,
@@ -254,7 +256,9 @@ class GradebookController extends Controller
             'date' => $date,
             'term' => $term,
             'session' => $session,
-            'absentStudentIds' => $absentStudentIds,
+            'attendanceStatuses' => $attendanceStatuses,
+            'attendanceCounts' => $attendanceCounts,
+            'attendanceStatusOptions' => AttendanceEntry::STATUSES,
             'recentSessions' => $course->attendanceSessions()->withCount(['entries as absent_count' => fn ($query) => $query->where('is_absent', true)])
                 ->orderByDesc('date')
                 ->take(7)
@@ -267,17 +271,53 @@ class GradebookController extends Controller
         TransactionNotifier $notifier,
         ActivityLogger $activityLogger,
     ): RedirectResponse {
+        $course = $this->currentCourse();
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'term' => ['nullable', Rule::in(['midterm', 'final'])],
+            'statuses' => ['nullable', 'array'],
+            'statuses.*' => ['required', Rule::in(array_keys(AttendanceEntry::STATUSES))],
             'absent' => ['nullable', 'array'],
-            'absent.*' => ['integer', 'distinct', Rule::exists('students', 'id')->where('course_id', $this->currentCourse()->id)],
+            'absent.*' => ['integer', 'distinct', Rule::exists('students', 'id')->where('course_id', $course->id)],
         ]);
-        $absentIds = array_map('intval', $data['absent'] ?? []);
-        $term = $data['term'] ?? 'midterm';
-        $course = $this->currentCourse();
+        $studentIds = $course->students()->pluck('id')->map(fn ($studentId): int => (int) $studentId);
+        $submittedStatuses = $data['statuses'] ?? null;
 
-        DB::transaction(function () use ($data, $absentIds, $course, $term): void {
+        if (is_array($submittedStatuses)) {
+            $invalidStudentIds = array_diff(
+                array_map('strval', array_keys($submittedStatuses)),
+                $studentIds->map(fn (int $studentId): string => (string) $studentId)->all()
+            );
+
+            if ($invalidStudentIds !== []) {
+                throw ValidationException::withMessages([
+                    'statuses' => 'Attendance can only be recorded for students in this course.',
+                ]);
+            }
+
+            $statusByStudentId = $studentIds
+                ->mapWithKeys(fn (int $studentId): array => [
+                    $studentId => $submittedStatuses[$studentId] ?? AttendanceEntry::STATUS_PRESENT,
+                ])
+                ->all();
+        } else {
+            $absentStudentIds = array_map('intval', $data['absent'] ?? []);
+            $statusByStudentId = $studentIds
+                ->mapWithKeys(fn (int $studentId): array => [
+                    $studentId => in_array($studentId, $absentStudentIds, true)
+                        ? AttendanceEntry::STATUS_ABSENT
+                        : AttendanceEntry::STATUS_PRESENT,
+                ])
+                ->all();
+        }
+
+        $absentCount = count(array_filter(
+            $statusByStudentId,
+            fn (string $status): bool => $status === AttendanceEntry::STATUS_ABSENT
+        ));
+        $term = $data['term'] ?? 'midterm';
+
+        DB::transaction(function () use ($data, $statusByStudentId, $course, $term): void {
             $session = $course->attendanceSessions()->whereDate('date', $data['date'])->first();
 
             if ($session) {
@@ -290,19 +330,20 @@ class GradebookController extends Controller
             }
 
             $timestamp = now();
-            $entries = $course->students()->pluck('id')->map(fn ($studentId): array => [
+            $entries = collect($statusByStudentId)->map(fn (string $status, int $studentId): array => [
                 'attendance_session_id' => $session->id,
                 'student_id' => $studentId,
-                'is_absent' => in_array((int) $studentId, $absentIds, true),
+                'is_absent' => $status === AttendanceEntry::STATUS_ABSENT,
+                'status' => $status,
                 'created_at' => $timestamp,
                 'updated_at' => $timestamp,
-            ])->all();
+            ])->values()->all();
 
             if ($entries !== []) {
                 AttendanceEntry::upsert(
                     $entries,
                     ['attendance_session_id', 'student_id'],
-                    ['is_absent', 'updated_at']
+                    ['is_absent', 'status', 'updated_at']
                 );
             }
         });
@@ -330,7 +371,7 @@ class GradebookController extends Controller
         );
 
         return redirect()->route('attendance.index', ['date' => $data['date'], 'term' => $term])
-            ->with('success', 'Attendance saved for '.count($absentIds).' absent students.');
+            ->with('success', 'Attendance saved for '.$absentCount.' absent students.');
     }
 
     public function assessments(Request $request): View

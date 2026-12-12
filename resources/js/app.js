@@ -828,15 +828,17 @@ syncTeacherAccountFields();
 
 const attendanceForm = document.querySelector('.attendance-panel');
 if (attendanceForm) {
-    const checkboxes = [...attendanceForm.querySelectorAll('[data-attendance-checkbox]')];
-    const absentCount = document.querySelector('[data-absent-count]');
-    const presentCount = document.querySelector('[data-present-count]');
+    const statusInputs = [...attendanceForm.querySelectorAll('[data-attendance-status]')];
+    const statusCounts = new Map(
+        [...document.querySelectorAll('[data-status-count]')]
+            .map((count) => [count.dataset.statusCount, count])
+    );
+    const updateAttendanceCounts = () => {
+        for (const [status, countElement] of statusCounts) {
+            countElement.textContent = String(statusInputs.filter((input) => input.value === status).length);
+        }
+    };
 
-    checkboxes.forEach((checkbox) => { // Keep attendance totals synchronized with checkbox changes.
-        checkbox.addEventListener('change', () => { // Recalculate the present and absent counts.
-            const absent = checkboxes.filter((item) => item.checked).length; // Count students marked absent.
-            if (absentCount) absentCount.textContent = String(absent);
-            if (presentCount) presentCount.textContent = String(checkboxes.length - absent);
-        });
-    });
+    statusInputs.forEach((input) => input.addEventListener('change', updateAttendanceCounts));
+    updateAttendanceCounts();
 }

@@ -676,7 +676,9 @@ class GradebookTest extends TestCase
         $this->get(route('attendance.index'))
             ->assertOk()
             ->assertSee('data-tour-page="attendance.index"', false)
-            ->assertSee('Mark only the absent students')
+            ->assertSee('Choose Present, Absent, Excused, or Late for each student.')
+            ->assertSee('Excused')
+            ->assertSee('Late')
             ->assertSee('Attendance history');
         $this->get(route('assessments.index'))
             ->assertOk()
@@ -965,6 +967,94 @@ class GradebookTest extends TestCase
         $this->assertDatabaseHas('attendance_entries', [
             'student_id' => $studentIds->first(),
             'is_absent' => false,
+        ]);
+    }
+
+    public function test_attendance_statuses_preserve_excused_and_late_records(): void
+    {
+        $this->signInAsTeacher();
+        $course = Course::firstOrFail();
+        $studentIds = Student::orderBy('id')->take(4)->pluck('id')->all();
+        $date = '2026-12-10';
+
+        $this->post(route('attendance.store'), [
+            'date' => $date,
+            'term' => 'final',
+            'statuses' => [
+                $studentIds[0] => 'absent',
+                $studentIds[1] => 'excused',
+                $studentIds[2] => 'late',
+                $studentIds[3] => 'present',
+            ],
+        ])->assertRedirect(route('attendance.index', ['date' => $date, 'term' => 'final']))
+            ->assertSessionHasNoErrors();
+
+        $session = AttendanceSession::where('course_id', $course->id)->whereDate('date', $date)->firstOrFail();
+        $this->assertDatabaseHas('attendance_entries', [
+            'attendance_session_id' => $session->id,
+            'student_id' => $studentIds[0],
+            'status' => 'absent',
+            'is_absent' => true,
+        ]);
+        $this->assertDatabaseHas('attendance_entries', [
+            'attendance_session_id' => $session->id,
+            'student_id' => $studentIds[1],
+            'status' => 'excused',
+            'is_absent' => false,
+        ]);
+        $this->assertDatabaseHas('attendance_entries', [
+            'attendance_session_id' => $session->id,
+            'student_id' => $studentIds[2],
+            'status' => 'late',
+            'is_absent' => false,
+        ]);
+
+        $this->get(route('attendance.index', ['date' => $date, 'term' => 'final']))
+            ->assertOk()
+            ->assertSee('data-status-count="absent">1</strong>', false)
+            ->assertSee('data-status-count="excused">1</strong>', false)
+            ->assertSee('data-status-count="late">1</strong>', false)
+            ->assertSee('value="excused" selected', false)
+            ->assertSee('value="late" selected', false);
+
+        $this->get(route('workbook.show', [
+            'sheet' => 'attendance-record',
+            'course' => $course->id,
+            'year' => '2026-2027',
+            'date_from' => $date,
+            'date_to' => $date,
+        ]))
+            ->assertOk()
+            ->assertSee('Dec 10, 2026: Excused')
+            ->assertSee('Dec 10, 2026: Late');
+    }
+
+    public function test_attendance_statuses_reject_students_outside_the_current_course(): void
+    {
+        $this->signInAsTeacher();
+        $course = Course::firstOrFail();
+        $otherCourse = User::factory()->create()->courses()->create([
+            'semester' => '1st Semester',
+            'academic_year' => '2026-2027',
+            'course_code' => 'OTHER 101',
+            'course_title' => 'Other Course',
+            'section' => 'OTHER 101-A',
+            'credits' => 3,
+        ]);
+        $otherStudent = $otherCourse->students()->create([
+            'student_number' => 'TEST-STUDENT-OTHER-COURSE',
+            'last_name' => 'Other',
+            'first_name' => 'Student',
+        ]);
+
+        $this->post(route('attendance.store'), [
+            'date' => '2026-12-10',
+            'statuses' => [$otherStudent->id => 'late'],
+        ])->assertSessionHasErrors('statuses');
+
+        $this->assertDatabaseMissing('attendance_sessions', [
+            'course_id' => $course->id,
+            'date' => '2026-12-10',
         ]);
     }
 
