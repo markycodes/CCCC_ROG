@@ -74,7 +74,7 @@
         .major-meta .field-value {
             display: block;
             margin-top: 2pt;
-            font-size: 7.5pt;
+            font-size: 9pt;
             font-weight: bold;
             line-height: 1.05;
             text-align: center;
@@ -140,8 +140,16 @@
 
         .major-records tbody td {
             height: 18pt;
+            font-size: 9pt;
             line-height: 1;
             white-space: nowrap;
+        }
+
+        .major-records tbody td:nth-child(3),
+        .major-records tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
 
         .major-records tbody td:nth-child(3),

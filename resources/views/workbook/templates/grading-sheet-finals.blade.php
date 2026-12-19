@@ -8,8 +8,8 @@
         $percentageColumnIndexes = [5, 7, 10, 13];
         $numericColumnIndexes = [6, 8, 9, 11, 12, 14, 15, 16, 17, 18];
         $columnWidths = [
-            2.25, 11, 11.75, 11.75, 2.25, 3.75, 3.75, 3.75, 3.75, 4.5, 3.25,
-            3.75, 3.75, 3.25, 3.5, 4, 4, 4, 3.25, 3.25, 4,
+            2.25, 9, 8, 11.75, 2.25, 3.75, 3.75, 3.75, 3.75, 4.5, 3.25,
+            3.75, 3.75, 3.25, 3.5, 4, 4, 4, 3.25, 3.25, 9.25,
         ];
 
         if ($gradingPages === []) {
@@ -28,65 +28,11 @@
             page-break-after: always;
         }
 
-        .final-header,
-        .final-brand,
         .final-course-meta,
         .final-grade-table {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-        }
-
-        .final-header {
-            margin-bottom: 8pt;
-            text-align: center;
-        }
-
-        .final-brand td {
-            padding: 0;
-        }
-
-        .final-brand .final-logos {
-            height: .62in;
-            vertical-align: middle;
-            white-space: nowrap;
-            text-align: center;
-        }
-
-        .final-logos img {
-            max-width: .42in;
-            max-height: .42in;
-            margin: 0 3px;
-            vertical-align: middle;
-        }
-
-        .final-brand .final-institution {
-            color: #111;
-            font-size: 9pt;
-            line-height: 1.08;
-            text-align: center;
-        }
-
-        .final-brand .final-institution strong {
-            display: block;
-        }
-
-        .final-brand .final-school {
-            margin-top: 2pt;
-            font-size: 17pt;
-            line-height: 1.02;
-        }
-
-        .final-brand .final-institute {
-            margin-top: 2pt;
-            font-size: 14pt;
-            line-height: 1.02;
-        }
-
-        .final-brand .final-document-title {
-            margin-top: 2pt;
-            font-size: 12pt;
-            line-height: 1.02;
         }
 
         .final-course-meta td {
@@ -105,7 +51,7 @@
         .final-course-meta .field-value {
             display: block;
             margin-top: 2pt;
-            font-size: 7pt;
+            font-size: 9pt;
             font-weight: bold;
             line-height: 1.05;
             text-align: center;
@@ -206,8 +152,16 @@
 
         .final-grade-table tbody td {
             height: 11pt;
+            font-size: 9pt;
             line-height: 1;
             white-space: nowrap;
+        }
+
+        .final-grade-table tbody td:nth-child(3),
+        .final-grade-table tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
 
         .final-grade-table tbody td:nth-child(3) {
@@ -216,6 +170,11 @@
 
         .final-grade-table .final-exam-value {
             color: #1769aa;
+        }
+
+        .final-grade-table .grade-outcome-alert {
+            color: #f00;
+            font-weight: bold;
         }
 
         .final-grade-table tbody .final-points-value {
@@ -288,28 +247,6 @@
 
     @foreach ($gradingPages as $pageIndex => $pageRows)
         <div class="{{ $pageIndex < count($gradingPages) - 1 ? 'final-page-break' : '' }}">
-            <header class="final-header">
-                <table class="final-brand">
-                    <tr>
-                        <td class="final-logos">
-                            <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
-                            <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
-                            <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="final-institution">
-                            <span>Republic of the Philippines</span>
-                            <span>Province of Samar</span>
-                            <span>City of Catbalogan</span>
-                            <strong class="final-school">Catbalogan City Community College</strong>
-                            <strong class="final-institute">Institute of Criminal Justice Education and Safety</strong>
-                            <strong class="final-document-title">FINAL GRADE SHEET</strong>
-                        </td>
-                    </tr>
-                </table>
-            </header>
-
             <table class="final-course-meta">
                 <tr>
                     <td width="11%" style="width: 11%"><span class="field-label">Semester</span><span class="field-value">{{ strtoupper($course?->semester ?? '—') }}</span></td>
@@ -335,8 +272,8 @@
             <table class="final-grade-table">
                 <colgroup>
                     <col width="2.25%" style="width: 2.25%">
-                    <col width="11%" style="width: 11%">
-                    <col width="11.75%" style="width: 11.75%">
+                    <col width="9%" style="width: 9%">
+                    <col width="8%" style="width: 8%">
                     <col width="11.75%" style="width: 11.75%">
                     <col width="2.25%" style="width: 2.25%">
                     <col width="3.75%" style="width: 3.75%">
@@ -350,18 +287,18 @@
                     <col width="3.75%" style="width: 3.75%">
                     <col width="3.25%" style="width: 3.25%">
                     <col width="3.5%" style="width: 3.5%">
-                    <col width="4.5%" style="width: 4.5%">
-                    <col width="4.5%" style="width: 4.5%">
-                    <col width="4.5%" style="width: 4.5%">
-                    <col width="3.5%" style="width: 3.5%">
-                    <col width="3.5%" style="width: 3.5%">
-                    <col width="3.5%" style="width: 3.5%">
+                    <col width="4%" style="width: 4%">
+                    <col width="4%" style="width: 4%">
+                    <col width="4%" style="width: 4%">
+                    <col width="3.25%" style="width: 3.25%">
+                    <col width="3.25%" style="width: 3.25%">
+                    <col width="9.25%" style="width: 9.25%">
                 </colgroup>
                 <thead>
                     <tr class="final-group-row">
                         <th class="final-heading-spacer" rowspan="2" width="2.25%" style="width: 2.25%"></th>
-                        <th class="final-heading-spacer" rowspan="2" width="11%" style="width: 11%"></th>
-                        <th class="final-heading-spacer" rowspan="2" width="11.75%" style="width: 11.75%"></th>
+                        <th class="final-heading-spacer" rowspan="2" width="9%" style="width: 9%"></th>
+                        <th class="final-heading-spacer" rowspan="2" width="8%" style="width: 8%"></th>
                         <th class="final-heading-spacer" rowspan="2" width="11.75%" style="width: 11.75%"></th>
                         <th class="final-heading-spacer" rowspan="2" width="2.25%" style="width: 2.25%"></th>
                         <th class="written-group" colspan="2" width="7.5%" style="width: 7.5%">Written Activities</th>
@@ -369,7 +306,7 @@
                         <th class="final-grade-gap" rowspan="3" width="2%" style="width: 2%"></th>
                         <th class="major-group" colspan="3" width="11.5%" style="width: 11.5%">Major Exam</th>
                         <th class="output-group" colspan="3" width="10.5%" style="width: 10.5%">Final Output</th>
-                        <th class="final-heading-spacer" colspan="6" width="22.5%" style="width: 22.5%"></th>
+                        <th class="final-heading-spacer" colspan="6" width="27.75%" style="width: 27.75%"></th>
                     </tr>
                     <tr class="final-weight-row">
                         <th class="written-weight" colspan="2" width="7.5%" style="width: 7.5%">30%</th>
@@ -378,12 +315,12 @@
                         <th class="output-weight" colspan="3" width="10.5%" style="width: 10.5%">25%</th>
                         <th class="final-result-weight" width="4%" style="width: 4%">60%</th>
                         <th class="final-result-weight" width="4%" style="width: 4%">40%</th>
-                        <th class="final-heading-spacer" colspan="4" width="14.5%" style="width: 14.5%"></th>
+                        <th class="final-heading-spacer" colspan="4" width="19.75%" style="width: 19.75%"></th>
                     </tr>
                     <tr class="final-column-row">
                         <th class="final-student-heading" width="2.25%" style="width: 2.25%">No.</th>
-                        <th class="final-student-heading" width="11%" style="width: 11%">Student No.</th>
-                        <th class="final-student-heading" width="11.75%" style="width: 11.75%">Last Name</th>
+                        <th class="final-student-heading" width="9%" style="width: 9%">Student No.</th>
+                        <th class="final-student-heading" width="8%" style="width: 8%">Last Name</th>
                         <th class="final-student-heading" width="11.75%" style="width: 11.75%">First Name</th>
                         <th class="final-student-heading" width="2.25%" style="width: 2.25%">MI</th>
                         <th class="written-column" width="3.75%" style="width: 3.75%">%</th>
@@ -401,11 +338,15 @@
                         <th class="final-result-heading final-grade-column" width="4%" style="width: 4%">Final<br>Grade</th>
                         <th class="final-result-heading" width="3.25%" style="width: 3.25%">Point<br>Equivalent</th>
                         <th class="final-result-heading" width="3.25%" style="width: 3.25%">Letter<br>Equivalent</th>
-                        <th class="final-result-heading" width="4%" style="width: 4%">Remarks</th>
+                        <th class="final-result-heading" width="9.25%" style="width: 9.25%">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($pageRows as $rowIndex => $row)
+                        @php
+                            $gradeOutcomeIsAlert = in_array($row[20] ?? null, ['Failed', 'UD'], true)
+                                || in_array('UD', array_slice($row, 5, 15), true);
+                        @endphp
                         <tr>
                             @for ($columnIndex = 0; $columnIndex < 21; $columnIndex++)
                                 @php
@@ -423,6 +364,7 @@
                                     <td class="final-grade-gap" width="2%" style="width: 2%"></td>
                                 @endif
                                 <td @class([
+                                    'grade-outcome-alert' => $gradeOutcomeIsAlert && $columnIndex >= 5,
                                     'final-grade-column' => $columnIndex === 17,
                                     'final-exam-value' => in_array($columnIndex, [11, 14], true),
                                     'final-points-value' => in_array($columnIndex, [6, 8, 11, 14], true),

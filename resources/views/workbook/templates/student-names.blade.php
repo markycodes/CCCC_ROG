@@ -113,13 +113,21 @@
             background: #d9edf2;
         }
 
-        .student-roster td {
+        .student-roster tbody td {
             height: 18pt;
+            font-size: 9pt;
             white-space: nowrap;
         }
 
         .student-roster td:nth-child(3) {
             font-weight: bold;
+        }
+
+        .student-roster tbody td:nth-child(3),
+        .student-roster tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
     </style>
 
