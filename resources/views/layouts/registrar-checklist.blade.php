@@ -23,7 +23,7 @@
         <button class="checklist-menu-toggle" type="button" data-checklist-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="checklist-mobile-menu">
             <span></span><span></span><span></span>
         </button>
-        <div class="topbar-right">
+        <div class="topbar-right" id="checklist-mobile-menu">
             <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
                 <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="4"></circle>
@@ -34,10 +34,11 @@
                 </svg>
             </button>
             @if (request()->routeIs('registrar.checklist.show'))
-                <a class="topbar-link is-active" href="{{ route('registrar.checklist.index') }}"><span aria-hidden="true">←</span> All students</a>
+                <a class="topbar-link" href="{{ route('registrar.checklist.index') }}"><span aria-hidden="true">←</span> All students</a>
             @else
-                <a class="topbar-link is-active" href="{{ route('registrar.checklist.index') }}" aria-current="page">Student checklist</a>
+                <a class="topbar-link {{ request()->routeIs('registrar.checklist.*') ? 'is-active' : '' }}" href="{{ route('registrar.checklist.index') }}" @if (request()->routeIs('registrar.checklist.*')) aria-current="page" @endif>Student checklist</a>
             @endif
+            <a class="topbar-link {{ request()->routeIs('registrar.gwa.*') ? 'is-active' : '' }}" href="{{ route('registrar.gwa.index') }}" @if (request()->routeIs('registrar.gwa.*')) aria-current="page" @endif>Compute GWA</a>
             <span class="account-name">Registrar · {{ auth()->user()->name }}</span>
             <form class="logout-form" method="POST" action="{{ route('logout') }}">
                 @csrf

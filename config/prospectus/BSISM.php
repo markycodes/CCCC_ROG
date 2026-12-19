@@ -9,10 +9,10 @@ return [
     'paper' => [0, 0, 612, 936],
     'copy_label' => 'DEAN’S COPY',
     'font_family' => 'Helvetica, Arial, sans-serif',
-    'cols' => ['18%', '40%', '8%', '8%', '8%', '18%'],
+    'cols' => ['22%', '36%', '8%', '8%', '8%', '18%'],
     'spacing' => ['line_height' => 1.05, 'row_pad' => 0.5, 'sem_gap' => 5],
     'font' => [
-        'republic' => 8, 'college' => 9, 'program' => 10, 'ref' => 8,
+        'republic' => 8, 'college' => 9, 'program' => 9, 'ref' => 8,
         'year' => 13, 'sem' => 10, 'colhead' => 9, 'row' => 9,
         'total' => 8.5, 'eval' => 8.5,
     ],

@@ -53,10 +53,11 @@ table.hdr { width: 100%; margin-top: 12pt; border-collapse: collapse; table-layo
 .hdr td.hdr-r { width: 25%; padding-left: 6pt; padding-top: 20pt; }
 .f-name { font-size: 9pt; font-weight: normal; margin-bottom: 7pt; }
 .f-line { font-size: 9pt; font-weight: normal; margin-bottom: 7pt; }
-.f-note { font-size: 8pt; font-weight: normal; margin-bottom: 7pt; line-height: 1.3; }
+.f-program { margin-bottom: 0; }
+.f-note { font-size: 8pt; font-weight: normal; margin: 0; line-height: 1; }
 .student-field-value { display: inline-block; border-bottom: 0.75pt solid #1f3a7a; line-height: 1.05; }
 .student-name { font-weight: bold; }
-.f-note span { white-space: nowrap; }
+.f-note span { white-space: normal; }
 .line { display: inline-block; border-bottom: 0.75pt solid #1f3a7a; height: 9pt; vertical-align: baseline; }
 .logos-t { border-collapse: collapse; margin: 0 auto 2pt auto; }
 .logos-t td { padding: 0 2pt; vertical-align: top; }

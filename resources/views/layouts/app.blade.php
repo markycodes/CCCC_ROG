@@ -7,6 +7,9 @@
     <title>@yield('title', 'Overview') · {{ config('app.name') }}</title>
     @include('partials.favicon')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (request()->routeIs('registrar.gwa.*'))
+        <link rel="stylesheet" href="{{ asset('css/student-checklist.css') }}?v={{ filemtime(public_path('css/student-checklist.css')) }}">
+    @endif
 </head>
 <body>
     @php
@@ -84,9 +87,13 @@
                         <div class="sidebar-group">
                             <div class="sidebar-group-label">Administration</div>
                             @if (auth()->user()->isRegistrar())
-                                <a class="nav-link {{ request()->routeIs('registrar.*') ? 'active' : '' }}" href="{{ route('registrar.checklist.index') }}" aria-label="Student checklist" data-tooltip="Student checklist">
+                                <a class="nav-link {{ request()->routeIs('registrar.checklist.*', 'registrar.prospectus.*') ? 'active' : '' }}" href="{{ route('registrar.checklist.index') }}" aria-label="Student checklist" data-tooltip="Student checklist">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
                                     <span>Student checklist</span>
+                                </a>
+                                <a class="nav-link {{ request()->routeIs('registrar.gwa.*') ? 'active' : '' }}" href="{{ route('registrar.gwa.index') }}" aria-label="Compute GWA" data-tooltip="Compute GWA">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5h14M7 16V9m5 7V4.5m5 11.5v-4"/><path d="m5 7 5-3 5 5 4-3"/></svg>
+                                    <span>Compute GWA</span>
                                 </a>
                             @endif
                             <a class="nav-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}" aria-label="Activity log" data-tooltip="Activity log">

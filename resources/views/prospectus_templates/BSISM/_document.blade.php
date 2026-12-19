@@ -4,8 +4,8 @@
 <td class="hdr-l">
  <div class="f-name"><strong>Name:</strong> @if ($student) <span class="student-field-value student-name">{{ $student->fullName() }}</span> @else <span class="line" style="width:88pt"></span> @endif</div>
  <div class="f-line">Student ID No.: @if ($student) <span class="student-field-value">{{ $student->student_number }}</span> @else <span class="line" style="width:60pt"></span> @endif</div>
- <div class="f-line">Program: @if ($student) <span class="student-field-value">{{ $programCode }}</span> @else <span class="line" style="width:60pt"></span> @endif</div>
- <div class="f-note"><span>Grades shown only for submitted course records</span></div>
+ <div class="f-line f-program">Program: @if ($student) <span class="student-field-value">{{ $programCode }}</span> @else <span class="line" style="width:60pt"></span> @endif</div>
+ <div class="f-note"><span>Grades shown only for<br>submitted course records</span></div>
  <div class="f-line"><span class="line" style="width:100%"></span></div>
 </td>
 <td class="hdr-c">
