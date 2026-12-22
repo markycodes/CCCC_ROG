@@ -9,7 +9,15 @@
 
         @if (($sheetSlug ?? null) === 'grading-sheet-finals')
             @page {
-                margin: 0 .34in .82in;
+                margin-top: 1.42in;
+            }
+        @elseif (in_array($sheetSlug ?? null, ['rog-midterm-grade', 'rog-final-grade'], true))
+            @page {
+                margin-top: 1.52in;
+            }
+        @elseif (($sheetSlug ?? null) === 'grading-sheet-midterm')
+            @page {
+                margin-top: 1.62in;
             }
         @elseif (in_array($sheetSlug ?? null, ['performance-tasks', 'written-works'], true))
             @page {
@@ -18,14 +26,6 @@
         @elseif (($sheetSlug ?? null) === 'student-names')
             @page {
                 margin: .96in .34in .82in;
-            }
-        @elseif (($sheetSlug ?? null) === 'grading-sheet-midterm')
-            @page {
-                margin-top: 1.72in;
-            }
-        @elseif (in_array($sheetSlug ?? null, ['rog-midterm-grade', 'rog-final-grade'], true))
-            @page {
-                margin-top: 1.72in;
             }
         @endif
 
@@ -74,14 +74,13 @@
         @endif
 
         .pdf-header.grading-header {
-            top: -1.65in;
-            height: 1.55in;
+            top: -1.42in;
+            height: 1.32in;
             border-bottom: none;
-            text-align: center;
         }
 
-        .pdf-header.rog-header {
-            top: -1.59in;
+        .pdf-header.grading-header.final-grade-sheet-header {
+            top: -1.32in;
         }
 
         .pdf-header table,
@@ -91,43 +90,48 @@
         }
 
         .pdf-header.grading-header table {
-            height: 100%;
+            height: .78in;
+            border-bottom: 1px solid #777;
         }
 
         .grading-header .pdf-logos {
-            width: 100%;
-            height: .46in;
-            text-align: center;
+            width: 20%;
+            text-align: left;
             white-space: nowrap;
         }
 
         .grading-header .pdf-logos img {
-            max-width: .42in;
-            max-height: .42in;
-            margin: 0 3px;
+            max-width: .66in;
+            max-height: .65in;
+            margin-right: 5px;
         }
 
         .grading-header .pdf-heading {
-            padding-left: 0;
-            color: #202020;
-            font-size: 9pt;
-            line-height: 1.02;
-            text-align: center;
+            padding-left: 8px;
+            color: #777;
+            font-size: 11pt;
+            line-height: 1.08;
+            text-align: left;
         }
 
         .grading-header .pdf-heading strong {
-            color: #111;
+            color: #333;
+        }
+
+        .grading-document-heading {
+            padding-top: 0;
+            text-align: center;
         }
 
         .grading-header .grading-institute {
             display: block;
-            margin-top: 2pt;
+            margin-top: 0;
             font-size: 13pt;
         }
 
         .grading-header .grading-document-title {
             display: block;
-            margin-top: 2pt;
+            margin-top: 5pt;
             font-size: 14pt;
         }
 
@@ -174,6 +178,10 @@
         @if (in_array($sheetSlug ?? null, ['grading-sheet-finals', 'performance-tasks', 'written-works'], true))
             .pdf-footer {
                 bottom: -.75in;
+            }
+        @elseif (in_array($sheetSlug ?? null, ['rog-midterm-grade', 'rog-final-grade'], true))
+            .pdf-footer {
+                bottom: -.72in;
             }
         @endif
 
@@ -228,53 +236,51 @@
     </style>
 </head>
 <body class="pdf-document">
-    @if (($sheetSlug ?? null) !== 'grading-sheet-finals')
-        <header @class([
-            'pdf-header',
-            'student-header' => ($sheetSlug ?? null) === 'student-names',
-            'grading-header' => in_array($sheetSlug ?? null, ['grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true),
-            'rog-header' => ($sheetSlug ?? null) === 'rog-midterm-grade',
-            'performance-header' => in_array($sheetSlug ?? null, ['performance-tasks', 'written-works'], true),
-        ])>
-            @if (in_array($sheetSlug ?? null, ['grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true))
-                <table>
-                    <tr>
-                        <td class="pdf-logos">
-                            <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
-                            <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
-                            <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="pdf-heading">
-                            <span>Republic of the Philippines</span><br>
-                            <span>Province of Samar</span>
-                            <strong>City of Catbalogan</strong>
-                            <strong>Catbalogan City Community College</strong>
-                            <strong class="grading-institute">Office of the Registrar</strong>
-                            <strong class="grading-document-title">{{ $sheetSlug === 'rog-midterm-grade' ? 'MIDTERM REPORT OF GRADES' : ($sheetSlug === 'rog-final-grade' ? 'REPORT OF GRADES' : 'MID TERM GRADING SHEET') }}</strong>
-                        </td>
-                    </tr>
-                </table>
-            @else
-                <table>
-                    <tr>
-                        <td class="pdf-logos">
-                            <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
-                            <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
-                            <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
-                        </td>
-                        <td class="pdf-heading">
-                            <span>Republic of the Philippines</span><br>
-                            <span>Province of Samar</span>
-                            <strong>CITY OF CATBALOGAN</strong>
-                            <strong>Catbalogan City Community College</strong>
-                        </td>
-                    </tr>
-                </table>
-            @endif
-        </header>
-    @endif
+    <header @class([
+        'pdf-header',
+        'student-header' => ($sheetSlug ?? null) === 'student-names',
+        'grading-header' => in_array($sheetSlug ?? null, ['grading-sheet-finals', 'grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true),
+        'final-grade-sheet-header' => ($sheetSlug ?? null) === 'grading-sheet-finals',
+        'performance-header' => in_array($sheetSlug ?? null, ['performance-tasks', 'written-works'], true),
+    ])>
+        @if (in_array($sheetSlug ?? null, ['grading-sheet-finals', 'grading-sheet-midterm', 'rog-midterm-grade', 'rog-final-grade'], true))
+            <table>
+                <tr>
+                    <td class="pdf-logos">
+                        <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
+                        <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
+                        <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
+                    </td>
+                    <td class="pdf-heading">
+                        <span>Republic of the Philippines</span><br>
+                        <span>Province of Samar</span>
+                        <strong>CITY OF CATBALOGAN</strong>
+                        <strong>Catbalogan City Community College</strong>
+                    </td>
+                </tr>
+            </table>
+            <div class="grading-document-heading">
+                <strong class="grading-institute">Office of the Registrar</strong>
+                <strong class="grading-document-title">{{ $sheetSlug === 'grading-sheet-finals' ? 'FINAL GRADE SHEET' : ($sheetSlug === 'grading-sheet-midterm' ? 'MID TERM GRADING SHEET' : ($sheetSlug === 'rog-midterm-grade' ? 'MIDTERM REPORT OF GRADES' : 'REPORT OF GRADES')) }}</strong>
+            </div>
+        @else
+            <table>
+                <tr>
+                    <td class="pdf-logos">
+                        <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
+                        <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
+                        <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
+                    </td>
+                    <td class="pdf-heading">
+                        <span>Republic of the Philippines</span><br>
+                        <span>Province of Samar</span>
+                        <strong>CITY OF CATBALOGAN</strong>
+                        <strong>Catbalogan City Community College</strong>
+                    </td>
+                </tr>
+            </table>
+        @endif
+    </header>
 
     <footer @class([
         'pdf-footer',

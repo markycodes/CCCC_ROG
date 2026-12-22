@@ -12,6 +12,7 @@ use App\Http\Controllers\GradeSubmissionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PastAssessmentController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Registrar\GwaController;
 use App\Http\Controllers\Registrar\ProspectusController;
 use App\Http\Controllers\RoleSwitchController;
 use App\Http\Controllers\TeacherCourseController;
@@ -56,6 +57,8 @@ Route::prefix('registrar')
     ->name('registrar.')
     ->middleware(['auth', 'role:registrar'])
     ->group(function (): void {
+        Route::get('/compute-gwa', [GwaController::class, 'index'])->name('gwa.index');
+        Route::post('/compute-gwa', [GwaController::class, 'store'])->name('gwa.store');
         Route::get('/checklist', [ProspectusController::class, 'index'])->name('checklist.index');
         Route::get('/checklist/{student}', [ProspectusController::class, 'show'])->name('checklist.show');
         Route::get('/checklist/{student}/prospectus', [ProspectusController::class, 'preview'])->name('prospectus.preview');

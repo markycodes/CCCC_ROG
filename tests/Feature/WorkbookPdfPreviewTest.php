@@ -573,8 +573,12 @@ class WorkbookPdfPreviewTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('Office of the Registrar', $html);
-        $this->assertStringContainsString('City of Catbalogan', $html);
+        $this->assertStringContainsString('CITY OF CATBALOGAN', $html);
         $this->assertStringContainsString('MID TERM GRADING SHEET', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.grading-course-meta \.field-value\s*\{[^}]*font-size:\s*9pt;/s',
+            $html
+        );
         $this->assertStringContainsString('Written Works</th>', $html);
         $this->assertStringContainsString('Performance Tasks</th>', $html);
         $this->assertStringContainsString('Major Exam</th>', $html);
@@ -611,6 +615,61 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('<td>91.30</td>', $html);
         $this->assertStringContainsString('<td>3.25</td>', $html);
         $this->assertStringContainsString('<td class="remarks-passed">Passed</td>', $html);
+    }
+
+    public function test_midterm_grade_outcome_cells_turn_red_for_failed_or_ud_rows(): void
+    {
+        $failedRow = array_fill(0, 16, null);
+        $failedRow[0] = 1;
+        $failedRow[1] = '2026000001';
+        $failedRow[2] = 'FAILED';
+        $failedRow[3] = 'STUDENT';
+        $failedRow[4] = 'A';
+        $failedRow[12] = 68;
+        $failedRow[13] = 1;
+        $failedRow[14] = 'D';
+        $failedRow[15] = 'Failed';
+
+        $udRow = array_fill(0, 16, null);
+        $udRow[0] = 2;
+        $udRow[1] = '2026000002';
+        $udRow[2] = 'UD';
+        $udRow[3] = 'STUDENT';
+        $udRow[4] = 'B';
+        $udRow[12] = 'UD';
+        $udRow[13] = 'UD';
+        $udRow[14] = 'UD';
+        $udRow[15] = 'UD';
+
+        $html = view('workbook.templates.grading-sheet-midterm', [
+            'course' => null,
+            'sheetSlug' => 'grading-sheet-midterm',
+            'sheet' => ['sections' => [['rows' => [$failedRow, $udRow]]]],
+        ])->render();
+
+        preg_match_all('/<td class="grade-outcome-alert(?:\s[^"]*)?"/', $html, $alertCells);
+
+        $this->assertSame(22, count($alertCells[0]));
+        $this->assertMatchesRegularExpression(
+            '/<td>1<\/td>\s*<td>2026000001<\/td>\s*<td>FAILED<\/td>\s*<td>STUDENT<\/td>\s*<td>A<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td>2<\/td>\s*<td>2026000002<\/td>\s*<td>UD<\/td>\s*<td>STUDENT<\/td>\s*<td>B<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td class="grade-outcome-alert">68\.00<\/td>\s*<td class="grade-outcome-alert">1\.00<\/td>\s*<td class="grade-outcome-alert">D<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td class="grade-outcome-alert">UD<\/td>\s*<td class="grade-outcome-alert">UD<\/td>\s*<td class="grade-outcome-alert">UD<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.grading-table \.grade-outcome-alert\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/',
+            $html
+        );
     }
 
     public function test_midterm_grading_sheet_shows_one_signature_block_after_the_student_pages(): void
@@ -681,7 +740,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(3, $this->midtermGradingSheetPdfPageCount(41));
     }
 
-    public function test_finals_grading_sheet_preview_is_landscape_and_uses_its_own_header(): void
+    public function test_finals_grading_sheet_preview_is_landscape_and_uses_the_shared_header(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
@@ -717,11 +776,24 @@ class WorkbookPdfPreviewTest extends TestCase
         );
         preg_match_all('/<tr>/', $studentTableBodies[1][0], $studentTableRows);
 
-        $this->assertStringContainsString('<header class="final-header">', $html);
+        $this->assertStringContainsString('<header class="pdf-header grading-header final-grade-sheet-header">', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.grading-header\.final-grade-sheet-header\s*\{\s*top:\s*-1\.32in;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.grading-header \.pdf-logos\s*\{\s*width:\s*20%;\s*text-align:\s*left;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.final-course-meta \.field-value\s*\{[^}]*font-size:\s*9pt;/s',
+            $html
+        );
         $this->assertSame(1, count($studentTableRows[0]));
-        $this->assertStringNotContainsString('<header class="pdf-header', $html);
+        $this->assertStringNotContainsString('Institute of Criminal Justice Education and Safety', $html);
+        $this->assertStringContainsString('Office of the Registrar', $html);
         $this->assertStringContainsString('<footer class="pdf-footer">', $html);
-        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin:\s*0 \.34in \.82in;/s', $html);
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin-top:\s*1\.42in;/s', $html);
         $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*bottom:\s*-\.75in;/s', $html);
         $this->assertStringContainsString(
             '<th class="final-student-heading" width="2.25%" style="width: 2.25%">No.</th>',
@@ -732,7 +804,19 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertStringContainsString(
-            '<th class="final-student-heading" width="11.75%" style="width: 11.75%">Last Name</th>',
+            '<th class="final-student-heading" width="9%" style="width: 9%">Student No.</th>',
+            $html
+        );
+        $this->assertStringContainsString(
+            '<th class="final-student-heading" width="8%" style="width: 8%">Last Name</th>',
+            $html
+        );
+        $this->assertStringContainsString(
+            '<th class="final-result-heading" width="9.25%" style="width: 9.25%">Remarks</th>',
+            $html
+        );
+        $this->assertStringContainsString(
+            '<col width="9.25%" style="width: 9.25%">',
             $html
         );
         $this->assertSame(
@@ -802,6 +886,41 @@ class WorkbookPdfPreviewTest extends TestCase
         }
     }
 
+    public function test_finals_grading_sheet_highlights_all_grade_data_for_failed_and_ud_rows(): void
+    {
+        $failedRow = array_fill(0, 21, null);
+        $failedRow[0] = 1;
+        $failedRow[1] = '2026000001';
+        $failedRow[2] = 'FAILED';
+        $failedRow[3] = 'STUDENT';
+
+        for ($columnIndex = 5; $columnIndex < 20; $columnIndex++) {
+            $failedRow[$columnIndex] = '1';
+        }
+
+        $failedRow[20] = 'Failed';
+
+        $udRow = $failedRow;
+        $udRow[0] = 2;
+        $udRow[2] = 'UD';
+        $udRow[18] = 'UD';
+        $udRow[20] = 'UD';
+
+        $html = view('workbook.templates.grading-sheet-finals', [
+            'course' => null,
+            'sheetSlug' => 'grading-sheet-finals',
+            'sheet' => ['sections' => [['rows' => [$failedRow, $udRow]]]],
+        ])->render();
+
+        preg_match_all('/<td class="[^"]*grade-outcome-alert[^"]*"/', $html, $alertCells);
+
+        $this->assertSame(32, count($alertCells[0]));
+        $this->assertMatchesRegularExpression(
+            '/\.final-grade-table \.grade-outcome-alert\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/',
+            $html
+        );
+    }
+
     public function test_grade_remarks_render_failed_in_red_and_passed_in_bold_black(): void
     {
         $templates = [
@@ -830,16 +949,18 @@ class WorkbookPdfPreviewTest extends TestCase
                 'sheet' => ['sections' => $sections],
             ])->render();
 
+            $failedClass = $sheetSlug === 'rog-final-grade' ? 'grade-outcome-alert' : 'remarks-failed';
             $this->assertMatchesRegularExpression(
-                '/<td class="remarks-failed"[^>]*>\s*Failed\s*<\/td>/s',
+                '/<td class="[^"]*'.$failedClass.'[^"]*"[^>]*>\s*Failed\s*<\/td>/s',
                 $html
             );
             $this->assertMatchesRegularExpression(
                 '/<td class="remarks-passed"[^>]*>\s*Passed\s*<\/td>/s',
                 $html
             );
+            $failedStyleSelector = $sheetSlug === 'rog-final-grade' ? '.grade-outcome-alert' : '.remarks-failed';
             $this->assertMatchesRegularExpression(
-                '/\.remarks-failed\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/',
+                '/'.preg_quote($failedStyleSelector, '/').'\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/',
                 $html
             );
             $this->assertMatchesRegularExpression(
@@ -948,6 +1069,13 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertSame(1, $this->rogGradeReportPdfPageCount('rog-midterm-grade', 30));
     }
 
+    public function test_rog_grade_reports_fit_thirty_students_with_long_first_names_on_one_page(): void
+    {
+        foreach (['rog-midterm-grade', 'rog-final-grade'] as $sheetSlug) {
+            $this->assertSame(1, $this->rogGradeReportPdfPageCount($sheetSlug, 30, true), $sheetSlug);
+        }
+    }
+
     public function test_rog_midterm_grade_starts_a_new_page_after_thirty_students(): void
     {
         $this->assertSame(2, $this->rogGradeReportPdfPageCount('rog-midterm-grade', 31));
@@ -1024,7 +1152,7 @@ class WorkbookPdfPreviewTest extends TestCase
     public function test_rog_midterm_grade_template_renders_course_scale_and_student_report(): void
     {
         $html = view('workbook.templates.rog-midterm-grade', [
-            'course' => null,
+            'course' => (object) ['credits' => 3, 'room' => 'CRIM RM. 101', 'schedule' => 'TF · 9:00-10:30 AM'],
             'sheetSlug' => 'rog-midterm-grade',
             'sheet' => [
                 'sections' => [
@@ -1055,6 +1183,8 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('MIDTERM REPORT OF GRADES', $html);
         $this->assertSame(1, count($studentTableRows[0]));
         $this->assertStringContainsString('GRADING SYSTEM</th>', $html);
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin-top:\s*1\.52in;/s', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*bottom:\s*-\.72in;/s', $html);
         $this->assertMatchesRegularExpression(
             '/<td width="47%" style="width: 47%"><span class="field-label">Academic Year<\/span>/',
             $html
@@ -1067,6 +1197,9 @@ class WorkbookPdfPreviewTest extends TestCase
             '/<td width="47%" style="width: 47%"><span class="field-label">Credit<\/span>/',
             $html
         );
+        $this->assertStringContainsString('<span class="field-value">3 Units</span>', $html);
+        $this->assertStringContainsString('<span class="field-value">ROOM 101</span>', $html);
+        $this->assertStringContainsString('<span class="field-value">TUESDAY/FRIDAY</span>', $html);
         $this->assertMatchesRegularExpression(
             '/<td width="25%" style="width: 25%"><span class="field-label">Day<\/span>/',
             $html
@@ -1092,24 +1225,85 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertMatchesRegularExpression(
+            '/\.rog-course-meta \.field-value\s*\{[^}]*font-size:\s*9pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-grade-scale td\s*\{[^}]*font-size:\s*6pt;[^}]*white-space:\s*nowrap;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table tbody td\s*\{\s*height:\s*13pt;\s*font-size:\s*9pt;\s*line-height:\s*1;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
             '/\.rog-grade-scale th\s*\{[^}]*height:\s*20pt;/s',
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/<td>A\+<\/td>\s*<td class="grade-scale-gap"><\/td>\s*<td>83–85<\/td>/s',
+            '/<td>A\+<\/td>\s*<td class="grade-scale-gap"><\/td>\s*<td>83 - 85<\/td>/s',
             $html
         );
-        $this->assertStringContainsString('98–100', $html);
+        $this->assertStringContainsString('<td>A+</td>', $html);
+        $this->assertStringContainsString('<td>B+</td>', $html);
+        $this->assertStringContainsString('<td>C+</td>', $html);
+        $this->assertStringContainsString('<td>A-</td>', $html);
+        $this->assertStringContainsString('<td>B-</td>', $html);
+        $this->assertStringContainsString('<td>C-</td>', $html);
+        $this->assertStringNotContainsString('−', $html);
+        $this->assertStringContainsString('98 - 100', $html);
         $this->assertStringContainsString('Below 75', $html);
         $this->assertStringContainsString('Department', $html);
         $this->assertStringContainsString('As per Board Resolution No. XXXX, Series 2024', $html);
         $this->assertStringContainsString('Midterm<br>Grade</th>', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table tbody td:nth-child\(3\),\s*\.rog-student-table tbody td:nth-child\(4\)\s*\{\s*text-align:\s*justify;\s*text-align-last:\s*justify;\s*white-space:\s*normal;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<th width="13%" style="width: 13%">Student No\.<\/th>\s*<th width="14%" style="width: 14%">Last Name<\/th>\s*<th width="21%" style="width: 21%">First Name<\/th>/',
+            $html
+        );
         $this->assertStringContainsString('Point Equiv</th>', $html);
         $this->assertStringContainsString('Letter Equiv</th>', $html);
         $this->assertStringContainsString('<td>91.30</td>', $html);
         $this->assertStringContainsString('<td>3.25</td>', $html);
         $this->assertStringContainsString('<td class="remarks-passed">Passed</td>', $html);
         $this->assertStringContainsString('Brgy. Payao, Catbalogan City, Samar, Philippines 6700', $html);
+    }
+
+    public function test_rog_midterm_grade_highlights_failed_and_ud_outcomes_in_red(): void
+    {
+        $failedRow = array_fill(0, 9, null);
+        $failedRow[5] = 68;
+        $failedRow[6] = 1;
+        $failedRow[7] = 'D';
+        $failedRow[8] = 'Failed';
+
+        $udRow = array_fill(0, 9, null);
+        $udRow[5] = 66.44;
+        $udRow[6] = 'UD';
+        $udRow[7] = 'UD';
+        $udRow[8] = 'UD';
+
+        $html = view('workbook.templates.rog-midterm-grade', [
+            'course' => null,
+            'sheetSlug' => 'rog-midterm-grade',
+            'sheet' => ['sections' => [['rows' => []], ['rows' => [$failedRow, $udRow]]]],
+        ])->render();
+
+        $this->assertMatchesRegularExpression(
+            '/<td class="grade-outcome-alert">68\.00<\/td>\s*<td class="grade-outcome-alert">1\.00<\/td>\s*<td class="grade-outcome-alert">D<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<td class="grade-outcome-alert">66\.44<\/td>\s*<td class="grade-outcome-alert">UD<\/td>\s*<td class="grade-outcome-alert">UD<\/td>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table \.grade-outcome-alert\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/',
+            $html
+        );
     }
 
     public function test_rog_final_grade_fits_thirty_students_on_one_page(): void
@@ -1130,7 +1324,7 @@ class WorkbookPdfPreviewTest extends TestCase
     public function test_rog_final_grade_template_renders_all_scale_rows_and_final_report_columns(): void
     {
         $html = view('workbook.templates.rog-final-grade', [
-            'course' => null,
+            'course' => (object) ['credits' => 3, 'room' => '101', 'schedule' => 'TF · 9:00-10:30 AM'],
             'sheetSlug' => 'rog-final-grade',
             'sheet' => [
                 'sections' => [
@@ -1163,6 +1357,32 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('<footer class="pdf-footer">', $html);
         $this->assertStringContainsString('Office of the Registrar', $html);
         $this->assertStringContainsString('REPORT OF GRADES', $html);
+        $this->assertMatchesRegularExpression('/@page\s*\{\s*margin-top:\s*1\.52in;/s', $html);
+        $this->assertMatchesRegularExpression('/\.pdf-footer\s*\{\s*bottom:\s*-\.72in;/s', $html);
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.grading-header\s*\{\s*top:\s*-1\.42in;\s*height:\s*1\.32in;\s*border-bottom:\s*none;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.pdf-header\.grading-header table\s*\{\s*height:\s*\.78in;\s*border-bottom:\s*1px solid #777;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.grading-document-heading\s*\{\s*padding-top:\s*0;\s*text-align:\s*center;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.grading-header \.grading-institute\s*\{\s*display:\s*block;\s*margin-top:\s*0;\s*font-size:\s*13pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.grading-header \.grading-document-title\s*\{\s*display:\s*block;\s*margin-top:\s*5pt;\s*font-size:\s*14pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<header class="pdf-header grading-header">.*?<table>.*?CITY OF CATBALOGAN.*?<\/table>\s*<div class="grading-document-heading">\s*<strong class="grading-institute">Office of the Registrar<\/strong>\s*<strong class="grading-document-title">REPORT OF GRADES<\/strong>/s',
+            $html
+        );
         $this->assertSame(1, count($studentTableRows[0]));
         $this->assertStringContainsString('GRADING SYSTEM</th>', $html);
         $this->assertMatchesRegularExpression(
@@ -1177,8 +1397,19 @@ class WorkbookPdfPreviewTest extends TestCase
             '/<td width="47%" style="width: 47%"><span class="field-label">Credit<\/span>/',
             $html
         );
+        $this->assertStringContainsString('<span class="field-value">3 Units</span>', $html);
+        $this->assertStringContainsString('<span class="field-value">ROOM 101</span>', $html);
+        $this->assertStringContainsString('<span class="field-value">TUESDAY/FRIDAY</span>', $html);
         $this->assertMatchesRegularExpression(
             '/<td width="25%" style="width: 25%"><span class="field-label">Day<\/span>/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-course-meta \.field-value\s*\{[^}]*font-size:\s*9pt;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-grade-scale td\s*\{[^}]*font-size:\s*6pt;[^}]*white-space:\s*nowrap;/s',
             $html
         );
         $this->assertMatchesRegularExpression(
@@ -1190,13 +1421,43 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertStringContainsString('<td>98 - 100</td>', $html);
+        $this->assertStringContainsString('<td>A+</td>', $html);
+        $this->assertStringContainsString('<td>B+</td>', $html);
+        $this->assertStringContainsString('<td>C+</td>', $html);
+        $this->assertStringContainsString('<td>A-</td>', $html);
+        $this->assertStringContainsString('<td>B-</td>', $html);
+        $this->assertStringContainsString('<td>C-</td>', $html);
+        $this->assertStringNotContainsString('−', $html);
         $this->assertStringContainsString('Below 69.5', $html);
+        $this->assertMatchesRegularExpression(
+            '/<td class="grade-scale-note" colspan="9">\s*\* AD \(Authorized Dropped\).*?<\/td>\s*<\/tr>\s*<tr>\s*<td class="grade-scale-resolution" colspan="9">\s*As per Board Resolution No\. 18, Series 2024\s*<\/td>/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-data-gap\s*\{\s*height:\s*8pt;\s*\}/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table tbody td\s*\{\s*height:\s*13pt;\s*font-size:\s*9pt;\s*line-height:\s*1;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.rog-student-table tbody td:nth-child\(3\),\s*\.rog-student-table tbody td:nth-child\(4\)\s*\{\s*text-align:\s*justify;\s*text-align-last:\s*justify;\s*white-space:\s*normal;/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<div class="rog-data-gap" aria-hidden="true"><\/div>\s*<table class="rog-student-table">/',
+            $html
+        );
         $this->assertStringContainsString('<th width="9.5%" style="width: 9.5%">Final<br>Grade</th>', $html);
         $this->assertStringContainsString('<th width="9.5%" style="width: 9.5%">Point<br>Equivalent</th>', $html);
         $this->assertStringContainsString('<th width="9.5%" style="width: 9.5%">Letter<br>Equivalent</th>', $html);
+        $this->assertMatchesRegularExpression(
+            '/<th width="13%" style="width: 13%">Student No\.<\/th>\s*<th width="13%" style="width: 13%">Last Name<\/th>\s*<th width="21%" style="width: 21%">First Name<\/th>/',
+            $html
+        );
         $this->assertStringNotContainsString('Midterm<br>Grade</th>', $html);
         $this->assertStringContainsString('<th width="15%" style="width: 15%">Remarks</th>', $html);
-        $this->assertStringContainsString('As per Board Resolution No. 18, Series 2024', $html);
         $this->assertStringContainsString('<td>ABAIGAR</td>', $html);
         $this->assertStringContainsString('<td>ROCHELLE</td>', $html);
         $this->assertStringNotContainsString('<td>91</td>', $html);
@@ -1206,7 +1467,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertStringContainsString('Brgy. Payao, Catbalogan City, Samar, Philippines 6700', $html);
     }
 
-    public function test_rog_final_grade_renders_ud_in_red_equivalents_and_black_bold_remarks(): void
+    public function test_rog_final_grade_highlights_failed_and_ud_outcomes_in_red(): void
     {
         $html = view('workbook.templates.rog-final-grade', [
             'course' => null,
@@ -1214,21 +1475,24 @@ class WorkbookPdfPreviewTest extends TestCase
             'sheet' => [
                 'sections' => [
                     ['rows' => []],
-                    ['rows' => [[1, '2025001063', 'OBLINO', 'CLARENCE', 'P', 66.44, 66.44, 'UD', 'UD', 'UD']]],
+                    ['rows' => [
+                        [1, '2025001063', 'OBLINO', 'CLARENCE', 'P', 66.44, 66.44, 'UD', 'UD', 'UD'],
+                        [2, '2025001064', 'SAMPLE', 'STUDENT', 'A', 68, 68, 1, 'D', 'Failed'],
+                    ]],
                 ],
             ],
         ])->render();
 
         $this->assertMatchesRegularExpression(
-            '/<td class="equivalent-undetermined">UD<\/td>\s*<td class="equivalent-undetermined">UD<\/td>\s*<td class="remarks-undetermined">UD<\/td>/',
+            '/<td class="grade-outcome-alert">66\.44<\/td>\s*<td class="grade-outcome-alert">UD<\/td>\s*<td class="grade-outcome-alert">UD<\/td>\s*<td class="grade-outcome-alert">UD<\/td>/',
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/\.rog-student-table \.equivalent-undetermined\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/s',
+            '/<td class="grade-outcome-alert">68\.00<\/td>\s*<td class="grade-outcome-alert">1\.00<\/td>\s*<td class="grade-outcome-alert">D<\/td>\s*<td class="grade-outcome-alert">Failed<\/td>/',
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/\.rog-student-table \.remarks-undetermined\s*\{\s*color:\s*#000;\s*font-weight:\s*bold;/s',
+            '/\.rog-student-table \.grade-outcome-alert\s*\{\s*color:\s*#f00;\s*font-weight:\s*bold;/s',
             $html
         );
     }
@@ -1326,7 +1590,7 @@ class WorkbookPdfPreviewTest extends TestCase
         $this->assertMatchesRegularExpression('/\.pdf-footer\.student-footer\s*\{\s*bottom:\s*-\.70in;/s', $html);
     }
 
-    public function test_course_metadata_names_wrap_in_all_workbook_templates(): void
+    public function test_all_workbook_templates_use_nine_point_data_and_justify_student_names(): void
     {
         $longName = 'JOHN LLOYD D. CASIS DECANO CASIS CASIS DECANO';
         $course = (object) [
@@ -1346,18 +1610,18 @@ class WorkbookPdfPreviewTest extends TestCase
             'assessments' => collect(),
         ];
         $templateSelectors = [
-            'student-names' => '.student-meta',
-            'attendance-record' => '.attendance-meta',
-            'performance-tasks' => '.performance-meta',
-            'written-works' => '.written-meta',
-            'major-exams' => '.major-meta',
-            'grading-sheet-midterm' => '.grading-course-meta',
-            'grading-sheet-finals' => '.final-course-meta',
-            'rog-midterm-grade' => '.rog-course-meta',
-            'rog-final-grade' => '.rog-course-meta',
+            'student-names' => ['.student-meta', '.student-roster', '9pt'],
+            'attendance-record' => ['.attendance-meta', '.attendance-table', '8pt'],
+            'performance-tasks' => ['.performance-meta', '.performance-table', '9pt'],
+            'written-works' => ['.written-meta', '.written-table', '9pt'],
+            'major-exams' => ['.major-meta', '.major-records', '9pt'],
+            'grading-sheet-midterm' => ['.grading-course-meta', '.grading-table', '9pt'],
+            'grading-sheet-finals' => ['.final-course-meta', '.final-grade-table', '9pt'],
+            'rog-midterm-grade' => ['.rog-course-meta', '.rog-student-table', '9pt'],
+            'rog-final-grade' => ['.rog-course-meta', '.rog-student-table', '9pt'],
         ];
 
-        foreach ($templateSelectors as $sheetSlug => $metadataSelector) {
+        foreach ($templateSelectors as $sheetSlug => [$metadataSelector, $dataTableSelector, $dataFontSize]) {
             $html = view('workbook.templates.'.$sheetSlug, [
                 'attendanceSessions' => collect(),
                 'course' => $course,
@@ -1374,6 +1638,21 @@ class WorkbookPdfPreviewTest extends TestCase
             );
             $this->assertMatchesRegularExpression(
                 '/'.preg_quote($metadataSelector, '/').' \.field-value\s*\{[^}]*white-space:\s*normal;\s*word-wrap:\s*break-word;/s',
+                $html,
+                $sheetSlug
+            );
+            $this->assertMatchesRegularExpression(
+                '/'.preg_quote($metadataSelector, '/').' \.field-value\s*\{[^}]*font-size:\s*9pt;/s',
+                $html,
+                $sheetSlug
+            );
+            $this->assertMatchesRegularExpression(
+                '/'.preg_quote($dataTableSelector, '/').' tbody td\s*\{[^}]*font-size:\s*'.preg_quote($dataFontSize, '/').';/s',
+                $html,
+                $sheetSlug
+            );
+            $this->assertMatchesRegularExpression(
+                '/'.preg_quote($dataTableSelector, '/').' tbody td:nth-child\(3\),\s*'.preg_quote($dataTableSelector, '/').' tbody td:nth-child\(4\)\s*\{\s*text-align:\s*justify;\s*text-align-last:\s*justify;\s*white-space:\s*normal;/s',
                 $html,
                 $sheetSlug
             );
@@ -1858,14 +2137,14 @@ class WorkbookPdfPreviewTest extends TestCase
         return \count($pages[0]);
     }
 
-    private function rogGradeReportPdfPageCount(string $sheetSlug, int $studentCount): int
+    private function rogGradeReportPdfPageCount(string $sheetSlug, int $studentCount, bool $longFirstNames = false): int
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $teacher = User::factory()->create(['role' => User::ROLE_TEACHER]);
         $course = $teacher->courses()->create([
             'semester' => '1st Semester',
             'academic_year' => '2026-2027',
-            'course_code' => 'GED 1009',
+            'course_code' => $longFirstNames && $sheetSlug === 'rog-final-grade' ? 'GED 1010' : 'GED 1009',
             'course_title' => 'Life and Works of Rizal',
             'section' => 'ENTREP 102',
             'schedule' => 'MTH - 7:00-8:30 AM',
@@ -1878,7 +2157,7 @@ class WorkbookPdfPreviewTest extends TestCase
             $course->students()->create([
                 'student_number' => sprintf('202600%04d', $index),
                 'last_name' => 'Student'.$index,
-                'first_name' => 'Test',
+                'first_name' => $longFirstNames ? 'GERIELHELYN CHARISSE' : 'Test',
             ]);
         }
 

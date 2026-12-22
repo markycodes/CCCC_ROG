@@ -51,7 +51,7 @@
         .grading-course-meta .field-value {
             display: block;
             margin-top: 3pt;
-            font-size: 7.5pt;
+            font-size: 9pt;
             font-weight: bold;
             line-height: 1.05;
             text-align: center;
@@ -130,8 +130,16 @@
 
         .grading-table tbody td {
             height: 14pt;
+            font-size: 9pt;
             line-height: 1;
             white-space: nowrap;
+        }
+
+        .grading-table tbody td:nth-child(3),
+        .grading-table tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
 
         .grading-table tbody td:nth-child(3) {
@@ -139,6 +147,11 @@
         }
 
         .grading-table .remarks-failed {
+            color: #f00;
+            font-weight: bold;
+        }
+
+        .grading-table .grade-outcome-alert {
             color: #f00;
             font-weight: bold;
         }
@@ -280,6 +293,10 @@
                 </thead>
                 <tbody>
                     @foreach ($pageRows as $rowIndex => $row)
+                        @php
+                            $gradeOutcomeIsAlert = in_array($row[15] ?? null, ['Failed', 'UD'], true)
+                                || in_array('UD', array_slice($row, 12, 3), true);
+                        @endphp
                         <tr>
                             @for ($columnIndex = 0; $columnIndex < 16; $columnIndex++)
                                 @php
@@ -296,7 +313,9 @@
                                 @if ($columnIndex === 9)
                                     <td class="grading-gap"></td>
                                 @endif
-                                @if ($columnIndex === 15 && $cellValue === 'Failed')
+                                @if ($gradeOutcomeIsAlert && $columnIndex >= 5)
+                                    <td class="grade-outcome-alert{{ $columnIndex === 15 && $cellValue === 'Failed' ? ' remarks-failed' : '' }}">{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * $rowsPerPage + $rowIndex + 1) : '') }}</td>
+                                @elseif ($columnIndex === 15 && $cellValue === 'Failed')
                                     <td class="remarks-failed">{{ $cellValue }}</td>
                                 @elseif ($columnIndex === 15 && $cellValue === 'Passed')
                                     <td class="remarks-passed">{{ $cellValue }}</td>

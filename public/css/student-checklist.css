@@ -2553,10 +2553,285 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
     }
 }
 
+.gwa-page {
+    display: grid;
+    gap: 20px;
+}
+
+.gwa-page .welcome-row {
+    min-height: 0;
+    align-items: flex-start;
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.gwa-page .welcome-copy {
+    max-width: 100%;
+    padding: 0;
+}
+
+.gwa-page .welcome-copy h1 {
+    margin: 8px 0 6px;
+    font-size: 25px;
+    letter-spacing: -.8px;
+    line-height: 1.3;
+}
+
+.gwa-page .welcome-intro {
+    max-width: none;
+    margin-bottom: 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.gwa-panel,
+.gwa-result-panel {
+    padding: 22px;
+    border: 1px solid #e7e6de;
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    box-shadow: 0 8px 24px rgb(37 42 35 / 5%);
+}
+
+.gwa-panel-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.gwa-eyebrow {
+    color: #a2946a;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .12em;
+}
+
+.gwa-panel-heading h2,
+.gwa-result-panel h2 {
+    margin: 6px 0 0;
+    color: #292a25;
+    font-size: 19px;
+}
+
+.gwa-panel-heading p,
+.gwa-result-panel p {
+    max-width: 470px;
+    margin: 0;
+    color: #788079;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.gwa-selection-form {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.5fr) repeat(2, minmax(150px, 1fr)) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.gwa-selection-form label {
+    display: grid;
+    gap: 7px;
+    color: #565d55;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.gwa-selection-form select,
+.gwa-grade-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 1px solid #dddcd2;
+    border-radius: 6px;
+    color: #30352f;
+    background: #fff;
+    font-size: 12px;
+}
+
+.gwa-selection-form select:focus-visible,
+.gwa-grade-input:focus-visible {
+    outline: 2px solid #c6784b;
+    outline-offset: 2px;
+}
+
+.gwa-load-button,
+.gwa-compute-button {
+    min-height: 40px;
+    border: 0;
+    cursor: pointer;
+}
+
+.gwa-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.gwa-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.gwa-table th {
+    padding: 11px 12px;
+    border-bottom: 1px solid #e7e6de;
+    color: #747b70;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .07em;
+    white-space: nowrap;
+}
+
+.gwa-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #efeee9;
+    color: #434a42;
+    font-size: 12px;
+}
+
+.gwa-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.gwa-course-code {
+    color: #343a32 !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gwa-grade-input {
+    max-width: 125px;
+}
+
+.gwa-field-error {
+    display: block;
+    margin-top: 5px;
+    color: #b42318;
+    font-size: 10px;
+}
+
+.gwa-validation-message {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid #f1c4bd;
+    border-radius: 6px;
+    color: #8f261e;
+    background: #fff5f3;
+    font-size: 12px;
+}
+
+.gwa-validation-message ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.gwa-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #efeee9;
+}
+
+.gwa-form-footer > span {
+    color: #788079;
+    font-size: 11px;
+}
+
+.gwa-empty-state {
+    padding: 26px !important;
+    color: #788079 !important;
+    text-align: center;
+}
+
+.gwa-result-panel {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 18px;
+    border-color: #e9d8c8;
+    background: #fffaf4;
+}
+
+.gwa-result-value {
+    color: #873916;
+    font-size: 38px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+}
+
+.gwa-result-table-wrap {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid #eee2d5;
+}
+
+@media (max-width: 1100px) {
+    .gwa-selection-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gwa-load-button {
+        justify-self: start;
+    }
+}
+
 @media (max-width: 650px) {
     body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar,
     body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .app-shell.sidebar-collapsed .main-shell > .topbar {
         padding-right: 18px;
         padding-left: 18px;
+    }
+
+    .gwa-page {
+        gap: 14px;
+    }
+
+    .gwa-panel,
+    .gwa-result-panel {
+        padding: 16px;
+    }
+
+    .gwa-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .gwa-selection-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gwa-selection-form select,
+    .gwa-grade-input {
+        min-height: 44px;
+    }
+
+    .gwa-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .gwa-compute-button {
+        justify-content: center;
+    }
+
+    .gwa-result-panel {
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+    }
+
+    .gwa-result-value {
+        font-size: 30px;
+    }
+
+    .gwa-table th,
+    .gwa-table td {
+        padding: 9px 10px;
     }
 }

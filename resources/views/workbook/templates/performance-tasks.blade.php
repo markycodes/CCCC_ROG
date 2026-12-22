@@ -103,7 +103,7 @@
         .performance-meta .field-value {
             display: block;
             margin-top: 2pt;
-            font-size: 7.5pt;
+            font-size: 9pt;
             font-weight: bold;
             line-height: 1;
             text-align: center;
@@ -216,8 +216,16 @@
 
         .performance-table tbody td {
             height: 12pt;
+            font-size: 9pt;
             line-height: 1;
             white-space: nowrap;
+        }
+
+        .performance-table tbody td:nth-child(3),
+        .performance-table tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
 
         .performance-table tbody .student-cell {

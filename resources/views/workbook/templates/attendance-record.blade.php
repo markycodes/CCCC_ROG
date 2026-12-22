@@ -63,7 +63,7 @@
         .attendance-meta .field-value {
             display: block;
             margin-top: 2pt;
-            font-size: 7.5pt;
+            font-size: 9pt;
             font-weight: bold;
             line-height: 1;
             text-align: center;
@@ -156,8 +156,16 @@
 
         .attendance-table tbody td {
             height: 11pt;
+            font-size: 8pt;
             line-height: 1;
             white-space: nowrap;
+        }
+
+        .attendance-table tbody td:nth-child(3),
+        .attendance-table tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
 
         .attendance-table .student-cell {

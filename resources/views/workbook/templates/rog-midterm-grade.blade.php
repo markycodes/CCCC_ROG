@@ -12,11 +12,15 @@
 
         $leftGradeScale = array_slice($gradeScale, 0, 5);
         $rightGradeScale = array_slice($gradeScale, 5, 5);
+        $room = preg_replace('/^.*\b(?:ROOM|RM)\.?\s*/i', '', trim($course?->room ?? '')) ?? '';
+        $roomDisplay = $room !== '' ? 'ROOM '.$room : '—';
         $scheduleParts = array_pad(
             preg_split('/\s*(?:·|\|)\s*|\s+[-–—]\s+(?=\d)/u', $course?->schedule ?? '', 2),
             2,
             ''
         );
+        $day = strtoupper(trim($scheduleParts[0] ?? ''));
+        $dayDisplay = $day === 'TF' ? 'TUESDAY/FRIDAY' : $day;
     @endphp
 
     <style>
@@ -61,7 +65,7 @@
         .rog-course-meta .field-value {
             display: block;
             margin-top: 3pt;
-            font-size: 7.5pt;
+            font-size: 9pt;
             font-weight: bold;
             line-height: 1.05;
             text-align: center;
@@ -84,6 +88,7 @@
 
         .rog-grade-scale td {
             padding: 1.5pt 1pt;
+            font-size: 6pt;
             font-weight: bold;
             text-align: center;
             white-space: nowrap;
@@ -132,11 +137,17 @@
 
         .rog-student-table tbody td {
             height: 13pt;
+            font-size: 9pt;
             line-height: 1;
             white-space: nowrap;
         }
 
         .rog-student-table .remarks-failed {
+            color: #f00;
+            font-weight: bold;
+        }
+
+        .rog-student-table .grade-outcome-alert {
             color: #f00;
             font-weight: bold;
         }
@@ -148,6 +159,13 @@
 
         .rog-student-table tbody td:nth-child(3) {
             font-weight: bold;
+        }
+
+        .rog-student-table tbody td:nth-child(3),
+        .rog-student-table tbody td:nth-child(4) {
+            text-align: justify;
+            text-align-last: justify;
+            white-space: normal;
         }
 
         .rog-student-table tbody td:nth-child(6),
@@ -235,13 +253,13 @@
                         <table class="rog-course-meta">
                             <tr>
                                 <td width="28%" style="width: 28%"><span class="field-label">Section</span><span class="field-value">{{ strtoupper($course?->section ?? '—') }}</span></td>
-                                <td width="47%" style="width: 47%"><span class="field-label">Credit</span><span class="field-value">{{ $course?->credits ?? '—' }}</span></td>
-                                <td width="25%" style="width: 25%"><span class="field-label">Day</span><span class="field-value">{{ strtoupper($scheduleParts[0] ?? '') ?: '—' }}</span></td>
+                                <td width="47%" style="width: 47%"><span class="field-label">Credit</span><span class="field-value">{{ $course?->credits !== null ? $course->credits.' Units' : '—' }}</span></td>
+                                <td width="25%" style="width: 25%"><span class="field-label">Day</span><span class="field-value">{{ $dayDisplay ?: '—' }}</span></td>
                             </tr>
                         </table>
                         <table class="rog-course-meta">
                             <tr>
-                                <td width="28%" style="width: 28%"><span class="field-label">Room</span><span class="field-value">{{ strtoupper($course?->room ?? '—') }}</span></td>
+                                <td width="28%" style="width: 28%"><span class="field-label">Room</span><span class="field-value">{{ strtoupper($roomDisplay) }}</span></td>
                                 <td width="47%" style="width: 47%"><span class="field-label">Professor</span><span class="field-value">{{ strtoupper($course?->teacher?->name ?? '—') }}</span></td>
                                 <td width="25%" style="width: 25%"><span class="field-label">Time</span><span class="field-value">{{ strtoupper($scheduleParts[1] ?? '') ?: '—' }}</span></td>
                             </tr>
@@ -270,11 +288,11 @@
                                     <tr>
                                         <td class="grade-scale-margin"></td>
                                         @foreach ($leftScaleRow as $scaleValue)
-                                            <td>{{ $scaleValue }}</td>
+                                            <td>{{ str_replace(['–', '−'], [' - ', '-'], $scaleValue) }}</td>
                                         @endforeach
                                         <td class="grade-scale-gap"></td>
                                         @foreach ($rightScaleRow as $scaleValue)
-                                            <td>{{ $scaleValue }}</td>
+                                            <td>{{ str_replace(['–', '−'], [' - ', '-'], $scaleValue) }}</td>
                                         @endforeach
                                         <td class="grade-scale-margin"></td>
                                     </tr>
@@ -296,18 +314,22 @@
                 <thead>
                     <tr>
                         <th width="4%" style="width: 4%">No.</th>
-                        <th width="14.5%" style="width: 14.5%">Student No.</th>
-                        <th width="16.5%" style="width: 16.5%">Last Name</th>
-                        <th width="16.5%" style="width: 16.5%">First Name</th>
+                        <th width="13%" style="width: 13%">Student No.</th>
+                        <th width="14%" style="width: 14%">Last Name</th>
+                        <th width="21%" style="width: 21%">First Name</th>
                         <th width="5.5%" style="width: 5.5%">MI</th>
                         <th width="7.5%" style="width: 7.5%">Midterm<br>Grade</th>
                         <th width="8%" style="width: 8%">Point Equiv</th>
                         <th width="7%" style="width: 7%">Letter Equiv</th>
-                        <th width="20.5%" style="width: 20.5%">Remarks</th>
+                        <th width="20%" style="width: 20%">Remarks</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($pageStudents as $rowIndex => $student)
+                        @php
+                            $gradeOutcomeIsAlert = in_array($student[8] ?? null, ['Failed', 'UD'], true)
+                                || in_array('UD', array_slice($student, 5, 3), true);
+                        @endphp
                         <tr>
                             @for ($columnIndex = 0; $columnIndex < 9; $columnIndex++)
                                 @php
@@ -321,6 +343,8 @@
                                     <td class="remarks-failed">{{ $cellValue }}</td>
                                 @elseif ($columnIndex === 8 && $cellValue === 'Passed')
                                     <td class="remarks-passed">{{ $cellValue }}</td>
+                                @elseif (in_array($columnIndex, [5, 6, 7], true) && $gradeOutcomeIsAlert)
+                                    <td class="grade-outcome-alert">{{ $cellValue }}</td>
                                 @else
                                     <td>{{ $cellValue ?? ($columnIndex === 0 ? ($pageIndex * 30 + $rowIndex + 1) : '') }}</td>
                                 @endif
