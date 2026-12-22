@@ -14,6 +14,9 @@
         $activeCourse = $activeCourse ?? null;
     @endphp
     <div class="app-shell">
+        @if (auth()->user()->isRegistrar())
+            @include('layouts.partials.registrar-sidebar')
+        @else
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand-row">
                 <a class="brand" href="{{ route(auth()->user()->homeRouteName()) }}" aria-label="{{ config('app.name') }} home" title="{{ config('app.name') }}">
@@ -27,7 +30,6 @@
             <div class="sidebar-label">
                 @if (auth()->user()->isAdmin()) Administration
                 @elseif (auth()->user()->isProgramHead()) Program head
-                @elseif (auth()->user()->isRegistrar()) Registrar
                 @elseif (auth()->user()->isDean()) Dean
                 @elseif (auth()->user()->isMis()) MIS
                 @else Workspace
@@ -61,7 +63,7 @@
                             <span>Workbook sheets</span>
                         </a>
                     </div>
-                @elseif (auth()->user()->isDean() || auth()->user()->isProgramHead() || auth()->user()->isRegistrar() || auth()->user()->isMis())
+                @elseif (auth()->user()->isDean() || auth()->user()->isProgramHead() || auth()->user()->isMis())
                     <div class="sidebar-group">
                         <div class="sidebar-group-label">Workspace</div>
                         <a class="nav-link {{ request()->routeIs('oversight.dashboard') ? 'active' : '' }}" href="{{ route('oversight.dashboard') }}" aria-label="Dashboard" data-tooltip="Dashboard" data-tour="dashboard">
@@ -80,15 +82,9 @@
                             <span>Workbook sheets</span>
                         </a>
                     </div>
-                    @if (auth()->user()->isRegistrar() || auth()->user()->isDean() || auth()->user()->isMis())
+                    @if (auth()->user()->isDean() || auth()->user()->isMis())
                         <div class="sidebar-group">
                             <div class="sidebar-group-label">Administration</div>
-                            @if (auth()->user()->isRegistrar())
-                                <a class="nav-link {{ request()->routeIs('registrar.*') ? 'active' : '' }}" href="{{ route('registrar.checklist.index') }}" aria-label="Student checklist" data-tooltip="Student checklist">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
-                                    <span>Student checklist</span>
-                                </a>
-                            @endif
                             <a class="nav-link {{ request()->routeIs('activity.*') ? 'active' : '' }}" href="{{ route('activity.index') }}" aria-label="Activity log" data-tooltip="Activity log">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v14H5A1.5 1.5 0 0 1 3.5 18.5V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 12.5h8M8 16h4"/></svg>
                                 <span>Activity log</span>
@@ -166,14 +162,6 @@
                 <div class="course-line"></div>
                 <span>All teacher records are read only.</span>
             </div>
-            @elseif (auth()->user()->isRegistrar())
-            <div class="sidebar-course">
-                <div class="course-indicator"><span></span> REGISTRAR</div>
-                <strong>Teacher records</strong>
-                <span>Review records across all teacher accounts.</span>
-                <div class="course-line"></div>
-                <span>All teacher records are read only.</span>
-            </div>
             @elseif (auth()->user()->isDean())
             <div class="sidebar-course">
                 <div class="course-indicator"><span></span> DEAN</div>
@@ -238,6 +226,7 @@
                 </details>
             </div>
         </aside>
+        @endif
         <div class="mobile-scrim" data-close-menu></div>
         <main class="main-shell">
             <header class="topbar">

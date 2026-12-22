@@ -11,13 +11,30 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class ProspectusController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, GradeCalculator $calculator): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $search = $request->query('q');
+        $search = is_string($search) ? trim($search) : '';
+        $programOptions = $this->programOptions();
+        $selectedProgram = $request->query('program');
+        $selectedProgram = is_string($selectedProgram) && array_key_exists($selectedProgram, $programOptions)
+            ? $selectedProgram
+            : '';
+        $schoolYearOptions = Course::query()
+            ->whereHas('students')
+            ->distinct()
+            ->orderByDesc('academic_year')
+            ->pluck('academic_year')
+            ->all();
+        $selectedSchoolYear = $request->query('school_year');
+        $selectedSchoolYear = is_string($selectedSchoolYear) && in_array($selectedSchoolYear, $schoolYearOptions, true)
+            ? $selectedSchoolYear
+            : '';
         $students = $this->studentRecordsQuery()
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
@@ -26,15 +43,46 @@ class ProspectusController extends Controller
                         ->orWhere('first_name', 'like', "%{$search}%");
                 });
             })
+            ->when($selectedProgram !== '', fn (Builder $query) => $query->where('program', $selectedProgram))
+            ->when($selectedSchoolYear !== '', fn (Builder $query) => $query->whereHas(
+                'course',
+                fn (Builder $query) => $query->where('academic_year', $selectedSchoolYear),
+            ))
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->paginate(20)
             ->withQueryString();
+        $studentProgress = [];
+        $gradeRecordsByStudentNumber = $this->submittedCourseRecords($students->pluck('student_number')->all());
+
+        foreach ($students as $studentRecord) {
+            $template = $studentRecord->program !== null
+                ? config('prospectus.templates.'.$studentRecord->program)
+                : null;
+
+            if ($template === null) {
+                $studentProgress[$studentRecord->id] = ['completed' => 0, 'total' => 0, 'percent' => 0];
+
+                continue;
+            }
+
+            $studentProgress[$studentRecord->id] = $this->studentProgress([
+                'cfg' => require $template['config'],
+                'courseGrades' => $this->courseGrades(
+                    $gradeRecordsByStudentNumber->get($studentRecord->student_number, collect()),
+                    $calculator,
+                ),
+            ]);
+        }
 
         return view('registrar.checklist.index', [
             'students' => $students,
             'search' => $search,
-            'programOptions' => $this->programOptions(),
+            'programOptions' => $programOptions,
+            'schoolYearOptions' => $schoolYearOptions,
+            'selectedProgram' => $selectedProgram,
+            'selectedSchoolYear' => $selectedSchoolYear,
+            'studentProgress' => $studentProgress,
         ]);
     }
 
@@ -109,28 +157,7 @@ class ProspectusController extends Controller
                 continue;
             }
 
-            $completedCount = 0;
-
-            foreach ($recordData['cfg']['curriculum'] as $year) {
-                foreach ($year['semesters'] as $semester) {
-                    foreach ($semester['courses'] as $course) {
-                        $grade = $recordData['courseGrades'][$this->normalizeCourseCode($course[0])] ?? null;
-
-                        if ($grade !== null && $grade['passed']) {
-                            $completedCount++;
-                        }
-                    }
-                }
-            }
-
-            $studentTotalCourses = $this->totalCourses($recordData['cfg']);
-            $studentProgress[$studentRecord->id] = [
-                'completed' => $completedCount,
-                'total' => $studentTotalCourses,
-                'percent' => $studentTotalCourses > 0
-                    ? min(100, (int) round(($completedCount / $studentTotalCourses) * 100))
-                    : 0,
-            ];
+            $studentProgress[$studentRecord->id] = $this->studentProgress($recordData);
         }
 
         return view('registrar.checklist.show', [
@@ -150,14 +177,6 @@ class ProspectusController extends Controller
 
     public function preview(Student $student, GradeCalculator $calculator): Response
     {
-        return $this->prospectusPdf($student, $calculator);
-    }
-
-    public function previewForTeacher(Request $request, Student $student, GradeCalculator $calculator): Response
-    {
-        $activeCourse = $request->attributes->get('activeCourse');
-        abort_unless($activeCourse instanceof Course && $student->course_id === $activeCourse->id, 404);
-
         return $this->prospectusPdf($student, $calculator);
     }
 
@@ -203,30 +222,9 @@ class ProspectusController extends Controller
         $template = config('prospectus.templates.'.$student->program);
         abort_if($template === null, 404);
         $cfg = require $template['config'];
-        $records = Student::query()
-            ->with(['course.assessments', 'scores'])
-            ->where('student_number', $student->student_number)
-            ->whereHas('course', fn ($query) => $query->whereNotNull('grades_submitted_at'))
-            ->orderByDesc('students.id')
-            ->get();
-        $courseGrades = [];
-
-        foreach ($records as $record) {
-            $courseCode = $this->normalizeCourseCode($record->course->course_code);
-
-            if (array_key_exists($courseCode, $courseGrades)) {
-                continue;
-            }
-
-            $result = $calculator->finalResult($record);
-            $courseGrades[$courseCode] = [
-                'value' => (string) $result['rounded_grade'],
-                'point' => $result['point'],
-                'letter' => $result['letter'],
-                'passed' => $result['remarks'] === 'Passed',
-                'failing' => $result['remarks'] !== 'Passed',
-            ];
-        }
+        $records = $this->submittedCourseRecords([$student->student_number])
+            ->get($student->student_number, collect());
+        $courseGrades = $this->courseGrades($records, $calculator);
 
         foreach ($cfg['curriculum'] as &$year) {
             foreach ($year['semesters'] as &$semester) {
@@ -277,6 +275,83 @@ class ProspectusController extends Controller
         }
 
         return $total;
+    }
+
+    /**
+     * @return array{completed: int, total: int, percent: int}
+     */
+    private function studentProgress(array $data): array
+    {
+        $completedCount = 0;
+
+        foreach ($data['cfg']['curriculum'] as $year) {
+            foreach ($year['semesters'] as $semester) {
+                foreach ($semester['courses'] as $course) {
+                    $grade = $data['courseGrades'][$this->normalizeCourseCode($course[0])] ?? null;
+
+                    if ($grade !== null && $grade['passed']) {
+                        $completedCount++;
+                    }
+                }
+            }
+        }
+
+        $totalCourses = $this->totalCourses($data['cfg']);
+
+        return [
+            'completed' => $completedCount,
+            'total' => $totalCourses,
+            'percent' => $totalCourses > 0
+                ? min(100, (int) round(($completedCount / $totalCourses) * 100))
+                : 0,
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $studentNumbers
+     * @return Collection<string, Collection<int, Student>>
+     */
+    private function submittedCourseRecords(array $studentNumbers): Collection
+    {
+        if ($studentNumbers === []) {
+            return collect();
+        }
+
+        return Student::query()
+            ->with(['course.assessments', 'scores'])
+            ->whereIn('student_number', $studentNumbers)
+            ->whereHas('course', fn (Builder $query) => $query->whereNotNull('grades_submitted_at'))
+            ->orderByDesc('students.id')
+            ->get()
+            ->groupBy('student_number');
+    }
+
+    /**
+     * @param  Collection<int, Student>  $records
+     * @return array<string, array>
+     */
+    private function courseGrades(Collection $records, GradeCalculator $calculator): array
+    {
+        $courseGrades = [];
+
+        foreach ($records as $record) {
+            $courseCode = $this->normalizeCourseCode($record->course->course_code);
+
+            if (array_key_exists($courseCode, $courseGrades)) {
+                continue;
+            }
+
+            $result = $calculator->finalResult($record);
+            $courseGrades[$courseCode] = [
+                'value' => (string) $result['rounded_grade'],
+                'point' => $result['point'],
+                'letter' => $result['letter'],
+                'passed' => $result['remarks'] === 'Passed',
+                'failing' => $result['remarks'] !== 'Passed',
+            ];
+        }
+
+        return $courseGrades;
     }
 
     private function studentRecordsQuery(): Builder

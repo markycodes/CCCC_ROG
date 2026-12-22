@@ -920,17 +920,24 @@ syncTeacherAccountFields();
 
 const attendanceForm = document.querySelector('.attendance-panel');
 if (attendanceForm) {
-    const statusInputs = [...attendanceForm.querySelectorAll('[data-attendance-status]')];
+    const absenceToggles = [...attendanceForm.querySelectorAll('[data-attendance-status]')];
     const statusCounts = new Map(
         [...document.querySelectorAll('[data-status-count]')]
             .map((count) => [count.dataset.statusCount, count])
     );
     const updateAttendanceCounts = () => {
-        for (const [status, countElement] of statusCounts) {
-            countElement.textContent = String(statusInputs.filter((input) => input.value === status).length);
+        const absentCount = absenceToggles.filter((toggle) => toggle.checked).length;
+
+        statusCounts.get('absent').textContent = String(absentCount);
+        statusCounts.get('present').textContent = String(absenceToggles.length - absentCount);
+
+        for (const toggle of absenceToggles) {
+            toggle.parentElement.querySelector('[data-attendance-label]').textContent = toggle.checked
+                ? 'Absent'
+                : 'Present';
         }
     };
 
-    statusInputs.forEach((input) => input.addEventListener('change', updateAttendanceCounts));
+    absenceToggles.forEach((toggle) => toggle.addEventListener('change', updateAttendanceCounts));
     updateAttendanceCounts();
 }

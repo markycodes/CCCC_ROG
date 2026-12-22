@@ -5,7 +5,7 @@
 
 @section('content')
     <section class="page-heading-row">
-        <div><span class="eyebrow">CLASS REGISTER</span><h1>Attendance</h1><p class="muted">Choose Present, Absent, Excused, or Late for each student.</p></div>
+        <div><span class="eyebrow">CLASS REGISTER</span><h1>Attendance</h1><p class="muted">Turn on the switch to mark a student absent. Off means present.</p></div>
         <div class="attendance-date-wrap">
             <form method="GET" action="{{ route('attendance.index') }}" class="date-select-form">
                 <label for="attendance-date">CLASS DATE</label>
@@ -25,22 +25,33 @@
         <input type="hidden" name="term" value="{{ $term }}">
         <div class="panel-toolbar">
             <div class="attendance-title-wrap"><div class="calendar-date-icon"><strong>{{ \Carbon\Carbon::parse($date)->format('d') }}</strong><small>{{ \Carbon\Carbon::parse($date)->format('M') }}</small></div><div><strong class="panel-title">{{ \Carbon\Carbon::parse($date)->format('l, F j, Y') }}</strong><span class="record-count">{{ $students->count() }} students · {{ $session ? 'Saved register' : 'New register' }}</span></div></div>
-            <div class="attendance-summary"><span class="present-count"><strong data-status-count="present">{{ $attendanceCounts->get('present', 0) }}</strong> present</span><span class="summary-divider"></span><span class="absent-count"><strong data-status-count="absent">{{ $attendanceCounts->get('absent', 0) }}</strong> absent</span><span class="summary-divider"></span><span><strong data-status-count="excused">{{ $attendanceCounts->get('excused', 0) }}</strong> excused</span><span class="summary-divider"></span><span><strong data-status-count="late">{{ $attendanceCounts->get('late', 0) }}</strong> late</span></div>
+            <div class="attendance-summary"><span class="present-count"><strong data-status-count="present">{{ $students->count() - $attendanceCounts->get('absent', 0) }}</strong> present</span><span class="summary-divider"></span><span class="absent-count"><strong data-status-count="absent">{{ $attendanceCounts->get('absent', 0) }}</strong> absent</span></div>
         </div>
+        @php
+            $oldAbsentStudentIds = old('absent');
+            $oldAbsentStudentIds = is_array($oldAbsentStudentIds)
+                ? array_map('intval', $oldAbsentStudentIds)
+                : null;
+        @endphp
         <div class="attendance-table-wrap">
             <table class="data-table attendance-table">
-                <thead><tr><th>STUDENT</th><th>STUDENT NO.</th><th class="attendance-action-heading">MARK ABSENT</th></tr></thead>
+                <thead><tr><th>STUDENT</th><th>STUDENT NO.</th><th class="attendance-action-heading">PRESENT / ABSENT</th></tr></thead>
                 <tbody>
                 @forelse ($students as $student)
+                    @php
+                        $isAbsent = is_array($oldAbsentStudentIds)
+                            ? in_array((int) $student->id, $oldAbsentStudentIds, true)
+                            : ($attendanceStatuses[$student->id] ?? 'present') === 'absent';
+                    @endphp
                     <tr>
                         <td><div class="student-cell"><span class="student-avatar">{{ strtoupper(substr($student->first_name, 0, 1).substr($student->last_name, 0, 1)) }}</span><span><strong>{{ $student->last_name }}, {{ $student->first_name }}</strong><small>{{ $student->middle_initial ?: 'Student' }}</small></span></div></td>
                         <td class="mono">{{ $student->student_number }}</td>
                         <td class="attendance-action">
-                            <select class="text-input" name="statuses[{{ $student->id }}]" data-attendance-status aria-label="Attendance status for {{ $student->first_name }} {{ $student->last_name }}">
-                                @foreach ($attendanceStatusOptions as $statusValue => $statusLabel)
-                                    <option value="{{ $statusValue }}" @selected(old('statuses.'.$student->id, $attendanceStatuses[$student->id] ?? 'present') === $statusValue)>{{ $statusLabel }}</option>
-                                @endforeach
-                            </select>
+                            <label class="attendance-toggle">
+                                <input type="checkbox" name="absent[]" value="{{ $student->id }}" data-attendance-status role="switch" aria-label="Mark absent for {{ $student->first_name }} {{ $student->last_name }}" @checked($isAbsent)>
+                                <span class="toggle-track" aria-hidden="true"></span>
+                                <span class="toggle-copy" data-attendance-label>{{ $isAbsent ? 'Absent' : 'Present' }}</span>
+                            </label>
                         </td>
                     </tr>
                 @empty
@@ -49,7 +60,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="attendance-footer"><span><span class="info-mark">i</span> Use Excused or Late to keep those records distinct from absences.</span><button class="button button-primary" type="submit">Save attendance <span>→</span></button></div>
+        <div class="attendance-footer"><span><span class="info-mark">i</span> On marks absent; off marks present.</span><button class="button button-primary" type="submit">Save attendance <span>→</span></button></div>
     </form>
     <section class="panel recent-attendance-panel">
         <div class="panel-heading"><div><span class="eyebrow">RECENT REGISTERS</span><h2>Attendance history</h2></div><span class="record-count">{{ $recentSessions->count() }} recent sessions</span></div>

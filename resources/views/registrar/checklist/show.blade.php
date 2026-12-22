@@ -18,7 +18,7 @@
                 <div id="year-tabs" class="year-tabs" role="tablist" aria-label="Academic year"></div>
                 <div class="rail-note">
                     <span class="rail-note-icon" aria-hidden="true">i</span>
-                    <p>Enter a whole-number grade from 0 to 100. Grades appear here after the teacher submits the course results.</p>
+                    <p>Grades appear here only after the teacher submits the course results. The Registrar view is read-only.</p>
                 </div>
             </aside>
 
@@ -28,9 +28,18 @@
                         <span class="student-record-label">STUDENT RECORD</span>
                         <strong>{{ $student->student_number }}</strong>
                         <span class="student-program-badge">Enrolled program: {{ $programCode }}</span>
-                        <span>Course record: {{ $student->course?->course_code ?? '—' }} · {{ $student->course?->academic_year ?? '—' }}</span>
+                        <span>Course record: {{ $student->course?->course_code ?? '—' }} · {{ $student->course?->section ?? '—' }} · {{ $student->course?->academic_year ?? '—' }}</span>
                     </div>
-                    <a class="student-record-action" href="{{ route('registrar.prospectus.preview', $student) }}">Preview prospectus <span aria-hidden="true">↗</span></a>
+                    <button
+                        class="student-record-action"
+                        type="button"
+                        data-prospectus-preview
+                        data-prospectus-url="{{ route('registrar.prospectus.preview', $student) }}"
+                        data-student-name="{{ $student->fullName() }}"
+                        aria-haspopup="dialog"
+                        aria-controls="prospectus-preview-dialog"
+                        aria-label="Preview prospectus for {{ $student->fullName() }}"
+                    >Preview prospectus <span aria-hidden="true">↗</span></button>
                 </section>
 
                 <section class="welcome-row" aria-labelledby="welcome-title">
@@ -56,13 +65,13 @@
                             <div class="eyebrow"><span class="eyebrow-line"></span> COURSE RECORD</div>
                             <h2>Progress for {{ $student->student_number }}.</h2>
                         </div>
-                        <span class="save-note" aria-live="polite"><span id="save-icon" class="save-check" aria-hidden="true">✓</span> <span id="save-label">Saved to this student record</span></span>
+                        <span class="save-note" aria-live="polite"><span id="save-icon" class="save-check" aria-hidden="true">✓</span> <span id="save-label">Read-only Registrar view</span></span>
                     </div>
                     <div class="stats-grid">
                         <article class="stat-card stat-progress">
                             <div class="stat-copy">
                                 <span class="stat-label">OVERALL PROGRESS</span>
-                                <strong id="overall-percent" class="stat-value">0 <span>%</span></strong>
+                                <strong id="overall-percent" class="stat-value"><span id="overall-number">0</span><span class="stat-percent-suffix">%</span></strong>
                                 <span id="overall-detail" class="stat-detail">0 of {{ $totalCourses }} courses complete</span>
                             </div>
                             <div id="progress-ring" class="progress-ring" role="img" aria-label="0 percent of courses completed">
@@ -70,11 +79,13 @@
                             </div>
                         </article>
                         <article class="stat-card">
+                            <span class="stat-indicator" aria-hidden="true">✓</span>
                             <span class="stat-label">COURSES COMPLETED</span>
                             <strong id="completed-count" class="stat-value">0</strong>
                             <span id="course-count-detail" class="stat-detail">across {{ count($curriculum) * 2 }} semesters</span>
                         </article>
                         <article class="stat-card">
+                            <span class="stat-indicator" aria-hidden="true">U</span>
                             <span class="stat-label">UNITS EARNED</span>
                             <strong id="earned-units" class="stat-value">0<span class="unit-suffix"> / {{ $totalUnits }}</span></strong>
                             <span class="stat-detail">Curriculum total: {{ $totalUnits }} units.</span>
@@ -189,5 +200,25 @@
         </div>
         <p id="announcement" class="visually-hidden" aria-live="polite"></p>
     </main>
-    <script src="{{ asset('js/student-checklist.js') }}" defer></script>
+    <dialog id="prospectus-preview-dialog" class="student-prospectus-dialog" aria-labelledby="prospectus-preview-title">
+        <div class="student-prospectus-modal">
+            <header class="student-prospectus-modal-header">
+                <div>
+                    <span class="students-eyebrow">STUDENT RECORD</span>
+                    <h2 id="prospectus-preview-title">Prospectus preview</h2>
+                </div>
+                <button class="student-prospectus-close" type="button" data-close-prospectus aria-label="Close prospectus preview">×</button>
+            </header>
+            <div class="student-prospectus-viewer">
+                <p class="student-prospectus-loading" data-prospectus-loading role="status">Preparing the prospectus PDF…</p>
+                <div class="student-prospectus-error" data-prospectus-error role="alert" hidden>
+                    <strong>Could not load the prospectus.</strong>
+                    <p>Please try again. If the problem continues, contact your administrator.</p>
+                    <button class="button button-light" type="button" data-prospectus-retry>Try again</button>
+                </div>
+                <iframe id="prospectus-preview-frame" data-prospectus-frame title="Student prospectus PDF" hidden></iframe>
+            </div>
+        </div>
+    </dialog>
+    <script src="{{ asset('js/student-checklist.js') }}?v={{ md5_file(public_path('js/student-checklist.js')) }}" defer></script>
 @endsection

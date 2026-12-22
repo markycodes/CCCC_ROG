@@ -674,15 +674,14 @@ class GradebookTest extends TestCase
             ->assertSee('Add a student')
             ->assertSee('Student directory')
             ->assertSee('Find a student')
-            ->assertSee('student-create-form')
-            ->assertSee('id="prospectus-preview-dialog"', false)
-            ->assertSee('data-prospectus-error', false);
+            ->assertSee('student-create-form');
         $this->get(route('attendance.index'))
             ->assertOk()
             ->assertSee('data-tour-page="attendance.index"', false)
-            ->assertSee('Choose Present, Absent, Excused, or Late for each student.')
-            ->assertSee('Excused')
-            ->assertSee('Late')
+            ->assertSee('Turn on the switch to mark a student absent. Off means present.')
+            ->assertSee('PRESENT / ABSENT')
+            ->assertSee('role="switch"', false)
+            ->assertDontSee('name="statuses[', false)
             ->assertSee('Attendance history');
         $this->get(route('assessments.index'))
             ->assertOk()
@@ -761,7 +760,7 @@ class GradebookTest extends TestCase
             ->assertDontSee($otherCourseStudent->student_number);
     }
 
-    public function test_teacher_can_preview_an_active_course_student_prospectus_inline_as_a_pdf(): void
+    public function test_teacher_cannot_preview_a_student_prospectus(): void
     {
         $teacher = User::factory()->create();
         $course = $teacher->courses()->create([
@@ -777,45 +776,18 @@ class GradebookTest extends TestCase
             'last_name' => 'Rivera',
             'first_name' => 'Taylor',
         ]);
-        $otherCourse = $teacher->courses()->create([
-            'semester' => '1st Semester',
-            'academic_year' => '2026-2027',
-            'course_code' => 'BPA 102',
-            'course_title' => 'Public Policy',
-            'section' => 'BPA 102-A',
-        ]);
-        $otherStudent = $otherCourse->students()->create([
-            'student_number' => 'BPA-PDF-0002',
-            'program' => 'BPA',
-            'last_name' => 'Santos',
-            'first_name' => 'Morgan',
-        ]);
 
         $this->actingAs($teacher)
             ->withSession(['active_course_id' => $course->id])
             ->get(route('students.index'))
             ->assertOk()
-            ->assertSee('Preview Prospectus')
-            ->assertSee(route('students.prospectus.preview', $student), false)
-            ->assertSee('data-prospectus-preview', false);
-
-        $pdfResponse = $this->withSession(['active_course_id' => $course->id])
-            ->get(route('students.prospectus.preview', $student));
-
-        $pdfResponse->assertOk();
-        $this->assertSame('application/pdf', $pdfResponse->headers->get('Content-Type'));
-        $this->assertTrue(str_starts_with($pdfResponse->headers->get('Content-Disposition', ''), 'inline;'));
-        $this->assertSame('%PDF', substr($pdfResponse->getContent(), 0, 4));
+            ->assertDontSee('Preview Prospectus')
+            ->assertDontSee('data-prospectus-preview', false)
+            ->assertDontSee('id="prospectus-preview-dialog"', false);
 
         $this->withSession(['active_course_id' => $course->id])
-            ->get(route('students.prospectus.preview', $otherStudent))
+            ->get('/students/'.$student->id.'/prospectus.pdf')
             ->assertNotFound();
-
-        $registrar = User::factory()->create(['role' => User::ROLE_REGISTRAR]);
-
-        $this->actingAs($registrar)
-            ->get(route('students.prospectus.preview', $student))
-            ->assertForbidden();
     }
 
     public function test_teacher_can_open_student_and_assessment_forms_and_save_records(): void
@@ -1145,10 +1117,14 @@ class GradebookTest extends TestCase
         $this->get(route('attendance.index', ['date' => $date, 'term' => 'final']))
             ->assertOk()
             ->assertSee('data-status-count="absent">1</strong>', false)
-            ->assertSee('data-status-count="excused">1</strong>', false)
-            ->assertSee('data-status-count="late">1</strong>', false)
-            ->assertSee('value="excused" selected', false)
-            ->assertSee('value="late" selected', false);
+            ->assertSee('data-status-count="present">41</strong>', false)
+            ->assertSee('name="absent[]"', false)
+            ->assertSee('role="switch"', false)
+            ->assertSee('data-attendance-label>Absent</span>', false)
+            ->assertSee('data-attendance-label>Present</span>', false)
+            ->assertDontSee('data-status-count="excused"', false)
+            ->assertDontSee('data-status-count="late"', false)
+            ->assertDontSee('name="statuses[', false);
 
         $this->get(route('workbook.show', [
             'sheet' => 'attendance-record',

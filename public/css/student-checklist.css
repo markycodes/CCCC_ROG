@@ -101,10 +101,6 @@ a {
     gap: 28px;
 }
 
-.checklist-menu-toggle {
-    display: none;
-}
-
 .academic-pill {
     display: inline-flex;
     align-items: center;
@@ -201,9 +197,9 @@ a {
     padding: 0 42px;
 }
 
-body.registrar-checklist-page:not([data-student-id]) .topbar {
-    padding-right: max(calc((100vw - 840px) / 2), 18px);
-    padding-left: max(calc((100vw - 840px) / 2), 18px);
+body.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar {
+    padding-right: max(18px, calc((100vw - 254px - 840px) / 2 + 18px));
+    padding-left: max(18px, calc((100vw - 254px - 840px) / 2 + 18px));
 }
 
 body.registrar-checklist-page:not([data-student-id]) .page-shell {
@@ -1578,82 +1574,15 @@ p {
 }
 
 @media (max-width: 650px) {
-    .checklist-menu-toggle {
-        width: 42px;
-        height: 42px;
-        display: grid;
-        place-content: center;
-        gap: 4px;
-        border: 1px solid #e7dfd5;
-        border-radius: 8px;
-        background: #fff;
-        cursor: pointer;
-    }
-
-    .checklist-menu-toggle span {
-        width: 18px;
-        height: 2px;
-        display: block;
-        border-radius: 2px;
-        background: #9d4b2f;
-    }
-
-    .checklist-menu-toggle[aria-expanded="true"] {
-        border-color: #cf7d5a;
-        background: #fff4ed;
-    }
-
-    .topbar {
-        position: relative;
-    }
-
     .topbar-right {
-        position: absolute;
-        z-index: 120;
-        top: calc(100% + 8px);
-        right: 14px;
-        left: 14px;
-        display: none;
-        align-items: stretch;
-        flex-direction: column;
-        gap: 4px;
-        padding: 10px;
-        border: 1px solid #e7dfd5;
-        border-radius: 10px;
-        background: #fff;
-        box-shadow: 0 14px 36px rgba(31, 41, 55, .14);
-    }
-
-    .topbar-right.is-open {
+        position: static;
         display: flex;
-    }
-
-    .topbar-link {
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-        padding: 0 10px;
-        border-radius: 7px;
-    }
-
-    .topbar-link.is-active::after {
-        display: none;
-    }
-
-    .account-name {
-        max-width: none;
-        display: block;
-        padding: 8px 10px 4px;
-        border-top: 1px solid #eee8df;
-    }
-
-    .logout-form,
-    .logout-button {
-        width: 100%;
-    }
-
-    .logout-button {
-        justify-content: center;
+        flex-direction: row;
+        gap: 8px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
     .topbar {
@@ -1982,6 +1911,37 @@ p {
         width: 100%;
     }
 }
+
+    .main-shell > .topbar {
+        padding-right: max(42px, calc((100vw - 254px - 1200px) / 2 + 42px));
+        padding-left: max(42px, calc((100vw - 254px - 1200px) / 2 + 42px));
+    }
+
+    .app-shell.sidebar-collapsed .main-shell > .topbar {
+        padding-right: max(42px, calc((100vw - 78px - 1200px) / 2 + 42px));
+        padding-left: max(42px, calc((100vw - 78px - 1200px) / 2 + 42px));
+    }
+
+    body.registrar-checklist-page:not([data-student-id]) .app-shell.sidebar-collapsed .main-shell > .topbar {
+        padding-right: max(18px, calc((100vw - 78px - 840px) / 2 + 18px));
+        padding-left: max(18px, calc((100vw - 78px - 840px) / 2 + 18px));
+    }
+
+    @media (max-width: 900px) {
+        .main-shell > .topbar,
+        body.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar {
+            padding-right: 28px;
+            padding-left: 28px;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .main-shell > .topbar,
+        body.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar {
+            padding-right: 18px;
+            padding-left: 18px;
+        }
+    }
 
 /* Unified checklist surface */
 .topbar {
@@ -2538,5 +2498,65 @@ p {
     .semester-footer,
     .page-footer {
         font-size: 10px;
+    }
+}
+
+.registrar-readonly-summary {
+    display: grid;
+    gap: 0;
+    margin-top: 18px;
+    border-top: 1px solid var(--workspace-line, #e5ddd3);
+}
+
+.registrar-readonly-summary > div {
+    display: grid;
+    gap: 5px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--workspace-line, #e5ddd3);
+}
+
+.registrar-readonly-summary span {
+    color: var(--workspace-muted, #827a6f);
+    font-size: 11px;
+}
+
+.registrar-readonly-summary strong {
+    color: var(--workspace-ink, #302d28);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) {
+    padding-left: 0;
+}
+
+body.portal-body.internal-portal.registrar-portal:not([data-student-id]) .student-card-main {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar {
+    padding-right: max(42px, calc((100vw - 254px - 1200px) / 2 + 42px));
+    padding-left: max(42px, calc((100vw - 254px - 1200px) / 2 + 42px));
+}
+
+body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .app-shell.sidebar-collapsed .main-shell > .topbar {
+    padding-right: max(42px, calc((100vw - 78px - 1200px) / 2 + 42px));
+    padding-left: max(42px, calc((100vw - 78px - 1200px) / 2 + 42px));
+}
+
+@media (max-width: 900px) {
+    body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar,
+    body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .app-shell.sidebar-collapsed .main-shell > .topbar {
+        padding-right: 28px;
+        padding-left: 28px;
+    }
+}
+
+@media (max-width: 650px) {
+    body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .main-shell > .topbar,
+    body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id]) .app-shell.sidebar-collapsed .main-shell > .topbar {
+        padding-right: 18px;
+        padding-left: 18px;
     }
 }

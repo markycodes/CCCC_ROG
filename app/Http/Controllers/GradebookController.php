@@ -282,7 +282,6 @@ class GradebookController extends Controller
             'session' => $session,
             'attendanceStatuses' => $attendanceStatuses,
             'attendanceCounts' => $attendanceCounts,
-            'attendanceStatusOptions' => AttendanceEntry::STATUSES,
             'recentSessions' => $course->attendanceSessions()->withCount(['entries as absent_count' => fn ($query) => $query->where('is_absent', true)])
                 ->orderByDesc('date')
                 ->take(7)

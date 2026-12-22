@@ -168,7 +168,7 @@
         const earned = completeCourses.reduce((sum, course) => sum + course.units, 0);
         const nextCourse = courses.find((course) => !completed.has(course.code));
 
-        document.querySelector('#overall-percent').innerHTML = `${percent}<span> %</span>`;
+        document.querySelector('#overall-number').textContent = percent;
         document.querySelector('#overall-detail').textContent = `${count} of ${courses.length} courses complete`;
         document.querySelector('#completed-count').textContent = count;
         document.querySelector('#course-count-detail').textContent = `across ${curriculum.length * 2} semesters`;

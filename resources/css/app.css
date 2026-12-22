@@ -1580,7 +1580,7 @@ p {
     font-size: 10px;
 }
 
-.stat-progress {
+.stat-card > .stat-progress {
     height: 4px;
     margin-top: 14px;
     overflow: hidden;
@@ -1588,7 +1588,7 @@ p {
     background: #f0eff7;
 }
 
-.stat-progress span {
+.stat-card > .stat-progress > span {
     display: block;
     height: 100%;
     border-radius: inherit;
@@ -1756,7 +1756,7 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .stat-progress span,
+    .stat-card > .stat-progress > span,
     .distribution-track span {
         animation: none;
     }
@@ -5807,6 +5807,9 @@ h3 {
 }
 
 .student-prospectus-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
     width: min(1120px, calc(100vw - 32px));
     max-width: none;
     height: min(90vh, 900px);
