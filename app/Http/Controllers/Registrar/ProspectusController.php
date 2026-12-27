@@ -3,16 +3,24 @@
 namespace App\Http\Controllers\Registrar;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Course;
 use App\Models\Student;
+use App\Services\ActivityLogger;
 use App\Services\GradeCalculator;
+use App\Services\TransactionNotifier;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProspectusController extends Controller
 {
@@ -52,6 +60,7 @@ class ProspectusController extends Controller
             ->orderBy('first_name')
             ->paginate(20)
             ->withQueryString();
+        $enrollmentStatuses = $this->studentEnrollmentStatuses($students->pluck('student_number'));
         $studentProgress = [];
         $gradeRecordsByStudentNumber = $this->submittedCourseRecords($students->pluck('student_number')->all());
 
@@ -82,13 +91,151 @@ class ProspectusController extends Controller
             'schoolYearOptions' => $schoolYearOptions,
             'selectedProgram' => $selectedProgram,
             'selectedSchoolYear' => $selectedSchoolYear,
+            'enrollmentStatuses' => $enrollmentStatuses,
             'studentProgress' => $studentProgress,
+            'teacherCourses' => Course::query()
+                ->whereNotNull('teacher_id')
+                ->with('teacher')
+                ->orderBy('course_code')
+                ->orderBy('section')
+                ->get(),
         ]);
+    }
+
+    public function searchStudents(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('q', ''));
+
+        $students = $this->studentRecordsQuery()
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('student_number', 'like', "%{$search}%")
+                        ->orWhere('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%")
+                        ->orWhere('middle_initial', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->limit(50)
+            ->get();
+        $assignedCoursesByStudentNumber = Student::query()
+            ->whereIn('student_number', $students->pluck('student_number'))
+            ->with('course.teacher')
+            ->get()
+            ->groupBy('student_number')
+            ->map(fn (Collection $studentRecords): array => $studentRecords
+                ->map(function (Student $studentRecord): ?array {
+                    $course = $studentRecord->course;
+
+                    if ($course === null) {
+                        return null;
+                    }
+
+                    return [
+                        'id' => $course->id,
+                        'course_code' => $course->course_code,
+                        'course_title' => $course->course_title,
+                        'section' => $course->section,
+                        'teacher_name' => $course->teacher?->name,
+                    ];
+                })
+                ->filter()
+                ->unique('id')
+                ->values()
+                ->all());
+
+        return response()->json([
+            'students' => $students->map(fn (Student $student): array => [
+                'id' => $student->id,
+                'label' => $student->fullName().' - '.$student->student_number,
+                'assigned_courses' => $assignedCoursesByStudentNumber->get($student->student_number, []),
+            ]),
+        ]);
+    }
+
+    public function assign(
+        Request $request,
+        TransactionNotifier $notifier,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'student_id' => ['required', 'integer', Rule::exists('students', 'id')],
+            'course_id' => [
+                'required',
+                'integer',
+                Rule::exists('courses', 'id')->where(fn ($query) => $query->whereNotNull('teacher_id')),
+            ],
+        ]);
+
+        $student = Student::query()->findOrFail($validated['student_id']);
+        $course = Course::query()->with('teacher')->findOrFail($validated['course_id']);
+        $assignedStudent = DB::transaction(function () use ($student, $course): Student {
+            $studentRecords = Student::query()
+                ->where('student_number', $student->student_number)
+                ->with('course')
+                ->lockForUpdate()
+                ->get();
+            $sourceStudent = $studentRecords->firstWhere('id', $student->id);
+
+            abort_unless($sourceStudent instanceof Student, 404);
+
+            $courseCode = $this->normalizeCourseCode($course->course_code);
+            $alreadyEnrolled = $studentRecords->contains(fn (Student $studentRecord): bool => $studentRecord->course !== null
+                && $this->normalizeCourseCode($studentRecord->course->course_code) === $courseCode);
+
+            if ($alreadyEnrolled) {
+                throw ValidationException::withMessages([
+                    'course_id' => "This student is already enrolled in this subject ({$course->course_code}).",
+                ]);
+            }
+
+            $assignedStudent = $sourceStudent->replicate();
+            $assignedStudent->course_id = $course->id;
+            $assignedStudent->save();
+
+            return $assignedStudent;
+        });
+        $course->load('teacher');
+
+        $activityLogger->record(
+            $request->user(),
+            ActivityLog::CATEGORY_PROFILE,
+            'student.teacher_assigned',
+            'Assigned '.$assignedStudent->fullName().' to '.$course->course_code.' - '.$course->section.'.',
+        );
+
+        if ($course->teacher !== null) {
+            $notifier->notifyUsers(
+                [$course->teacher],
+                'student.teacher_assigned',
+                'Student assigned',
+                $assignedStudent->fullName().' was assigned to your '.$course->course_code.' - '.$course->section.' class.',
+                route('dashboard', [], false),
+            );
+        }
+
+        return redirect()
+            ->back()
+            ->with('success', $assignedStudent->fullName().' was assigned to '.$course->teacher?->name.' for '.$course->course_code.' - '.$course->section.'.');
     }
 
     public function show(Student $student, GradeCalculator $calculator): View
     {
         $student->loadMissing('course');
+        $assignedCourses = Student::query()
+            ->where('student_number', $student->student_number)
+            ->with('course.teacher')
+            ->get()
+            ->pluck('course')
+            ->filter()
+            ->unique('id')
+            ->values();
+        $assignedCourseCodes = $assignedCourses
+            ->map(fn (Course $course): string => $this->normalizeCourseCode($course->course_code))
+            ->all();
+        $enrollmentStatus = $this->studentEnrollmentStatuses(collect([$student->student_number]))[$student->student_number]
+            ?? 'not_enrolled';
         $data = $this->studentData($student, $calculator);
         $checklistCurriculum = array_map(
             function (array $year): array {
@@ -162,6 +309,9 @@ class ProspectusController extends Controller
 
         return view('registrar.checklist.show', [
             'student' => $student,
+            'assignedCourses' => $assignedCourses,
+            'assignedCourseCodes' => $assignedCourseCodes,
+            'enrollmentStatus' => $enrollmentStatus,
             'programCode' => $student->program,
             'programName' => $data['cfg']['header']['program'],
             'curriculum' => $checklistCurriculum,
@@ -172,6 +322,12 @@ class ProspectusController extends Controller
             'studentRecordsCount' => $studentRecordsCount,
             'studentProgress' => $studentProgress,
             'programOptions' => $programOptions,
+            'teacherCourses' => Course::query()
+                ->whereNotNull('teacher_id')
+                ->with('teacher')
+                ->orderBy('course_code')
+                ->orderBy('section')
+                ->get(),
         ]);
     }
 
@@ -196,7 +352,24 @@ class ProspectusController extends Controller
                     'w' => round(34 * $width / $height, 1),
                 ];
             }, $cfg['logos']);
+        } else {
+            $logoFiles = [
+                'partner-bagong-pilipinas.png' => 'bagongpilipinas.svg',
+                'partner-ched.png' => 'bagongpilipinas.svg',
+                'partner-catbalogan.png' => 'citycatba.svg',
+                'cccc.png' => 'cccc.svg',
+            ];
+            $logos = array_map(function (string $filename) use ($logoFiles): array {
+                $svgFilename = $logoFiles[$filename] ?? 'cccc.svg';
+
+                return [
+                    'src' => public_path('assets/img/'.$svgFilename),
+                    'w' => 34,
+                ];
+            }, $cfg['logos']);
         }
+
+        $logos = [];
 
         return Pdf::loadView($data['template']['view'].'.pdf', [
             'student' => $student,
@@ -363,6 +536,46 @@ class ProspectusController extends Controller
         return Student::query()
             ->with('course')
             ->whereIn('id', $representativeStudentIds);
+    }
+
+    /**
+     * @param  Collection<int, string>  $studentNumbers
+     * @return array<string, 'enrolled'|'for_enrollment'>
+     */
+    private function studentEnrollmentStatuses(Collection $studentNumbers): array
+    {
+        return Student::query()
+            ->whereIn('student_number', $studentNumbers->unique())
+            ->with('course:id,academic_year,semester,grades_submitted_at')
+            ->get()
+            ->filter(fn (Student $student): bool => $student->course instanceof Course)
+            ->groupBy('student_number')
+            ->map(function (Collection $studentRecords): string {
+                $latestTermRecords = $studentRecords
+                    ->groupBy(fn (Student $student): string => trim($student->course->academic_year).'|'.Str::lower(trim($student->course->semester)))
+                    ->sortBy(fn (Collection $termRecords): string => $this->academicTermKey($termRecords->first()->course))
+                    ->last();
+
+                return $latestTermRecords->every(fn (Student $student): bool => $student->course->grades_submitted_at !== null)
+                    ? 'for_enrollment'
+                    : 'enrolled';
+            })
+            ->all();
+    }
+
+    private function academicTermKey(Course $course): string
+    {
+        preg_match('/\d{4}/', $course->academic_year, $academicYearMatches);
+        $academicYear = (int) ($academicYearMatches[0] ?? 0);
+        $semester = Str::lower(trim($course->semester));
+        $semesterOrder = match (true) {
+            preg_match('/\b(?:1st|first)\b/u', $semester) === 1 => 1,
+            preg_match('/\b(?:2nd|second)\b/u', $semester) === 1 => 2,
+            str_contains($semester, 'summer') => 3,
+            default => 0,
+        };
+
+        return sprintf('%04d-%02d-%s', $academicYear, $semesterOrder, $semester);
     }
 
     /**

@@ -6,9 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Reset password · {{ config('app.name') }}</title>
     @include('partials.favicon')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="{{ asset('js/theme-toggle.js') }}"></script>
+    @vite(['resources/css/app.css', 'resources/css/professional-polish.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/professional-polish.css') }}?v={{ filemtime(public_path('css/professional-polish.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/dark-mode.css') }}?v={{ filemtime(public_path('css/dark-mode.css')) }}">
 </head>
 <body class="login-page">
+    @include('layouts.partials.theme-toggle', ['class' => 'login-theme-toggle'])
     <main class="login-layout">
         <section class="login-art" style="--login-backdrop: url('{{ asset('assets/img/cccc-campus.jpg') }}')">
             <a class="brand login-brand" href="{{ route('login') }}">

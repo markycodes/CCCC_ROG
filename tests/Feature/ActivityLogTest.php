@@ -162,9 +162,8 @@ class ActivityLogTest extends TestCase
 
         $this->post(route('attendance.store'), [
             'date' => '2026-12-01',
-            'term' => 'midterm',
             'absent' => [$student->id],
-        ])->assertRedirect(route('attendance.index', ['date' => '2026-12-01', 'term' => 'midterm']));
+        ])->assertRedirect(route('attendance.index', ['date' => '2026-12-01']));
 
         $attendanceActivity = ActivityLog::query()->where('event', 'attendance.saved')->firstOrFail();
         $this->assertSame([$student->fullName()], $attendanceActivity->student_names);

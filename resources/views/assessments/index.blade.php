@@ -45,8 +45,16 @@
         </div>
     @endif
     <div class="term-switcher">
-        <a class="{{ $term === 'midterm' ? 'selected' : '' }}" href="{{ route('assessments.index', ['term' => 'midterm']) }}">Midterm <span>30 · 30 · 40</span></a>
-        <a class="{{ $term === 'final' ? 'selected' : '' }}" href="{{ route('assessments.index', ['term' => 'final']) }}">Final <span>30 · 30 · 15 · 25</span></a>
+        <form method="POST" action="{{ route('grading-period.update') }}">
+            @csrf
+            <input type="hidden" name="period" value="midterm">
+            <button class="{{ $term === 'midterm' ? 'selected' : '' }}" type="submit" aria-pressed="{{ $term === 'midterm' ? 'true' : 'false' }}">Midterm <span>30 · 30 · 40</span></button>
+        </form>
+        <form method="POST" action="{{ route('grading-period.update') }}">
+            @csrf
+            <input type="hidden" name="period" value="final">
+            <button class="{{ $term === 'final' ? 'selected' : '' }}" type="submit" aria-pressed="{{ $term === 'final' ? 'true' : 'false' }}">Final <span>30 · 30 · 15 · 25</span></button>
+        </form>
     </div>
     <section class="panel assessment-workspace">
         <div class="assessment-toolbar">
@@ -113,7 +121,6 @@
         </div>
         <form class="assessment-add-form modal-content" method="POST" action="{{ route('assessments.store') }}">
             @csrf
-            <input type="hidden" name="term" value="{{ $term }}">
             @include('partials.modal-errors')
             <label><span>Assessment title</span><input class="text-input" name="title" value="{{ old('title') }}" placeholder="e.g. Reflection paper" required></label>
             <label><span>Category</span><select class="select-input" name="category" required>

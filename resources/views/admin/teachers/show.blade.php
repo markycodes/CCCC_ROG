@@ -11,6 +11,9 @@
                 <button type="button" class="button button-light" data-open-modal="assign-program-head" aria-controls="assign-program-head" aria-haspopup="dialog">Assign program head</button>
                 <button type="button" class="button button-dark" data-open-modal="add-teacher-course" aria-controls="add-teacher-course" aria-haspopup="dialog"><span class="button-plus">＋</span> Add class/course</button>
             @endif
+            @if ($isRegistrar)
+                <button type="button" class="button button-dark" data-open-modal="create-teacher-section" aria-controls="create-teacher-section" aria-haspopup="dialog"><span class="button-plus">＋</span> Create course section</button>
+            @endif
             <a class="button button-light" href="{{ route($directoryRoute) }}">← Teacher directory</a>
         </div>
     </section>
@@ -46,6 +49,27 @@
                     'action' => route('admin.teachers.courses.store', ['teacher' => $teacher, 'course' => $course?->id]),
                     'course' => null,
                     'editing' => false,
+                ])
+            </div>
+        </dialog>
+    @endif
+    @if ($isRegistrar)
+        <dialog class="app-modal modal-wide bottom-sheet" id="create-teacher-section" aria-labelledby="teacher-section-modal-title" @if (request()->query('modal') === 'course') data-auto-open @endif>
+            <div class="modal-header">
+                <div><span class="eyebrow">COURSE SECTION</span><h2 id="teacher-section-modal-title">Create a course section</h2><p class="muted">Add a separate section for {{ $teacher->name }}. The section will be available when assigning students.</p></div>
+                <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+            </div>
+            <div class="modal-content">
+                @include('partials.modal-errors', ['errorBag' => 'course'])
+                @include('courses._form', [
+                    'action' => route('oversight.teachers.sections.store', ['teacher' => $teacher, 'course' => $course?->id]),
+                    'course' => null,
+                    'editing' => false,
+                    'showProgramHeads' => true,
+                    'programHeads' => $programHeads,
+                    'teacher' => $teacher,
+                    'showAvailableCourses' => true,
+                    'availableCourses' => $availableCourses,
                 ])
             </div>
         </dialog>

@@ -193,6 +193,8 @@ document.addEventListener('click', (event) => { // Show loading feedback for sam
 document.addEventListener('submit', (event) => { // Show loading feedback for same-origin form submissions.
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() === 'dialog') return;
+    if (form.matches('[data-manta-form]') || form.hasAttribute('data-manta-form')) return;
+    if (event.defaultPrevented) return;
     if (form.target && form.target !== '_self') return;
     if (new URL(form.action, window.location.href).origin !== window.location.origin) return;
 
@@ -214,6 +216,18 @@ if (shell && sidebarToggle) {
     sidebarToggle.addEventListener('click', () => { // Toggle and persist the user's sidebar preference.
         setSidebarCollapsed(!shell.classList.contains('sidebar-collapsed'), true);
     });
+}
+
+const quickSearch = document.querySelector('[data-quick-search]');
+
+if (quickSearch instanceof HTMLDetailsElement) {
+    const desktopLayout = window.matchMedia('(min-width: 851px)');
+    const syncQuickSearchVisibility = () => {
+        quickSearch.open = desktopLayout.matches;
+    };
+
+    syncQuickSearchVisibility();
+    desktopLayout.addEventListener('change', syncQuickSearchVisibility);
 }
 
 if (shell && document.querySelector('.side-nav')) {
@@ -271,7 +285,7 @@ if (shell && document.querySelector('.side-nav')) {
 
     document.addEventListener('pointerout', (event) => {
         const link = findSidebarLink(event.target);
-        if (link !== hoveredSidebarLink) return;
+        if (!link || link !== hoveredSidebarLink) return;
         if (event.relatedTarget instanceof Node && link.contains(event.relatedTarget)) return;
 
         hoveredSidebarLink = null;
@@ -288,7 +302,7 @@ if (shell && document.querySelector('.side-nav')) {
 
     document.addEventListener('focusout', (event) => {
         const link = findSidebarLink(event.target);
-        if (link !== focusedSidebarLink) return;
+        if (!link || link !== focusedSidebarLink) return;
         if (event.relatedTarget instanceof Node && link.contains(event.relatedTarget)) return;
 
         focusedSidebarLink = null;
@@ -650,6 +664,7 @@ document.querySelectorAll('[data-open-modal]').forEach((button) => { // Connect 
         if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
 
         dialog.showModal();
+        dialog.querySelector('[data-manta-form] input')?.focus();
 
         const pdfFrame = dialog.querySelector('[data-src]');
         if (pdfFrame instanceof HTMLIFrameElement && !pdfFrame.hasAttribute('src')) {
@@ -940,4 +955,502 @@ if (attendanceForm) {
 
     absenceToggles.forEach((toggle) => toggle.addEventListener('change', updateAttendanceCounts));
     updateAttendanceCounts();
+}
+
+document.querySelectorAll('[data-available-course]').forEach((select) => {
+    select.addEventListener('change', () => {
+        const form = select.closest('form');
+        if (!(form instanceof HTMLFormElement) || !(select instanceof HTMLSelectElement)) return;
+
+        const selectedOption = select.options[select.selectedIndex];
+        const codeInput = form.querySelector('[name="course_code"]');
+        const titleInput = form.querySelector('[name="course_title"]');
+        const creditsInput = form.querySelector('[name="credits"]');
+
+        if (codeInput instanceof HTMLInputElement) codeInput.value = select.value;
+        if (titleInput instanceof HTMLInputElement) titleInput.value = selectedOption.dataset.courseTitle ?? '';
+        if (creditsInput instanceof HTMLInputElement) creditsInput.value = selectedOption.dataset.courseCredits ?? '3';
+    });
+});
+
+const mantaAssistantForm = document.querySelector('[data-manta-form]');
+const mantaMessages = document.querySelector('[data-manta-messages]');
+const mantaInput = mantaAssistantForm?.querySelector('input[name="question"]');
+const mantaSendButton = mantaAssistantForm?.querySelector('[data-manta-send]');
+const mantaSuggestions = document.querySelector('[data-manta-suggestions]');
+const mantaCsrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+
+if (
+    mantaAssistantForm instanceof HTMLFormElement
+    && mantaMessages instanceof HTMLElement
+    && mantaInput instanceof HTMLInputElement
+    && mantaSendButton instanceof HTMLButtonElement
+) {
+    const appendMantaMessage = (role, text) => {
+        const message = document.createElement('div');
+        message.className = `manta-message is-${role}`;
+
+        if (role === 'assistant') {
+            const avatar = document.createElement('span');
+            avatar.className = 'manta-message-avatar';
+            avatar.setAttribute('aria-hidden', 'true');
+            const image = document.createElement('img');
+            image.src = '/assets/img/manta_body.png';
+            avatar.append(image);
+            message.append(avatar);
+        }
+
+        const copy = document.createElement('div');
+        const label = document.createElement('strong');
+        label.textContent = role === 'assistant' ? 'Manta' : 'You';
+        const paragraph = document.createElement('p');
+        paragraph.textContent = text;
+        copy.append(label, paragraph);
+        message.append(copy);
+        mantaMessages.append(message);
+        mantaMessages.scrollTop = mantaMessages.scrollHeight;
+    };
+
+    const appendMantaResults = (results) => {
+        if (!Array.isArray(results)) return;
+
+        results.forEach((result) => {
+            if (!(result instanceof Object)) return;
+
+            const card = document.createElement('section');
+            card.className = 'manta-result-card';
+            const heading = document.createElement('h3');
+            heading.textContent = typeof result.title === 'string' ? result.title : 'Verified gradebook data';
+            card.append(heading);
+
+            if (typeof result.summary === 'string') {
+                const summary = document.createElement('p');
+                summary.className = 'manta-result-summary';
+                summary.textContent = result.summary;
+                card.append(summary);
+            }
+
+            if (result.type === 'metrics' && Array.isArray(result.metrics)) {
+                const metrics = document.createElement('dl');
+                metrics.className = 'manta-result-metrics';
+                result.metrics.forEach((metric) => {
+                    if (!Array.isArray(metric) || metric.length < 2) return;
+                    const item = document.createElement('div');
+                    const label = document.createElement('dt');
+                    const value = document.createElement('dd');
+                    label.textContent = String(metric[0]);
+                    value.textContent = String(metric[1]);
+                    item.append(label, value);
+                    metrics.append(item);
+                });
+                card.append(metrics);
+            } else if (Array.isArray(result.columns) && Array.isArray(result.rows)) {
+                const table = document.createElement('table');
+                table.className = 'manta-result-table';
+                const head = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                result.columns.forEach((column) => {
+                    const cell = document.createElement('th');
+                    cell.scope = 'col';
+                    cell.textContent = String(column);
+                    headerRow.append(cell);
+                });
+                head.append(headerRow);
+                const body = document.createElement('tbody');
+                result.rows.forEach((row) => {
+                    if (!Array.isArray(row)) return;
+                    const tableRow = document.createElement('tr');
+                    row.forEach((value) => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value === null ? '' : String(value);
+                        tableRow.append(cell);
+                    });
+                    body.append(tableRow);
+                });
+                table.append(head, body);
+                card.append(table);
+
+                if (result.download === true) {
+                    const downloadButton = document.createElement('button');
+                    downloadButton.type = 'button';
+                    downloadButton.className = 'button button-small button-light manta-export-button';
+                    downloadButton.textContent = 'Download CSV';
+                    downloadButton.addEventListener('click', () => {
+                        const escapeCell = (value) => {
+                            let text = value === null ? '' : String(value);
+                            if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+                            return `"${text.replaceAll('"', '""')}"`;
+                        };
+                        const csv = [
+                            result.columns.map(escapeCell).join(','),
+                            ...result.rows.map((row) => row.map(escapeCell).join(',')),
+                        ].join('\r\n');
+                        const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = `${String(result.title ?? 'grade-report').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`;
+                        link.click();
+                        URL.revokeObjectURL(url);
+                    });
+                    card.append(downloadButton);
+                }
+            }
+
+            if (result.truncated === true) {
+                const note = document.createElement('p');
+                note.className = 'manta-result-note';
+                note.textContent = 'The displayed results are limited for readability.';
+                card.append(note);
+            }
+
+            mantaMessages.append(card);
+        });
+
+        mantaMessages.scrollTop = mantaMessages.scrollHeight;
+    };
+
+    const appendMantaConfirmation = (confirmation) => {
+        if (!(confirmation instanceof Object) || typeof confirmation.confirmation_id !== 'string') return;
+
+        const card = document.createElement('section');
+        card.className = 'manta-confirmation-card';
+        card.dataset.confirmationId = confirmation.confirmation_id;
+        const heading = document.createElement('h3');
+        heading.textContent = 'Confirm grade change';
+        const details = document.createElement('p');
+        const oldScore = confirmation.old_score === null
+            ? 'not entered'
+            : `${Number(confirmation.old_score).toFixed(2)} / ${Number(confirmation.maximum_score).toFixed(2)}`;
+        details.textContent = `${confirmation.student}: ${confirmation.assessment}, ${oldScore} → ${Number(confirmation.new_score).toFixed(2)} / ${Number(confirmation.maximum_score).toFixed(2)}.`;
+        const actions = document.createElement('div');
+        actions.className = 'manta-confirmation-actions';
+        const confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.className = 'button button-small button-primary';
+        confirmButton.dataset.mantaConfirm = '';
+        confirmButton.textContent = 'Confirm update';
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.className = 'button button-small button-light';
+        cancelButton.dataset.mantaCancel = '';
+        cancelButton.textContent = 'Cancel';
+        actions.append(confirmButton, cancelButton);
+        card.append(heading, details, actions);
+        mantaMessages.append(card);
+        mantaMessages.scrollTop = mantaMessages.scrollHeight;
+    };
+
+    const postMantaAction = async (url, confirmationId) => {
+        const card = mantaMessages.querySelector(`[data-confirmation-id="${CSS.escape(confirmationId)}"]`);
+        const buttons = card?.querySelectorAll('button') ?? [];
+        buttons.forEach((button) => { button.disabled = true; });
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': mantaCsrfToken,
+                },
+                body: JSON.stringify({ confirmation_id: confirmationId }),
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                if (response.status < 500) card?.remove();
+                throw new Error(data.message ?? Object.values(data.errors ?? {}).flat()[0] ?? 'Manta could not complete that action.');
+            }
+            card?.remove();
+            appendMantaMessage('assistant', data.answer);
+        } catch (error) {
+            appendMantaMessage('assistant', error instanceof Error ? error.message : 'Manta could not complete that action.');
+            buttons.forEach((button) => { button.disabled = false; });
+        }
+    };
+
+    const askManta = async (question) => {
+        const cleanedQuestion = question.trim();
+        if (!cleanedQuestion) return;
+
+        appendMantaMessage('user', cleanedQuestion);
+        mantaInput.value = '';
+        mantaInput.disabled = true;
+        mantaSendButton.disabled = true;
+        appendMantaMessage('assistant', 'Thinking this through...');
+
+        try {
+            const response = await fetch(mantaAssistantForm.action, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '',
+                },
+                body: JSON.stringify({ question: cleanedQuestion }),
+            });
+
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message ?? 'Manta could not answer that request.');
+            const pendingMessage = [...mantaMessages.querySelectorAll('.manta-message.is-assistant')].at(-1);
+            pendingMessage?.remove();
+            appendMantaMessage('assistant', typeof data.answer === 'string' ? data.answer : 'I could not find an answer in the active class records.');
+            if (typeof data.notice === 'string') appendMantaMessage('assistant', data.notice);
+            appendMantaResults(data.results);
+            appendMantaConfirmation(data.confirmation);
+
+            if (Array.isArray(data.suggestions)) {
+                mantaSuggestions?.replaceChildren();
+                data.suggestions.forEach((suggestion) => {
+                    if (typeof suggestion !== 'string') return;
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.dataset.mantaQuestion = suggestion;
+                    button.textContent = suggestion;
+                    mantaSuggestions?.append(button);
+                });
+            }
+        } catch (error) {
+            const pendingMessage = [...mantaMessages.querySelectorAll('.manta-message.is-assistant')].at(-1);
+            pendingMessage?.remove();
+            appendMantaMessage('assistant', error instanceof Error ? error.message : 'I could not answer that right now. Please try again.');
+        } finally {
+            mantaInput.disabled = false;
+            mantaSendButton.disabled = false;
+            mantaInput.focus();
+        }
+    };
+
+    mantaAssistantForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        askManta(mantaInput.value);
+    });
+
+    mantaSendButton.addEventListener('click', () => askManta(mantaInput.value));
+
+    mantaMessages.addEventListener('click', (event) => {
+        const actionButton = event.target instanceof Element
+            ? event.target.closest('[data-manta-confirm], [data-manta-cancel]')
+            : null;
+        const card = actionButton?.closest('[data-confirmation-id]');
+        if (!(actionButton instanceof HTMLButtonElement) || !(card instanceof HTMLElement)) return;
+        const url = actionButton.hasAttribute('data-manta-confirm')
+            ? mantaAssistantForm.dataset.mantaConfirmUrl
+            : mantaAssistantForm.dataset.mantaCancelUrl;
+        if (url && card.dataset.confirmationId) postMantaAction(url, card.dataset.confirmationId);
+    });
+
+    mantaSuggestions?.addEventListener('click', (event) => {
+        const suggestion = event.target instanceof Element
+            ? event.target.closest('[data-manta-question]')
+            : null;
+        if (suggestion instanceof HTMLElement) askManta(suggestion.dataset.mantaQuestion ?? '');
+    });
+}
+
+document.querySelectorAll('[data-searchable-student]').forEach((container) => {
+    const input = container.querySelector('.student-combobox-input');
+    const hiddenInput = container.querySelector('input[type="hidden"][name="student_id"]');
+    const optionsContainer = container.querySelector('.student-combobox-options');
+    if (!(input instanceof HTMLInputElement) || !(hiddenInput instanceof HTMLInputElement) || !optionsContainer) return;
+
+    const form = container.closest('form');
+    const courseSelect = form?.querySelector('[data-assignment-course-select]');
+    const assignmentHint = form?.querySelector('[data-assignment-hint]');
+    const defaultCourseLabels = courseSelect instanceof HTMLSelectElement
+        ? new Map([...courseSelect.options].map((option) => [option.value, option.dataset.defaultLabel ?? option.textContent ?? '']))
+        : new Map();
+    let searchRequest = 0;
+
+    const normalizeCourseCode = (courseCode) => String(courseCode ?? '').replace(/\s+/g, '').toUpperCase();
+
+    const updateAssignedCourses = (assignedCourses) => {
+        if (!(courseSelect instanceof HTMLSelectElement)) return;
+
+        const assignedCoursesByCode = new Map();
+        assignedCourses.forEach((course) => {
+            const normalizedCode = normalizeCourseCode(course.course_code);
+            if (normalizedCode !== '') assignedCoursesByCode.set(normalizedCode, course);
+        });
+
+        [...courseSelect.options].forEach((option) => {
+            if (!option.value) return;
+
+            const assignedCourse = assignedCoursesByCode.get(normalizeCourseCode(option.dataset.courseCode));
+            option.disabled = assignedCourse !== undefined;
+            option.textContent = defaultCourseLabels.get(option.value) ?? option.textContent;
+
+            if (assignedCourse !== undefined) {
+                option.textContent += ` · Already assigned in ${assignedCourse.section}`;
+            }
+        });
+        courseSelect.value = '';
+
+        if (assignmentHint instanceof HTMLElement) {
+            assignmentHint.textContent = assignedCourses.length === 0
+                ? 'No subjects are assigned to this student yet.'
+                : `Already assigned: ${assignedCourses.map((course) => (
+                    `${course.course_code} · ${course.section} (${course.teacher_name ?? 'No teacher'})`
+                )).join('; ')}. These subjects are disabled.`;
+        }
+    };
+
+    const closeOptions = () => {
+        optionsContainer.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+    };
+
+    const getOptions = () => [...optionsContainer.querySelectorAll('[data-student-id]')];
+
+    const searchStudents = async () => {
+        const requestId = ++searchRequest;
+        const query = input.value.trim();
+        const searchUrl = new URL(container.dataset.studentSearchUrl ?? '', window.location.origin);
+        searchUrl.searchParams.set('q', query);
+
+        try {
+            const response = await fetch(searchUrl, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            if (!response.ok) throw new Error('Student search failed.');
+
+            const data = await response.json();
+            if (requestId !== searchRequest) return;
+
+            optionsContainer.replaceChildren();
+
+            const students = Array.isArray(data.students) ? data.students : [];
+            if (students.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'student-combobox-empty';
+                empty.textContent = 'No students found.';
+                optionsContainer.append(empty);
+            } else {
+                students.forEach((student) => {
+                    const option = document.createElement('button');
+                    option.type = 'button';
+                    option.className = 'student-combobox-option';
+                    option.setAttribute('role', 'option');
+                    option.dataset.studentId = String(student.id);
+                    option.dataset.studentLabel = student.label;
+                    const assignedCourses = Array.isArray(student.assigned_courses) ? student.assigned_courses : [];
+                    option.textContent = assignedCourses.length > 0
+                        ? `${student.label} · ${assignedCourses.length} subject(s) assigned`
+                        : student.label;
+                    option.addEventListener('click', () => {
+                        input.value = student.label;
+                        hiddenInput.value = String(student.id);
+                        input.setCustomValidity('');
+                        updateAssignedCourses(assignedCourses);
+                        closeOptions();
+                    });
+                    optionsContainer.append(option);
+                });
+            }
+
+            optionsContainer.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        } catch {
+            optionsContainer.replaceChildren();
+            const empty = document.createElement('p');
+            empty.className = 'student-combobox-empty';
+            empty.textContent = 'Student search is unavailable.';
+            optionsContainer.append(empty);
+            optionsContainer.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+    };
+
+    let searchTimer = null;
+    input.addEventListener('focus', searchStudents);
+    input.addEventListener('input', () => {
+        hiddenInput.value = '';
+        input.setCustomValidity('');
+        updateAssignedCourses([]);
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(searchStudents, 180);
+    });
+
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeOptions();
+        if (event.key === 'Enter') {
+            const firstVisibleOption = getOptions()[0];
+            if (firstVisibleOption) {
+                event.preventDefault();
+                firstVisibleOption.click();
+            }
+        }
+    });
+
+    container.closest('form')?.addEventListener('submit', (event) => {
+        if (hiddenInput.value === '') {
+            event.preventDefault();
+            input.setCustomValidity('Select a student from the list.');
+            input.reportValidity();
+        } else {
+            input.setCustomValidity('');
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (event.target instanceof Element && !container.contains(event.target)) closeOptions();
+    });
+});
+
+const teacherStudentDirectory = document.querySelector('.student-directory-grid');
+const teacherStudentViewButtons = [...document.querySelectorAll('[data-teacher-student-view]')];
+
+if (teacherStudentDirectory && teacherStudentViewButtons.length > 0) {
+    const teacherStudentViewStorageKey = 'cccc-rog.teacher-student-view';
+
+    const setTeacherStudentView = (view, persist = false) => {
+        const cardView = view === 'card';
+        teacherStudentDirectory.classList.toggle('is-card-view', cardView);
+        teacherStudentDirectory.classList.toggle('is-list-view', !cardView);
+
+        teacherStudentViewButtons.forEach((button) => {
+            const isActive = button.dataset.teacherStudentView === (cardView ? 'card' : 'list');
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-pressed', String(isActive));
+        });
+
+        if (persist) window.localStorage.setItem(teacherStudentViewStorageKey, cardView ? 'card' : 'list');
+    };
+
+    const savedView = window.localStorage.getItem(teacherStudentViewStorageKey);
+    setTeacherStudentView(savedView === 'list' ? 'list' : 'card');
+
+    teacherStudentViewButtons.forEach((button) => {
+        button.addEventListener('click', () => setTeacherStudentView(button.dataset.teacherStudentView ?? 'card', true));
+    });
+}
+
+const studentDirectory = document.querySelector('#student-card-list');
+const studentViewButtons = [...document.querySelectorAll('[data-student-view]')];
+
+if (studentDirectory && studentViewButtons.length > 0) {
+    const studentViewStorageKey = 'cccc-rog.registrar-student-view';
+
+    const setStudentDirectoryView = (view, persist = false) => {
+        const cardView = view === 'card';
+        studentDirectory.classList.toggle('is-card-view', cardView);
+        studentDirectory.classList.toggle('is-list-view', !cardView);
+
+        studentViewButtons.forEach((button) => {
+            const isActive = button.dataset.studentView === (cardView ? 'card' : 'list');
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-pressed', String(isActive));
+        });
+
+        if (persist) window.localStorage.setItem(studentViewStorageKey, cardView ? 'card' : 'list');
+    };
+
+    const savedView = window.localStorage.getItem(studentViewStorageKey);
+    setStudentDirectoryView(savedView === 'list' ? 'list' : 'card');
+
+    studentViewButtons.forEach((button) => {
+        button.addEventListener('click', () => setStudentDirectoryView(button.dataset.studentView ?? 'card', true));
+    });
 }

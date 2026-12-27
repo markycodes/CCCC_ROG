@@ -31,6 +31,13 @@ class User extends Authenticatable
 
     public const ROLE_MIS = 'mis';
 
+    public const DEFAULT_ACTIVE_GRADING_PERIOD = 'midterm';
+
+    public const GRADING_PERIODS = [
+        'midterm' => 'Midterm',
+        'final' => 'Final',
+    ];
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -68,6 +75,15 @@ class User extends Authenticatable
         return is_string($activeRole) && $this->hasRole($activeRole)
             ? $activeRole
             : $this->role;
+    }
+
+    public function activeGradingPeriod(): string
+    {
+        $period = $this->active_grading_period;
+
+        return is_string($period) && array_key_exists($period, self::GRADING_PERIODS)
+            ? $period
+            : self::DEFAULT_ACTIVE_GRADING_PERIOD;
     }
 
     public function hasRole(string $role): bool

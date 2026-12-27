@@ -25,7 +25,19 @@
                         <h2 id="student-list-title">Student directory</h2>
                         <p>Search by name or student number, or filter by school year and program.</p>
                     </div>
-                    <form class="student-record-filters" method="GET" action="{{ route('registrar.checklist.index') }}">
+                    <div class="student-directory-controls">
+                        <button class="student-assignment-button" type="button" data-open-modal="assign-student-section" aria-controls="assign-student-section" aria-haspopup="dialog">
+                            Assign student
+                        </button>
+                        <div class="student-view-toggle" role="group" aria-label="Student directory view">
+                            <button class="student-view-button" type="button" data-student-view="card" aria-label="Card view" aria-pressed="true" title="Card view">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+                            </button>
+                            <button class="student-view-button" type="button" data-student-view="list" aria-label="List view" aria-pressed="false" title="List view">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="3.5" cy="6" r=".5"></circle><circle cx="3.5" cy="12" r=".5"></circle><circle cx="3.5" cy="18" r=".5"></circle></svg>
+                            </button>
+                        </div>
+                        <form class="student-record-filters" method="GET" action="{{ route('registrar.checklist.index') }}">
                         <label class="student-search">
                             <span>Find a student</span>
                             <input id="student-search" name="q" type="search" value="{{ $search }}" placeholder="Name or student number" autocomplete="off" aria-controls="student-card-list">
@@ -52,7 +64,8 @@
                         @if ($search !== '' || $selectedProgram !== '' || $selectedSchoolYear !== '')
                             <a class="student-filter-reset" href="{{ route('registrar.checklist.index') }}">Clear</a>
                         @endif
-                    </form>
+                        </form>
+                    </div>
                 </div>
 
                 <div id="student-directory-results" aria-busy="false">
@@ -75,6 +88,7 @@
                                     $studentName = $student->fullName();
                                     $programName = $programOptions[$student->program] ?? null;
                                     $progress = $studentProgress[$student->id] ?? ['completed' => 0, 'total' => 0, 'percent' => 0];
+                                    $enrollmentStatus = $enrollmentStatuses[$student->student_number] ?? 'not_enrolled';
                                 @endphp
                                 @if ($programName)
                                     <a class="student-card" href="{{ route('registrar.checklist.show', $student) }}">
@@ -86,6 +100,9 @@
                                         <strong>{{ $studentName }}</strong>
                                         <span>{{ $student->student_number }} <i>·</i> {{ $student->course?->academic_year ?? 'Academic year unavailable' }}</span>
                                         <span>{{ $programName ?? 'Program not assigned' }} <i>·</i> {{ $student->course?->section ?? 'No course record' }}</span>
+                                        <span class="status-pill {{ $enrollmentStatus === 'for_enrollment' ? 'status-success' : 'status-muted' }}">
+                                            {{ $enrollmentStatus === 'for_enrollment' ? 'For Enrollment' : ($enrollmentStatus === 'enrolled' ? 'Enrolled' : 'Not Enrolled') }}
+                                        </span>
                                         @if ($progress['total'] > 0)
                                             <span class="student-card-progress">
                                                 <span><i style="width: {{ $progress['percent'] }}%"></i></span>
@@ -171,5 +188,51 @@
                 </div>
             </aside>
         </div>
+        <dialog class="app-modal bottom-sheet" id="assign-student-section" aria-labelledby="assign-student-section-title">
+            <div class="modal-header">
+                <div>
+                    <span class="eyebrow">STUDENT ASSIGNMENT</span>
+                    <h2 id="assign-student-section-title">Assign student to a course section</h2>
+                    <p class="muted">Choose a student and an existing section already created in Teacher records.</p>
+                </div>
+                <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+            </div>
+            <form method="POST" action="{{ route('registrar.checklist.assign') }}" class="modal-content">
+                @csrf
+                <label data-searchable-student data-student-search-url="{{ route('registrar.checklist.students.search') }}">
+                    <span>Student</span>
+                    <input class="select-input student-combobox-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="student-combobox-options" placeholder="Type to search students" autocomplete="off" required>
+                    <input type="hidden" name="student_id">
+                    <div id="student-combobox-options" class="student-combobox-options" role="listbox" hidden>
+                    </div>
+                </label>
+                <label>
+                    <span>Teacher course section</span>
+                    <select class="select-input" name="course_id" data-assignment-course-select required>
+                        <option value="">Select a course section</option>
+                        @foreach ($teacherCourses as $teacherCourse)
+                            <option
+                                value="{{ $teacherCourse->id }}"
+                                data-course-code="{{ $teacherCourse->course_code }}"
+                                data-default-label="{{ $teacherCourse->course_code }} - {{ $teacherCourse->course_title }} · {{ $teacherCourse->section }} · {{ $teacherCourse->teacher?->name }}"
+                            >
+                                {{ $teacherCourse->course_code }} - {{ $teacherCourse->course_title }} · {{ $teacherCourse->section }} · {{ $teacherCourse->teacher?->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+                <p class="muted" data-assignment-hint role="status">Select a student to see their assigned subjects. Subjects they already have will be disabled.</p>
+                @error('course_id')
+                    <p class="muted" role="alert">{{ $message }}</p>
+                @enderror
+                @if ($teacherCourses->isEmpty())
+                    <p class="muted">No course sections are available. Create a section from the Teacher records page first.</p>
+                @endif
+                <div class="modal-actions">
+                    <button class="button button-light" type="button" data-close-modal>Cancel</button>
+                    <button class="button button-primary" type="submit" @disabled($teacherCourses->isEmpty())>Assign student</button>
+                </div>
+            </form>
+        </dialog>
     </main>
 @endsection

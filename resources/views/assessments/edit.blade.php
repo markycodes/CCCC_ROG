@@ -15,10 +15,7 @@
             <div class="admin-form-heading"><span class="admin-step">01</span><div><strong>Assessment details</strong><small>Saved student scores stay attached to this assessment.</small></div></div>
             <div class="admin-form-grid">
                 <label><span>Assessment title</span><input class="text-input" name="title" value="{{ old('title', $assessment->title) }}" required></label>
-                <label><span>Term</span><select class="select-input" name="term" required>
-                    <option value="midterm" @selected(old('term', $assessment->term) === 'midterm')>Midterm</option>
-                    <option value="final" @selected(old('term', $assessment->term) === 'final')>Final</option>
-                </select></label>
+                <label><span>Active grading period</span><span class="text-input">{{ \App\Models\User::GRADING_PERIODS[$assessment->term] }}</span></label>
                 <label><span>Category</span><select class="select-input" name="category" required>
                     <option value="written" @selected(old('category', $assessment->category) === 'written')>Written works</option>
                     <option value="performance" @selected(old('category', $assessment->category) === 'performance')>Performance tasks</option>

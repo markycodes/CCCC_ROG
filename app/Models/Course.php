@@ -22,6 +22,7 @@ class Course extends Model
         'credits',
         'room',
         'department',
+        'passing_threshold',
     ];
 
     public function teacher(): BelongsTo
@@ -53,6 +54,7 @@ class Course extends Model
     {
         return [
             'grades_submitted_at' => 'datetime',
+            'passing_threshold' => 'decimal:2',
         ];
     }
 }

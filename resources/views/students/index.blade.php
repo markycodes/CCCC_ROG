@@ -24,7 +24,17 @@
                         <h2 id="student-directory-title">Student directory</h2>
                         <p>Search your class roster by name or student number, or filter by program.</p>
                     </div>
-                    <span class="students-result-count">{{ $students->total() }} {{ $students->total() === 1 ? 'student' : 'students' }}</span>
+                    <div class="teacher-student-directory-actions">
+                        <div class="student-view-toggle" role="group" aria-label="Student directory view">
+                            <button class="student-view-button" type="button" data-teacher-student-view="card" aria-label="Card view" aria-pressed="true" title="Card view">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+                            </button>
+                            <button class="student-view-button" type="button" data-teacher-student-view="list" aria-label="List view" aria-pressed="false" title="List view">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="3.5" cy="6" r=".5"></circle><circle cx="3.5" cy="12" r=".5"></circle><circle cx="3.5" cy="18" r=".5"></circle></svg>
+                            </button>
+                        </div>
+                        <span class="students-result-count">{{ $students->total() }} {{ $students->total() === 1 ? 'student' : 'students' }}</span>
+                    </div>
                 </div>
 
                 <form method="GET" action="{{ route('students.index') }}" class="students-directory-filters">

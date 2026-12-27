@@ -33,6 +33,7 @@ class CourseDataRules
             'credits' => ['required', 'integer', 'between:1,12'],
             'room' => ['nullable', 'string', 'max:60'],
             'department' => ['nullable', 'string', 'max:120'],
+            'passing_threshold' => ['sometimes', 'numeric', 'between:0,100'],
         ];
     }
 }

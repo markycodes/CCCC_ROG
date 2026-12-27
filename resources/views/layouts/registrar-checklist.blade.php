@@ -6,11 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Student checklist') · {{ config('app.name') }}</title>
     @include('partials.favicon')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="{{ asset('js/theme-toggle.js') }}"></script>
+    @vite(['resources/css/app.css', 'resources/css/professional-polish.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/student-checklist.css') }}?v={{ filemtime(public_path('css/student-checklist.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/claude-amber.css') }}?v={{ md5_file(public_path('css/claude-amber.css')) }}">
-    <script src="{{ asset('js/theme-toggle.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/professional-polish.css') }}?v={{ filemtime(public_path('css/professional-polish.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/dark-mode.css') }}?v={{ filemtime(public_path('css/dark-mode.css')) }}">
 </head>
 <body class="portal-body registrar-checklist-page @yield('body-classes')" @yield('body-attributes')>
     <div class="app-shell">
@@ -27,23 +30,19 @@
                     <strong>{{ request()->routeIs('registrar.checklist.index') ? 'Student records' : 'Student checklist' }}</strong>
                 </div>
                 <div class="topbar-right">
-                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
-                        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-                        </svg>
-                        <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
-                        </svg>
-                    </button>
+                    @include('layouts.partials.quick-search')
+                    @include('layouts.partials.notification-bell')
+                    @include('layouts.partials.theme-toggle')
                     @if (request()->routeIs('registrar.checklist.show'))
                         <a class="topbar-link is-active" href="{{ route('registrar.checklist.index') }}"><span aria-hidden="true">←</span> All students</a>
                     @endif
+                    @include('layouts.partials.profile-menu')
                 </div>
             </header>
 
             @yield('content')
         </div>
     </div>
+    @include('partials.manta-assistant')
 </body>
 </html>

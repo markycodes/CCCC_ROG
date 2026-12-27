@@ -54,7 +54,8 @@ class TeacherCourseTest extends TestCase
             ->get(route('courses.edit', $course))
             ->assertOk()
             ->assertSee('name="schedule_day" value="MTH"', false)
-            ->assertSee('name="schedule_time" value="7:00-8:30 AM"', false);
+            ->assertSee('name="schedule_time" value="7:00-8:30 AM"', false)
+            ->assertSee('name="passing_threshold"', false);
 
         $this->patch(route('courses.update', $course), [
             'semester' => $course->semester,
@@ -67,12 +68,12 @@ class TeacherCourseTest extends TestCase
             'credits' => $course->credits,
             'room' => $course->room,
             'department' => $course->department,
+            'passing_threshold' => 67.5,
         ])->assertRedirect(route('courses.index'));
 
-        $this->assertDatabaseHas('courses', [
-            'id' => $course->id,
-            'schedule' => 'MWF · 8:00 – 9:30 AM',
-        ]);
+        $course->refresh();
+        $this->assertSame('MWF · 8:00 – 9:30 AM', $course->schedule);
+        $this->assertSame('67.50', $course->passing_threshold);
     }
 
     public function test_first_course_route_opens_the_creation_modal_on_the_course_list(): void

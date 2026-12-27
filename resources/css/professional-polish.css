@@ -1,0 +1,598 @@
+/*
+ * Professional polish: appearance only.
+ */
+:root:not([data-theme='dark']) {
+    --paper: #f8fafc;
+    --navy: #f1f5f9;
+    --surface: #fff;
+    --line: #e2e8f0;
+    background-color: #f8fafc;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+:root:not([data-theme='dark']) body {
+    background-color: #f8fafc;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+
+h1 { font-size: 1.75rem; font-weight: 700; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.0625rem; font-weight: 600; }
+
+label {
+    font-weight: 500;
+}
+
+table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+    padding: 0.55rem 0.75rem;
+    vertical-align: middle;
+}
+
+th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+tbody tr > * {
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+tbody tr:hover {
+    background-color: color-mix(in srgb, currentColor 4%, transparent);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='submit'], [type='button']),
+select,
+textarea {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: 0.5rem;
+    font-weight: 400;
+}
+
+button,
+input[type='submit'],
+input[type='button'] {
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+    transition: background-color 150ms ease, border-color 150ms ease, filter 150ms ease;
+}
+
+button:hover:not(:disabled),
+input[type='submit']:hover:not(:disabled) {
+    filter: brightness(0.95);
+}
+
+:focus-visible {
+    outline-offset: 2px;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.search-form {
+    min-height: 34px;
+    padding: 0 9px;
+}
+
+.search-form input,
+.search-form input:focus,
+.search-form input:focus-visible {
+    min-height: 0;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    a,
+    button,
+    input,
+    select,
+    textarea {
+        transition: none;
+    }
+}
+
+body {
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.topbar {
+    height: 56px;
+}
+
+.stat-grid {
+    margin: 16px 0;
+}
+
+.stat-card,
+.admin-stat-card {
+    padding: 16px;
+}
+
+.admin-stat-grid {
+    margin-bottom: 16px;
+}
+
+.data-table tbody tr {
+    height: 40px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 8px 12px;
+}
+
+.data-table th {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.data-table td {
+    font-size: 13px;
+    line-height: 18px;
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        height: 56px;
+    }
+
+    .notification-panel,
+    .profile-menu-panel {
+        top: 64px;
+    }
+
+    .stat-grid {
+        margin: 16px 0;
+    }
+
+    .stat-card,
+    .admin-stat-card {
+        padding: 16px;
+    }
+}
+
+@supports selector(details::details-content) {
+    .sidebar-group {
+        interpolate-size: allow-keywords;
+    }
+
+    .sidebar-group::details-content {
+        block-size: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: block-size .2s ease, opacity .16s ease, content-visibility .2s allow-discrete;
+    }
+
+    .sidebar-group[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-group-label::after,
+    .sidebar-group::details-content {
+        transition: none;
+    }
+}
+
+.sidebar {
+    width: 220px;
+    border-right: 1px solid #e2e8f0;
+    background-color: #f1f5f9;
+}
+
+.main-shell {
+    margin-left: 220px;
+}
+
+.side-nav {
+    gap: 0;
+}
+
+.sidebar-group + .sidebar-group {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.sidebar-group-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.sidebar-group-label::-webkit-details-marker {
+    display: none;
+}
+
+.sidebar-group-label::after {
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    content: '';
+    transition: transform .18s ease;
+}
+
+.sidebar-group:not([open]) > .sidebar-group-label::after {
+    transform: rotate(-45deg);
+}
+
+.nav-link {
+    border-radius: 8px;
+}
+
+.nav-link:hover {
+    color: #334155;
+    background-color: #f1f5f9;
+}
+
+.nav-link.active {
+    color: var(--ink);
+    background-color: #e0f2fe;
+    border-radius: 8px;
+}
+
+.nav-link.active svg {
+    color: var(--ink);
+}
+
+body .sidebar .nav-link.active {
+    color: var(--ink);
+    background-color: #e0f2fe;
+    border-radius: 8px;
+}
+
+body .sidebar .nav-link.active svg {
+    color: var(--ink);
+}
+
+.topbar-quick-search {
+    position: relative;
+    min-width: 0;
+    flex: 0 1 190px;
+}
+
+.topbar-quick-search-toggle {
+    display: none;
+}
+
+.topbar-quick-search-form {
+    width: min(190px, 22vw);
+    min-width: 150px;
+}
+
+.topbar-quick-search-form input {
+    font-size: 12px;
+}
+
+.topbar-quick-search-form input::placeholder {
+    color: #64748b;
+}
+
+.topbar {
+    border-color: #e2e8f0;
+    background-color: #fff;
+}
+
+.search-form {
+    border-color: #e2e8f0;
+    background-color: #f1f5f9;
+}
+
+@media (max-width: 850px) {
+    .main-shell {
+        margin-left: 0;
+    }
+
+    .topbar-quick-search {
+        flex: 0 0 34px;
+    }
+
+    .topbar-quick-search-toggle {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: #475569;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .topbar-quick-search-toggle::-webkit-details-marker {
+        display: none;
+    }
+
+    .topbar-quick-search-toggle svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .topbar-quick-search-form {
+        position: absolute;
+        z-index: 40;
+        top: calc(100% + 8px);
+        right: 0;
+        width: min(280px, calc(100vw - 24px));
+        min-width: 0;
+        background: #fff;
+        box-shadow: 0 12px 28px rgb(15 23 42 / 16%);
+    }
+}
+
+body :is(
+    button,
+    input[type='submit'],
+    input[type='button'],
+    .button,
+    .button-primary,
+    .button-light,
+    .button-dark,
+    .button-small,
+    .primary-link,
+    .student-assignment-button,
+    .student-record-action,
+    .icon-button,
+    .profile-menu-toggle,
+    .theme-toggle,
+    .topbar-quick-search-toggle,
+    .search-form
+) {
+    border-radius: 10px;
+}
+
+body .app-shell :is(
+    button,
+    input[type='submit'],
+    input[type='button'],
+    .button,
+    .button-primary,
+    .button-light,
+    .button-dark,
+    .button-small,
+    .primary-link,
+    .student-assignment-button,
+    .student-record-action,
+    .icon-button,
+    .profile-menu-toggle,
+    .theme-toggle,
+    .topbar-quick-search-toggle,
+    .search-form
+),
+body.registrar-checklist-page :is(
+    button,
+    input[type='submit'],
+    input[type='button'],
+    .button,
+    .button-primary,
+    .button-light,
+    .button-dark,
+    .button-small,
+    .primary-link,
+    .student-assignment-button,
+    .student-record-action,
+    .icon-button,
+    .profile-menu-toggle,
+    .theme-toggle,
+    .topbar-quick-search-toggle,
+    .search-form
+) {
+    border-radius: 10px;
+}
+
+body .app-shell :is(
+    .panel,
+    .stat-card,
+    .summary-card,
+    .admin-stat-card,
+    .workbook-sheet-card,
+    .action-card
+) {
+    border-radius: 12px;
+}
+
+body.registrar-checklist-page :is(
+    .student-card,
+    .student-switcher-item,
+    .student-form-card,
+    .student-record-bar
+) {
+    border-radius: 12px;
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] {
+    --checklist-canvas: #f8f9fa;
+    --checklist-surface: #fff;
+    --checklist-recessed: #f1f3f5;
+    --checklist-border: #eaecef;
+    --checklist-shadow: 0 1px 3px rgb(15 23 42 / 4%), 0 4px 12px rgb(15 23 42 / 2%);
+    background-color: var(--checklist-canvas);
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] :is(
+    .student-record-bar,
+    .welcome-row,
+    .student-curriculum-summary,
+    .stat-card,
+    .semester-panel,
+    .student-switcher
+) {
+    border: 1px solid var(--checklist-border);
+    border-radius: 12px !important;
+    background-color: var(--checklist-surface);
+    box-shadow: var(--checklist-shadow);
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] :is(
+    .year-rail,
+    .rail-note,
+    .student-curriculum-summary > div,
+    .semester-header,
+    .course-list-head,
+    .semester-footer,
+    .student-switcher-item:not(.is-active)
+) {
+    border-color: var(--checklist-border);
+    border-radius: 8px !important;
+    background-color: var(--checklist-recessed);
+    box-shadow: none;
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] :is(
+    .search-box,
+    .student-switcher-search input,
+    .course-grade-input
+) {
+    border-color: var(--checklist-border);
+    border-radius: 10px;
+    background-color: var(--checklist-recessed);
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] .course-row {
+    border-color: var(--checklist-border);
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] .course-row:hover {
+    background-color: #fff8f3;
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] .stat-next {
+    color: #a94720;
+}
+
+:root:not([data-theme='dark']) body.registrar-checklist-page[data-student-id] :is(
+    .stat-next .stat-label,
+    .stat-next .stat-detail
+) {
+    color: #667085;
+}
+
+.term-switcher > form {
+    display: flex;
+    margin: 0;
+}
+
+.term-switcher > form > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--muted);
+    background: transparent;
+    font-size: 10px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.term-switcher > form > button span {
+    color: #a6a7b3;
+    font-size: 8px;
+    font-weight: 500;
+}
+
+.term-switcher > form > button.selected {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.term-switcher > form > button.selected span {
+    color: var(--accent-text);
+}
+
+.active-period-caption {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    line-height: 1.2;
+}
+
+.active-period-caption > span {
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .06em;
+}
+
+.active-period-caption > strong {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .term-switcher > form {
+        flex: 1;
+    }
+
+    .term-switcher > form > button {
+        flex: 1;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 5px;
+        font-size: 9px;
+    }
+
+    .term-switcher > form > button span {
+        font-size: 7px;
+    }
+}

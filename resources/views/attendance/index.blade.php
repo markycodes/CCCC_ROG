@@ -10,19 +10,20 @@
             <form method="GET" action="{{ route('attendance.index') }}" class="date-select-form">
                 <label for="attendance-date">CLASS DATE</label>
                 <input class="text-input date-input" type="date" name="date" id="attendance-date" value="{{ $date }}">
-                <label for="attendance-term">TERM</label>
-                <select class="text-input date-input" name="term" id="attendance-term">
-                    <option value="midterm" @selected($term === 'midterm')>Midterm</option>
-                    <option value="final" @selected($term === 'final')>Final</option>
-                </select>
+                <span class="active-period-caption"><span>ACTIVE PERIOD</span><strong>{{ $activePeriodLabel }}</strong></span>
                 <button class="button button-light" type="submit">View</button>
             </form>
         </div>
     </section>
+    @if ($sessionPeriodMismatch)
+        <div class="assessment-info-strip" role="status">
+            <span class="assessment-info-icon">i</span>
+            <span>This register is saved under {{ \App\Models\User::GRADING_PERIODS[$term] }}. Switch the active grading period to edit it; saved attendance will not be moved between periods.</span>
+        </div>
+    @endif
     <form method="POST" action="{{ route('attendance.store') }}" class="panel attendance-panel">
         @csrf
         <input type="hidden" name="date" value="{{ $date }}">
-        <input type="hidden" name="term" value="{{ $term }}">
         <div class="panel-toolbar">
             <div class="attendance-title-wrap"><div class="calendar-date-icon"><strong>{{ \Carbon\Carbon::parse($date)->format('d') }}</strong><small>{{ \Carbon\Carbon::parse($date)->format('M') }}</small></div><div><strong class="panel-title">{{ \Carbon\Carbon::parse($date)->format('l, F j, Y') }}</strong><span class="record-count">{{ $students->count() }} students · {{ $session ? 'Saved register' : 'New register' }}</span></div></div>
             <div class="attendance-summary"><span class="present-count"><strong data-status-count="present">{{ $students->count() - $attendanceCounts->get('absent', 0) }}</strong> present</span><span class="summary-divider"></span><span class="absent-count"><strong data-status-count="absent">{{ $attendanceCounts->get('absent', 0) }}</strong> absent</span></div>
@@ -48,7 +49,7 @@
                         <td class="mono">{{ $student->student_number }}</td>
                         <td class="attendance-action">
                             <label class="attendance-toggle">
-                                <input type="checkbox" name="absent[]" value="{{ $student->id }}" data-attendance-status role="switch" aria-label="Mark absent for {{ $student->first_name }} {{ $student->last_name }}" @checked($isAbsent)>
+                                <input type="checkbox" name="absent[]" value="{{ $student->id }}" data-attendance-status role="switch" aria-label="Mark absent for {{ $student->first_name }} {{ $student->last_name }}" @checked($isAbsent) @disabled($sessionPeriodMismatch)>
                                 <span class="toggle-track" aria-hidden="true"></span>
                                 <span class="toggle-copy" data-attendance-label>{{ $isAbsent ? 'Absent' : 'Present' }}</span>
                             </label>
@@ -60,7 +61,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="attendance-footer"><span><span class="info-mark">i</span> On marks absent; off marks present.</span><button class="button button-primary" type="submit">Save attendance <span>→</span></button></div>
+        <div class="attendance-footer"><span><span class="info-mark">i</span> On marks absent; off marks present.</span><button class="button button-primary" type="submit" @disabled($sessionPeriodMismatch)>Save attendance <span>→</span></button></div>
     </form>
     <section class="panel recent-attendance-panel">
         <div class="panel-heading"><div><span class="eyebrow">RECENT REGISTERS</span><h2>Attendance history</h2></div><span class="record-count">{{ $recentSessions->count() }} recent sessions</span></div>
@@ -69,7 +70,7 @@
         @else
             <div class="recent-session-list">
                 @foreach ($recentSessions as $recent)
-                    <a class="recent-session-item" href="{{ route('attendance.index', ['date' => $recent->date->toDateString(), 'term' => $recent->term]) }}"><span class="history-calendar"><strong>{{ $recent->date->format('d') }}</strong><small>{{ $recent->date->format('M') }}</small></span><span class="history-session-copy"><strong>{{ $recent->date->format('l, F j') }}</strong><small>{{ ucfirst($recent->term) }} · {{ $course->schedule }}</small></span><span class="history-count">{{ $recent->absent_count }} absent</span><span class="history-arrow">→</span></a>
+                    <a class="recent-session-item" href="{{ route('attendance.index', ['date' => $recent->date->toDateString()]) }}"><span class="history-calendar"><strong>{{ $recent->date->format('d') }}</strong><small>{{ $recent->date->format('M') }}</small></span><span class="history-session-copy"><strong>{{ $recent->date->format('l, F j') }}</strong><small>{{ \App\Models\User::GRADING_PERIODS[$recent->term] }} · {{ $course->schedule }}</small></span><span class="history-count">{{ $recent->absent_count }} absent</span><span class="history-arrow">→</span></a>
                 @endforeach
             </div>
         @endif

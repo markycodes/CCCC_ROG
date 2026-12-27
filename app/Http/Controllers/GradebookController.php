@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\GradeChangeRequest;
 use App\Models\Student;
 use App\Models\StudentScore;
+use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\AttendanceCalculator;
 use App\Services\GradeCalculator;
@@ -32,6 +33,12 @@ class GradebookController extends Controller
         ]);
         $activeResults = $results->filter(fn (array $row): bool => $row['student']->status === 'active');
         $activeCount = $activeResults->count();
+        $gradedActiveResults = $activeResults->filter(fn (array $row): bool => $row['student']->scores->contains(
+            fn (StudentScore $score): bool => $score->score !== null
+                && (int) $score->assessment?->course_id === (int) $course->id,
+        ));
+        $gradedActiveCount = $gradedActiveResults->count();
+        $ungradedActiveCount = $activeCount - $gradedActiveCount;
         $sessionCount = $course->attendanceSessions()->count();
         $attendanceCount = AttendanceEntry::whereHas('session', fn ($query) => $query->where('course_id', $course->id))->count();
         $absentCount = AttendanceEntry::whereHas('session', fn ($query) => $query->where('course_id', $course->id))
@@ -40,23 +47,72 @@ class GradebookController extends Controller
         $assessmentsCount = $course->assessments()->count();
         $enteredScores = $calculator->enteredScoreCount($students);
         $averageMidterm = $activeResults->avg(fn (array $row): float => $row['result']['midterm']['grade']) ?? 0;
-        $averageFinal = $activeResults->avg(fn (array $row): float => $row['result']['final_grade']) ?? 0;
-        $atRiskCount = $activeResults->filter(fn (array $row): bool => $row['result']['final_grade'] < 75)->count();
+        $averageFinal = $gradedActiveResults->avg(fn (array $row): float => $row['result']['final_grade']);
+        $passingThreshold = (float) $course->passing_threshold;
+        $atRiskCount = $gradedActiveResults->filter(fn (array $row): bool => $row['result']['final_grade'] < $passingThreshold)->count();
         $distribution = collect([
-            ['label' => 'A range', 'count' => $activeResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] >= 92)->count(), 'color' => 'mint'],
-            ['label' => 'B range', 'count' => $activeResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] >= 83 && $row['result']['rounded_grade'] < 92)->count(), 'color' => 'blue'],
-            ['label' => 'C range', 'count' => $activeResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] >= 75 && $row['result']['rounded_grade'] < 83)->count(), 'color' => 'amber'],
-            ['label' => 'Below 75', 'count' => $activeResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] < 75)->count(), 'color' => 'rose'],
-        ])->map(function (array $band) use ($activeCount): array {
-            $band['percent'] = $activeCount > 0 ? ($band['count'] / $activeCount) * 100 : 0;
+            ['label' => 'A range', 'count' => $gradedActiveResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] >= 92)->count(), 'color' => 'mint'],
+            ['label' => 'B range', 'count' => $gradedActiveResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] >= 83 && $row['result']['rounded_grade'] < 92)->count(), 'color' => 'blue'],
+            ['label' => 'C range', 'count' => $gradedActiveResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] >= 75 && $row['result']['rounded_grade'] < 83)->count(), 'color' => 'amber'],
+            ['label' => 'Below 75', 'count' => $gradedActiveResults->filter(fn (array $row): bool => $row['result']['rounded_grade'] < 75)->count(), 'color' => 'rose'],
+        ])->map(function (array $band) use ($gradedActiveCount): array {
+            $band['percent'] = $gradedActiveCount > 0 ? ($band['count'] / $gradedActiveCount) * 100 : 0;
 
             return $band;
         });
+        $chartPlot = ['left' => 70.0, 'right' => 615.0, 'top' => 24.0, 'bottom' => 250.0];
+        $chartBandCount = $distribution->count();
+        $chartPoints = $distribution->values()->map(function (array $band, int $index) use ($chartBandCount, $chartPlot): array {
+            $x = $chartPlot['left'] + (($chartPlot['right'] - $chartPlot['left']) * ($index / max(1, $chartBandCount - 1)));
+
+            return [
+                'label' => $band['label'],
+                'count' => $band['count'],
+                'percent' => $band['percent'],
+                'x' => $x,
+                'y' => $chartPlot['bottom'] - (($band['percent'] / 100) * ($chartPlot['bottom'] - $chartPlot['top'])),
+                'tooltipX' => max($chartPlot['left'], min($x - 78, $chartPlot['right'] - 156)),
+                'tooltipY' => $band['percent'] >= 70
+                    ? $chartPlot['top'] + 16
+                    : $chartPlot['bottom'] - (($band['percent'] / 100) * ($chartPlot['bottom'] - $chartPlot['top'])) - 68,
+            ];
+        })->all();
+        $formatChartCoordinate = static fn (float $coordinate): string => number_format($coordinate, 2, '.', '');
+        $firstChartPoint = $chartPoints[0];
+        $chartLinePath = 'M '.$formatChartCoordinate($firstChartPoint['x']).' '.$formatChartCoordinate($firstChartPoint['y']);
+
+        for ($index = 1; $index < count($chartPoints); $index++) {
+            $previousPoint = $chartPoints[$index - 1];
+            $currentPoint = $chartPoints[$index];
+            $horizontalDistance = $currentPoint['x'] - $previousPoint['x'];
+            $chartLinePath .= ' C '
+                .$formatChartCoordinate($previousPoint['x'] + ($horizontalDistance / 3)).' '.$formatChartCoordinate($previousPoint['y']).' '
+                .$formatChartCoordinate($previousPoint['x'] + (2 * $horizontalDistance / 3)).' '.$formatChartCoordinate($currentPoint['y']).' '
+                .$formatChartCoordinate($currentPoint['x']).' '.$formatChartCoordinate($currentPoint['y']);
+        }
+
+        $lastChartPoint = $chartPoints[array_key_last($chartPoints)];
+        $chartAreaPath = $chartLinePath
+            .' L '.$formatChartCoordinate($lastChartPoint['x']).' '.$formatChartCoordinate($chartPlot['bottom'])
+            .' L '.$formatChartCoordinate($firstChartPoint['x']).' '.$formatChartCoordinate($chartPlot['bottom'])
+            .' Z';
+        $gradeChart = [
+            'plot' => $chartPlot,
+            'points' => $chartPoints,
+            'ticks' => collect([100, 75, 50, 25, 0])->map(fn (int $percent): array => [
+                'label' => $percent.'%',
+                'y' => $chartPlot['bottom'] - (($percent / 100) * ($chartPlot['bottom'] - $chartPlot['top'])),
+            ])->all(),
+            'linePath' => $chartLinePath,
+            'areaPath' => $chartAreaPath,
+        ];
 
         return view('dashboard', [
             'course' => $course,
             'instructor' => auth()->user()->name,
             'activeCount' => $activeCount,
+            'gradedActiveCount' => $gradedActiveCount,
+            'ungradedActiveCount' => $ungradedActiveCount,
             'sessionCount' => $sessionCount,
             'attendanceRate' => $attendanceCount > 0 ? 100 - (($absentCount / $attendanceCount) * 100) : null,
             'assessmentsCount' => $assessmentsCount,
@@ -66,6 +122,7 @@ class GradebookController extends Controller
             'averageFinal' => $averageFinal,
             'atRiskCount' => $atRiskCount,
             'distribution' => $distribution,
+            'gradeChart' => $gradeChart,
             'topStudents' => $activeResults->sortByDesc(fn (array $row): float => $row['result']['final_grade'])->take(5),
             'recentSessions' => $course->attendanceSessions()->withCount('entries')->orderByDesc('date')->take(5)->get(),
         ]);
@@ -251,14 +308,14 @@ class GradebookController extends Controller
         $course = $this->currentCourse();
         $data = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
-            'term' => ['nullable', Rule::in(['midterm', 'final'])],
         ]);
         $date = $data['date'] ?? now()->toDateString();
-        $term = $data['term'] ?? 'midterm';
-        $session = $course->attendanceSessions()->with('entries')
-            ->whereDate('date', $date)
-            ->where('term', $term)
-            ->first();
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        $activePeriod = $user->activeGradingPeriod();
+        $session = $course->attendanceSessions()->with('entries')->whereDate('date', $date)->first();
+        $term = $session?->term ?? $activePeriod;
 
         $students = $course->students()
             ->with('attendanceEntries.session')
@@ -278,7 +335,10 @@ class GradebookController extends Controller
                 $student->id => $calculator->forStudent($student),
             ]),
             'date' => $date,
+            'activePeriod' => $activePeriod,
+            'activePeriodLabel' => User::GRADING_PERIODS[$activePeriod],
             'term' => $term,
+            'sessionPeriodMismatch' => $session !== null && $session->term !== $activePeriod,
             'session' => $session,
             'attendanceStatuses' => $attendanceStatuses,
             'attendanceCounts' => $attendanceCounts,
@@ -297,7 +357,6 @@ class GradebookController extends Controller
         $course = $this->currentCourse();
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
-            'term' => ['nullable', Rule::in(['midterm', 'final'])],
             'statuses' => ['nullable', 'array'],
             'statuses.*' => ['required', Rule::in(array_keys(AttendanceEntry::STATUSES))],
             'absent' => ['nullable', 'array'],
@@ -338,17 +397,27 @@ class GradebookController extends Controller
             $statusByStudentId,
             fn (string $status): bool => $status === AttendanceEntry::STATUS_ABSENT
         ));
-        $term = $data['term'] ?? 'midterm';
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
 
-        DB::transaction(function () use ($data, $statusByStudentId, $course, $term): void {
-            $session = $course->attendanceSessions()->whereDate('date', $data['date'])->first();
+        $activePeriod = $user->activeGradingPeriod();
 
-            if ($session) {
-                $session->update(['term' => $term]);
-            } else {
+        DB::transaction(function () use ($data, $statusByStudentId, $course, $activePeriod): void {
+            $session = $course->attendanceSessions()
+                ->whereDate('date', $data['date'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($session !== null && $session->term !== $activePeriod) {
+                throw ValidationException::withMessages([
+                    'period' => 'This register is saved under '.User::GRADING_PERIODS[$session->term].'. Switch to that active grading period before editing it.',
+                ]);
+            }
+
+            if ($session === null) {
                 $session = $course->attendanceSessions()->create([
                     'date' => $data['date'],
-                    'term' => $term,
+                    'term' => $activePeriod,
                 ]);
             }
 
@@ -381,7 +450,7 @@ class GradebookController extends Controller
             $request->user(),
             ActivityLog::CATEGORY_RECORDS,
             'attendance.saved',
-            'Saved attendance for '.$course->course_code.' · '.$course->section.' on '.$data['date'].'.',
+            'Saved '.$user->activeGradingPeriod().' attendance for '.$course->course_code.' · '.$course->section.' on '.$data['date'].'.',
             $studentNames,
         );
         $notifier->notifyCourseParticipants(
@@ -390,19 +459,20 @@ class GradebookController extends Controller
             'attendance.saved',
             'Attendance saved',
             'Attendance was saved for '.$course->course_code.' · '.$course->section.' on '.$data['date'].'.',
-            route('attendance.index', ['date' => $data['date'], 'term' => $term], false),
+            route('attendance.index', ['date' => $data['date']], false),
         );
 
-        return redirect()->route('attendance.index', ['date' => $data['date'], 'term' => $term])
+        return redirect()->route('attendance.index', ['date' => $data['date']])
             ->with('success', 'Attendance saved for '.$absentCount.' absent students.');
     }
 
     public function assessments(Request $request): View
     {
         $course = $this->currentCourse();
-        $term = in_array($request->query('term'), ['midterm', 'final'], true)
-            ? $request->query('term')
-            : 'midterm';
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        $term = $user->activeGradingPeriod();
         $assessments = $course->assessments()->where('term', $term)->orderBy('position')->get();
         $selectedAssessment = $assessments->firstWhere('id', (int) $request->query('assessment'))
             ?? $assessments->first();
@@ -464,8 +534,11 @@ class GradebookController extends Controller
     ): RedirectResponse {
         $course = $this->currentCourse();
         abort_if($course->grades_submitted_at !== null, 403, 'Assessment details are locked after course grades are submitted.');
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        $term = $user->activeGradingPeriod();
         $data = $request->validate([
-            'term' => ['required', Rule::in(['midterm', 'final'])],
             'category' => ['required', Rule::in(['written', 'performance', 'major', 'final_output'])],
             'title' => [
                 'required',
@@ -473,17 +546,17 @@ class GradebookController extends Controller
                 'max:120',
                 Rule::unique('assessments', 'title')
                     ->where('course_id', $course->id)
-                    ->where('term', $request->input('term')),
+                    ->where('term', $term),
             ],
             'max_score' => ['required', 'numeric', 'gt:0', 'max:10000'],
         ]);
 
-        if ($data['category'] === 'final_output' && $data['term'] !== 'final') {
+        if ($data['category'] === 'final_output' && $term !== 'final') {
             return back()->withErrors(['category' => 'Final output is only available in the final term.'])->withInput();
         }
 
-        $position = (int) $course->assessments()->where('term', $data['term'])->max('position') + 1;
-        $assessment = $course->assessments()->create($data + ['position' => $position]);
+        $position = (int) $course->assessments()->where('term', $term)->max('position') + 1;
+        $assessment = $course->assessments()->create(['term' => $term] + $data + ['position' => $position]);
         $activityLogger->record(
             $request->user(),
             ActivityLog::CATEGORY_RECORDS,
@@ -516,6 +589,9 @@ class GradebookController extends Controller
         $course = $this->currentCourse();
         abort_if($course->grades_submitted_at !== null, 403, 'Assessment details are locked after course grades are submitted.');
         $assessment = $course->assessments()->findOrFail($assessment->id);
+        $user = request()->user();
+        abort_unless($user instanceof User, 401);
+        abort_unless($assessment->term === $user->activeGradingPeriod(), 404);
 
         return view('assessments.edit', compact('assessment', 'course'));
     }
@@ -529,8 +605,11 @@ class GradebookController extends Controller
         $course = $this->currentCourse();
         abort_if($course->grades_submitted_at !== null, 403, 'Assessment details are locked after course grades are submitted.');
         $assessment = $course->assessments()->findOrFail($assessment->id);
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+        abort_unless($assessment->term === $user->activeGradingPeriod(), 404);
+
         $data = $request->validate([
-            'term' => ['required', Rule::in(['midterm', 'final'])],
             'category' => ['required', Rule::in(['written', 'performance', 'major', 'final_output'])],
             'title' => [
                 'required',
@@ -538,13 +617,13 @@ class GradebookController extends Controller
                 'max:120',
                 Rule::unique('assessments', 'title')
                     ->where('course_id', $course->id)
-                    ->where('term', $request->input('term'))
+                    ->where('term', $assessment->term)
                     ->ignore($assessment->id),
             ],
             'max_score' => ['required', 'numeric', 'gt:0', 'max:10000'],
         ]);
 
-        if ($data['category'] === 'final_output' && $data['term'] !== 'final') {
+        if ($data['category'] === 'final_output' && $assessment->term !== 'final') {
             return back()->withErrors(['category' => 'Final output is only available in the final term.'])->withInput();
         }
 
@@ -592,6 +671,10 @@ class GradebookController extends Controller
     ): RedirectResponse {
         $course = $this->currentCourse();
         $assessment = $course->assessments()->findOrFail($assessment->id);
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+        abort_unless($assessment->term === $user->activeGradingPeriod(), 403);
+
         $data = $request->validate([
             'scores' => ['nullable', 'array'],
             'scores.*' => ['nullable', 'numeric', 'min:0', 'max:'.$assessment->max_score],
@@ -644,6 +727,12 @@ class GradebookController extends Controller
                 $value = $scores[$studentId] ?? $scores[$key];
 
                 if ($value === null || $value === '') {
+                    if ($lockedCourse->grades_submitted_at !== null) {
+                        throw ValidationException::withMessages([
+                            'scores' => 'Previously submitted scores cannot be cleared. Enter a replacement score through the approved grade-change workflow.',
+                        ]);
+                    }
+
                     StudentScore::where('student_id', $studentId)
                         ->where('assessment_id', $lockedAssessment->id)
                         ->delete();
@@ -703,9 +792,10 @@ class GradebookController extends Controller
     public function grades(Request $request, GradeCalculator $calculator): View
     {
         $course = $this->currentCourse();
-        $term = in_array($request->query('term'), ['midterm', 'final'], true)
-            ? $request->query('term')
-            : 'midterm';
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        $term = $user->activeGradingPeriod();
         $students = $course->students()
             ->with(['course.assessments', 'scores.assessment'])
             ->orderBy('last_name')

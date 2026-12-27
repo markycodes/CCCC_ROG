@@ -36,31 +36,25 @@ class TeacherAccountTest extends TestCase
             'email' => 'dario@example.test',
             'password' => 'Secure-Teacher-Password-27',
             'password_confirmation' => 'Secure-Teacher-Password-27',
-            'existing_course_id' => $course->id,
         ]);
 
         $teacher = User::where('email', 'dario@example.test')->firstOrFail();
 
         $response->assertRedirect(route('admin.teachers.show', $teacher));
         $this->assertSame('teacher', $teacher->role);
-        $this->assertSame($teacher->id, $course->fresh()->teacher_id);
-        $this->assertSame(42, $course->students()->count());
+        $this->assertNull($course->fresh()->teacher_id);
+        $this->assertSame(0, $teacher->courses()->count());
         $this->assertDatabaseHas('activity_logs', [
             'actor_id' => $admin->id,
             'category' => ActivityLog::CATEGORY_PROFILE,
             'event' => 'account.created',
-        ]);
-        $this->assertDatabaseHas('activity_logs', [
-            'actor_id' => $admin->id,
-            'category' => ActivityLog::CATEGORY_RECORDS,
-            'event' => 'course.assigned',
         ]);
         $activityDescriptions = ActivityLog::query()->pluck('description')->implode(' ');
         $this->assertStringNotContainsString('dario@example.test', $activityDescriptions);
         $this->assertStringNotContainsString('Secure-Teacher-Password-27', $activityDescriptions);
     }
 
-    public function test_admin_can_create_a_teacher_account_with_a_new_course(): void
+    public function test_admin_can_create_a_teacher_account_without_course_details(): void
     {
         $this->signInAsAdmin();
 
@@ -70,22 +64,13 @@ class TeacherAccountTest extends TestCase
             'email' => 'taylor@example.test',
             'password' => 'Secure-Teacher-Password-27',
             'password_confirmation' => 'Secure-Teacher-Password-27',
-            'semester' => '1st Semester',
-            'academic_year' => '2026-2027',
-            'course_code' => 'HIST 101',
-            'course_title' => 'World History',
-            'section' => 'HIST 101-A',
-            'schedule' => 'MWF · 9:00 AM',
-            'credits' => 3,
-            'room' => '201',
-            'department' => 'Arts',
         ]);
 
         $teacher = User::where('email', 'taylor@example.test')->firstOrFail();
 
         $response->assertRedirect(route('admin.teachers.show', $teacher));
         $this->assertSame('teacher', $teacher->role);
-        $this->assertSame('HIST 101-A', $teacher->courses()->firstOrFail()->section);
+        $this->assertSame(0, $teacher->courses()->count());
         $this->assertNull($teacher->program_head_id);
         $this->assertDatabaseCount('students', 0);
     }
@@ -192,19 +177,13 @@ class TeacherAccountTest extends TestCase
             'email' => 'jamie.dual@example.test',
             'password' => 'Secure-Dual-Role-Password-27',
             'password_confirmation' => 'Secure-Dual-Role-Password-27',
-            'semester' => '1st Semester',
-            'academic_year' => '2026-2027',
-            'course_code' => 'BIO 101',
-            'course_title' => 'Biology',
-            'section' => 'BIO 101-A',
-            'credits' => 3,
         ])->assertRedirect();
 
         $account = User::where('email', 'jamie.dual@example.test')->firstOrFail();
 
         $this->assertSame(User::ROLE_TEACHER, $account->role);
         $this->assertSame([User::ROLE_TEACHER, User::ROLE_PROGRAM_HEAD], $account->assignedRoles());
-        $this->assertSame($account->id, $account->courses()->firstOrFail()->teacher_id);
+        $this->assertSame(0, $account->courses()->count());
         $this->assertContains('account.created', $admin->notifications()->get()->pluck('data.event')->all());
         $this->assertSame('account.created', $account->notifications()->firstOrFail()->data['event']);
     }
@@ -244,19 +223,12 @@ class TeacherAccountTest extends TestCase
             'email' => 'alex.teacher@example.test',
             'password' => 'Secure-Teacher-Password-27',
             'password_confirmation' => 'Secure-Teacher-Password-27',
-            'program_head_id' => $programHead->id,
-            'semester' => '1st Semester',
-            'academic_year' => '2026-2027',
-            'course_code' => 'ENTREP 102',
-            'course_title' => 'Entrepreneurship',
-            'section' => 'ENTREP 102-A',
-            'credits' => 3,
         ])->assertRedirect();
 
         $this->assertDatabaseHas('users', [
             'email' => 'alex.teacher@example.test',
             'role' => 'teacher',
-            'program_head_id' => $programHead->id,
+            'program_head_id' => null,
         ]);
     }
 

@@ -132,6 +132,13 @@ class GradeApprovalWorkflowTest extends TestCase
         );
 
         $this->post(route('assessments.scores', $firstAssessment), [
+            'scores' => [$selectedStudent->id => null],
+        ])->assertSessionHasErrors([
+            'scores' => 'Previously submitted scores cannot be cleared. Enter a replacement score through the approved grade-change workflow.',
+        ]);
+        $this->assertSame(3.0, $selectedStudent->scores()->where('assessment_id', $firstAssessment->id)->firstOrFail()->score);
+
+        $this->post(route('assessments.scores', $firstAssessment), [
             'scores' => [$selectedStudent->id => 5],
         ])->assertRedirect(route('assessments.index', [
             'term' => $firstAssessment->term,

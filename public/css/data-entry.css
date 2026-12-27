@@ -1,0 +1,148 @@
+/*
+ * Data entry and readability. Selectors are deliberately more specific than the
+ * base styles so they apply regardless of stylesheet load order.
+ */
+:root:root {
+    --muted: #5c645e;
+}
+
+/* Readability: the base styles use 6-9px text in these places. */
+.app-shell .data-table th { font-size: 0.75rem; color: #565d57; }
+.app-shell .data-table td { font-size: 0.875rem; }
+.app-shell .student-cell small,
+.app-shell .record-count,
+.app-shell .eyebrow,
+.app-shell .sidebar-label,
+.app-shell .sidebar-group-label,
+.app-shell .sidebar-course span,
+.app-shell .entry-pill,
+.app-shell .status-pill,
+.app-shell .field-label,
+.app-shell .assessment-summary .summary-stat span,
+.app-shell .attendance-summary,
+.app-shell .attendance-footer,
+.app-shell .score-footer,
+.app-shell .grade-report-note,
+.app-shell .assessment-info-strip,
+.app-shell .term-switcher a,
+.app-shell .term-switcher a span,
+.app-shell .page-footer { font-size: 0.75rem; }
+.app-shell .page-heading-row p,
+.app-shell .nav-link,
+.app-shell .student-cell strong,
+.app-shell .toggle-copy { font-size: 0.875rem; }
+.app-shell .attendance-footer,
+.app-shell .score-footer,
+.app-shell .student-cell small,
+.app-shell .record-count { color: var(--muted); }
+
+.app-shell :is(a, button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Let the header row and save bar stick inside the entry panels. */
+.app-shell .attendance-panel,
+.app-shell .assessment-workspace { overflow: clip; }
+.app-shell .attendance-panel .attendance-table-wrap,
+.app-shell .score-table-wrap { max-height: 70vh; overflow: auto; }
+.app-shell .attendance-table-wrap th,
+.app-shell .score-table-wrap th { position: sticky; top: 0; z-index: 2; }
+.app-shell .attendance-footer,
+.app-shell .score-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--surface);
+    box-shadow: 0 -4px 12px rgb(61 57 41 / 8%);
+}
+.app-shell .attendance-footer .button,
+.app-shell .score-footer .button { min-height: 2.75rem; font-size: 0.875rem; }
+
+.app-shell .score-input { width: 7rem; min-height: 2.5rem; font-size: 1rem; }
+.app-shell .score-input[aria-invalid='true'] { border-color: #b3261e; background: #fdf0ef; }
+.app-shell tr.is-changed > td { background: var(--accent-soft); }
+.app-shell .entry-state { margin-left: auto; color: var(--accent-text); font-weight: 700; }
+.app-shell .entry-hint { margin: 0; padding: 8px 18px; color: var(--muted); font-size: 0.75rem; }
+
+@media (max-width: 600px) {
+    .app-shell .entry-hint { display: none; }
+    .app-shell .entry-state { margin-left: 0; }
+    /* Keep name and input on screen without sideways scrolling. */
+    .app-shell :is(.score-table, .attendance-table) tr > :nth-child(2),
+    .app-shell .score-table tr > :nth-child(4),
+    .app-shell :is(.score-table, .attendance-table) .student-avatar { display: none; }
+    .app-shell :is(.score-table, .attendance-table) { min-width: 0; width: 100%; }
+    .app-shell :is(.score-table, .attendance-table) tr > * { white-space: normal; }
+    .app-shell .score-input { width: 5.5rem; }
+}
+
+@media print {
+    .app-shell .score-table-wrap,
+    .app-shell .attendance-panel .attendance-table-wrap { max-height: none; overflow: visible; }
+    .app-shell .entry-hint,
+    .app-shell .entry-state { display: none; }
+}
+
+/* Table search and paging. */
+.app-shell .table-controls[hidden],
+.app-shell .table-pagination[hidden] { display: none; }
+.app-shell .panel .table-controls { margin: 0; padding: 10px 18px; }
+
+/* Line notices up with the panels around them. */
+.app-shell .page-content > .assessment-info-strip { margin: 0 0 10px; }
+
+/* Dashboard labels. */
+.app-shell :is(.stat-label, .stat-note, .subtle-link, .panel-heading p) { font-size: 0.8125rem; }
+
+/* Workbook cards: the sheet number sat on top of the description. */
+.app-shell .workbook-sheet-card .workbook-sheet-number {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 3px 9px;
+    transform: none;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    opacity: 1;
+}
+.app-shell .workbook-sheet-card > strong { font-size: 0.9375rem; }
+.app-shell .workbook-sheet-card > span:not(.workbook-sheet-number) { font-size: 0.8125rem; }
+.app-shell .workbook-sheet-card > small { font-size: 0.6875rem; }
+
+/* Student records: match the headings and buttons used elsewhere. */
+.app-shell .students-page-header { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.app-shell .students-page-header::after,
+.app-shell .students-eyebrow::before { display: none; }
+.app-shell .students-eyebrow { color: var(--muted); font-size: 0.75rem; }
+.app-shell .students-page-header p,
+.app-shell .students-total-card span { font-size: 0.875rem; }
+.app-shell .students-filter-actions .button { background: var(--accent); }
+.app-shell .students-filter-actions .button:hover { background: var(--accent-hover); }
+.app-shell .students-clear-filters { color: var(--accent-text); font-size: 0.8125rem; }
+.app-shell .student-create-panel:has(.student-roster-locked-note) .student-create-intro { display: none; }
+
+/* File picker on My account. */
+.app-shell .profile-photo-upload input[type='file'] { height: auto; padding: 6px; }
+.app-shell .profile-photo-upload input[type='file']::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--accent-border);
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Sidebar: keep the college name inside it and every menu item in view. */
+.app-shell .brand-copy small { max-width: 150px; white-space: normal; font-size: 0.5625rem; line-height: 1.4; }
+@media (min-width: 851px) and (max-height: 1000px) {
+    /* The current class is already shown in the top bar. */
+    .app-shell:not(.sidebar-collapsed) .sidebar-course,
+    .app-shell:not(.sidebar-collapsed) .sidebar-label { display: none; }
+    .app-shell .sidebar .side-nav { gap: 10px; margin-top: 16px; }
+    .app-shell .sidebar .nav-link { height: 34px; }
+}

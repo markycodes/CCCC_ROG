@@ -26,7 +26,11 @@ class WorkbookPdfPreviewTest extends TestCase
 
         $this->assertStringStartsWith('%PDF-', $pdf);
         $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 936.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        $this->assertGreaterThanOrEqual(
+            6,
+            substr_count($pdf, '/Subtype /Image'),
+            'The PDF must embed all header and footer logos.'
+        );
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
 
@@ -35,7 +39,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $this->attendanceRecordPdf(30);
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
         $this->assertSame(1, count($pages[0]));
     }
@@ -62,7 +68,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
         $this->assertSame(1, count($pages[0]));
     }
@@ -219,7 +227,7 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/\.pdf-header\.performance-header \.pdf-logos\s*\{\s*padding-left:\s*\.12in;\s*padding-right:\s*0;\s*width:\s*20%;\s*white-space:\s*nowrap;/s',
+            '/\.pdf-header\.performance-header \.pdf-logos\s*\{\s*padding-left:\s*\.12in;\s*padding-right:\s*0;\s*width:\s*42%;\s*white-space:\s*nowrap;/s',
             $html
         );
         $this->assertMatchesRegularExpression(
@@ -326,7 +334,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
         $this->assertSame(1, count($pages[0]));
     }
@@ -449,7 +459,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 936.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         preg_match_all('/\/Type\s*\/Page\b/', $pdf, $pages);
         $this->assertSame(1, count($pages[0]));
     }
@@ -558,7 +570,11 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        $this->assertGreaterThanOrEqual(
+            6,
+            substr_count($pdf, '/Subtype /Image'),
+            'The PDF must embed all header and footer logos.'
+        );
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
 
@@ -753,7 +769,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 936.000 612.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
 
@@ -782,7 +800,7 @@ class WorkbookPdfPreviewTest extends TestCase
             $html
         );
         $this->assertMatchesRegularExpression(
-            '/\.grading-header \.pdf-logos\s*\{\s*width:\s*20%;\s*text-align:\s*left;/s',
+            '/\.grading-header \.pdf-logos\s*\{\s*width:\s*42%;\s*text-align:\s*left;/s',
             $html
         );
         $this->assertMatchesRegularExpression(
@@ -1043,7 +1061,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 936.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
 
@@ -1060,7 +1080,9 @@ class WorkbookPdfPreviewTest extends TestCase
         $pdf = $response->getContent();
 
         $this->assertStringContainsString('/MediaBox [0.000 0.000 612.000 936.000]', $pdf);
-        $this->assertStringContainsString('/Subtype /Image', $pdf);
+        if (extension_loaded('gd')) {
+            $this->assertStringContainsString('/Subtype /Image', $pdf);
+        }
         $this->assertStringContainsString('inline', $response->headers->get('content-disposition'));
     }
 

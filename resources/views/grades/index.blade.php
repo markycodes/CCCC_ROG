@@ -9,8 +9,16 @@
         <button class="button button-dark" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6H7zM17 11.5h.01"/></svg> Print report</button>
     </section>
     <div class="term-switcher grade-switcher">
-        <a class="{{ $term === 'midterm' ? 'selected' : '' }}" href="{{ route('grades.index', ['term' => 'midterm']) }}">Midterm report <span>30 · 30 · 40</span></a>
-        <a class="{{ $term === 'final' ? 'selected' : '' }}" href="{{ route('grades.index', ['term' => 'final']) }}">Final report <span>60% pre-final · 40% midterm</span></a>
+        <form method="POST" action="{{ route('grading-period.update') }}">
+            @csrf
+            <input type="hidden" name="period" value="midterm">
+            <button class="{{ $term === 'midterm' ? 'selected' : '' }}" type="submit" aria-pressed="{{ $term === 'midterm' ? 'true' : 'false' }}">Midterm report <span>30 · 30 · 40</span></button>
+        </form>
+        <form method="POST" action="{{ route('grading-period.update') }}">
+            @csrf
+            <input type="hidden" name="period" value="final">
+            <button class="{{ $term === 'final' ? 'selected' : '' }}" type="submit" aria-pressed="{{ $term === 'final' ? 'true' : 'false' }}">Final report <span>60% pre-final · 40% midterm</span></button>
+        </form>
     </div>
     <section class="grade-summary-grid">
         <article class="summary-card"><span class="summary-card-icon icon-lilac">◎</span><div><small>ACTIVE STUDENTS</small><strong>{{ $activeRows->count() }}</strong></div></article>

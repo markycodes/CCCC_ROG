@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActiveGradingPeriodController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Admin\TeacherAccountController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\GradeApprovalController;
 use App\Http\Controllers\GradebookController;
 use App\Http\Controllers\GradeChangeRequestController;
 use App\Http\Controllers\GradeSubmissionController;
+use App\Http\Controllers\MantaAssistantController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PastAssessmentController;
 use App\Http\Controllers\ProfileController;
@@ -36,7 +38,19 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::post('/manta/ask', [MantaAssistantController::class, 'ask'])
+        ->middleware('throttle:manta-ai')
+        ->name('manta.ask');
+    Route::post('/manta/confirm', [MantaAssistantController::class, 'confirmGradeUpdate'])
+        ->middleware('throttle:manta-write')
+        ->name('manta.confirm');
+    Route::post('/manta/cancel', [MantaAssistantController::class, 'cancelGradeUpdate'])
+        ->middleware('throttle:manta-write')
+        ->name('manta.cancel');
     Route::post('/active-role', [RoleSwitchController::class, 'update'])->name('active-role.update');
+    Route::post('/active-grading-period', [ActiveGradingPeriodController::class, 'update'])
+        ->middleware('role:teacher')
+        ->name('grading-period.update');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
@@ -60,6 +74,8 @@ Route::prefix('registrar')
         Route::get('/compute-gwa', [GwaController::class, 'index'])->name('gwa.index');
         Route::post('/compute-gwa', [GwaController::class, 'store'])->name('gwa.store');
         Route::get('/checklist', [ProspectusController::class, 'index'])->name('checklist.index');
+        Route::post('/checklist/assign', [ProspectusController::class, 'assign'])->name('checklist.assign');
+        Route::get('/checklist/students/search', [ProspectusController::class, 'searchStudents'])->name('checklist.students.search');
         Route::get('/checklist/{student}', [ProspectusController::class, 'show'])->name('checklist.show');
         Route::get('/checklist/{student}/prospectus', [ProspectusController::class, 'preview'])->name('prospectus.preview');
     });
@@ -101,6 +117,7 @@ Route::prefix('oversight')
         Route::get('/dashboard', [DashboardController::class, 'oversight'])->name('dashboard');
         Route::get('/teachers', [TeacherAccountController::class, 'index'])->name('teachers.index');
         Route::get('/teachers/{teacher}', [TeacherAccountController::class, 'show'])->name('teachers.show');
+        Route::post('/teachers/{teacher}/sections', [TeacherAccountController::class, 'storeCourse'])->name('teachers.sections.store');
         Route::get('/workbook', [WorkbookSheetController::class, 'index'])->name('workbook.index');
         Route::get('/workbook/{sheet}/preview.pdf', [WorkbookSheetController::class, 'preview'])->name('workbook.preview');
         Route::get('/workbook/{sheet}', [WorkbookSheetController::class, 'show'])->name('workbook.show');

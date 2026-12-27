@@ -620,7 +620,7 @@ class GradebookTest extends TestCase
         $teacher = $this->signInAsTeacher();
         $course = $teacher->courses()->firstOrFail();
         $student = $course->students()->firstOrFail();
-        $assessment = $course->assessments()->firstOrFail();
+        $assessment = $course->assessments()->where('term', 'midterm')->firstOrFail();
 
         $pages = [
             'dashboard' => route('dashboard'),
@@ -1053,7 +1053,7 @@ class GradebookTest extends TestCase
         $this->post(route('attendance.store'), [
             'date' => $date,
             'absent' => [$studentIds->first()],
-        ])->assertRedirect(route('attendance.index', ['date' => $date, 'term' => 'midterm']));
+        ])->assertRedirect(route('attendance.index', ['date' => $date]));
 
         $this->assertSame(1, AttendanceSession::whereDate('date', $date)->count());
         $this->assertSame('midterm', AttendanceSession::whereDate('date', $date)->value('term'));
@@ -1064,7 +1064,7 @@ class GradebookTest extends TestCase
         ]);
 
         $this->post(route('attendance.store'), ['date' => $date, 'term' => 'midterm', 'absent' => []])
-            ->assertRedirect(route('attendance.index', ['date' => $date, 'term' => 'midterm']))
+            ->assertRedirect(route('attendance.index', ['date' => $date]))
             ->assertSessionHasNoErrors()
             ->assertSessionHas('success', 'Attendance saved for 0 absent students.');
 
@@ -1082,16 +1082,18 @@ class GradebookTest extends TestCase
         $studentIds = Student::orderBy('id')->take(4)->pluck('id')->all();
         $date = '2026-12-10';
 
+        $this->post(route('grading-period.update'), ['period' => 'final'])
+            ->assertSessionHasNoErrors();
+
         $this->post(route('attendance.store'), [
             'date' => $date,
-            'term' => 'final',
             'statuses' => [
                 $studentIds[0] => 'absent',
                 $studentIds[1] => 'excused',
                 $studentIds[2] => 'late',
                 $studentIds[3] => 'present',
             ],
-        ])->assertRedirect(route('attendance.index', ['date' => $date, 'term' => 'final']))
+        ])->assertRedirect(route('attendance.index', ['date' => $date]))
             ->assertSessionHasNoErrors();
 
         $session = AttendanceSession::where('course_id', $course->id)->whereDate('date', $date)->firstOrFail();
@@ -1114,7 +1116,7 @@ class GradebookTest extends TestCase
             'is_absent' => false,
         ]);
 
-        $this->get(route('attendance.index', ['date' => $date, 'term' => 'final']))
+        $this->get(route('attendance.index', ['date' => $date]))
             ->assertOk()
             ->assertSee('data-status-count="absent">1</strong>', false)
             ->assertSee('data-status-count="present">41</strong>', false)
@@ -1191,13 +1193,15 @@ class GradebookTest extends TestCase
             'absent' => [$student->id],
         ])->assertSessionHasNoErrors();
 
+        $this->post(route('grading-period.update'), ['period' => 'final'])
+            ->assertSessionHasNoErrors();
+
         $this->post(route('attendance.store'), [
             'date' => '2026-06-18',
-            'term' => 'final',
             'absent' => [$student->id],
         ])->assertSessionHasNoErrors();
 
-        $this->get(route('attendance.index', ['date' => '2026-06-18', 'term' => 'final']))
+        $this->get(route('attendance.index', ['date' => '2026-06-18']))
             ->assertOk()
             ->assertSee('94.44%')
             ->assertSee('97.22%');

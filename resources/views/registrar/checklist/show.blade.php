@@ -28,18 +28,28 @@
                         <span class="student-record-label">STUDENT RECORD</span>
                         <strong>{{ $student->student_number }}</strong>
                         <span class="student-program-badge">Enrolled program: {{ $programCode }}</span>
+                        <span class="student-program-badge">Enrollment status: {{ $enrollmentStatus === 'for_enrollment' ? 'For Enrollment' : ($enrollmentStatus === 'enrolled' ? 'Enrolled' : 'Not Enrolled') }}</span>
                         <span>Course record: {{ $student->course?->course_code ?? '—' }} · {{ $student->course?->section ?? '—' }} · {{ $student->course?->academic_year ?? '—' }}</span>
                     </div>
-                    <button
-                        class="student-record-action"
-                        type="button"
-                        data-prospectus-preview
-                        data-prospectus-url="{{ route('registrar.prospectus.preview', $student) }}"
-                        data-student-name="{{ $student->fullName() }}"
-                        aria-haspopup="dialog"
-                        aria-controls="prospectus-preview-dialog"
-                        aria-label="Preview prospectus for {{ $student->fullName() }}"
-                    >Preview prospectus <span aria-hidden="true">↗</span></button>
+                    <div class="student-record-actions">
+                        <button
+                            class="student-record-action"
+                            type="button"
+                            data-open-modal="assign-current-student"
+                            aria-haspopup="dialog"
+                            aria-controls="assign-current-student"
+                        >Assign to teacher</button>
+                        <button
+                            class="student-record-action"
+                            type="button"
+                            data-prospectus-preview
+                            data-prospectus-url="{{ route('registrar.prospectus.preview', $student) }}"
+                            data-student-name="{{ $student->fullName() }}"
+                            aria-haspopup="dialog"
+                            aria-controls="prospectus-preview-dialog"
+                            aria-label="Preview prospectus for {{ $student->fullName() }}"
+                        >Preview prospectus <span aria-hidden="true">↗</span></button>
+                    </div>
                 </section>
 
                 <section class="welcome-row" aria-labelledby="welcome-title">
@@ -200,6 +210,59 @@
         </div>
         <p id="announcement" class="visually-hidden" aria-live="polite"></p>
     </main>
+    <dialog class="app-modal bottom-sheet" id="assign-current-student" aria-labelledby="assign-current-student-title">
+        <div class="modal-header">
+            <div>
+                <span class="eyebrow">STUDENT ASSIGNMENT</span>
+                <h2 id="assign-current-student-title">Assign {{ $student->fullName() }}</h2>
+                <p class="muted">The student will appear in the selected teacher's account.</p>
+            </div>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+        </div>
+        <form method="POST" action="{{ route('registrar.checklist.assign') }}" class="modal-content">
+            @csrf
+            <input type="hidden" name="student_id" value="{{ $student->id }}">
+            <label>
+                <span>Teacher course section</span>
+                <select class="select-input" name="course_id" data-assignment-course-select required>
+                    <option value="">Select a course section</option>
+                    @foreach ($teacherCourses as $teacherCourse)
+                        @php($courseCodeKey = \Illuminate\Support\Str::upper((string) preg_replace('/\s+/', '', trim($teacherCourse->course_code))))
+                        @php($isAlreadyAssigned = in_array($courseCodeKey, $assignedCourseCodes, true))
+                        <option
+                            value="{{ $teacherCourse->id }}"
+                            data-course-code="{{ $teacherCourse->course_code }}"
+                            @disabled($isAlreadyAssigned)
+                            @selected((string) old('course_id') === (string) $teacherCourse->id && ! $isAlreadyAssigned)
+                        >
+                            {{ $teacherCourse->course_code }} - {{ $teacherCourse->course_title }} · {{ $teacherCourse->section }} · {{ $teacherCourse->teacher?->name }}{{ $isAlreadyAssigned ? ' · Already assigned' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+            <p class="muted" data-assignment-hint role="status">
+                @if ($assignedCourses->isEmpty())
+                    No subjects are assigned to this student yet.
+                @else
+                    Already assigned:
+                    @foreach ($assignedCourses as $assignedCourse)
+                        {{ $assignedCourse->course_code }} · {{ $assignedCourse->section }} ({{ $assignedCourse->teacher?->name ?? 'No teacher' }}){{ $loop->last ? '.' : ';' }}
+                    @endforeach
+                    These subjects are disabled.
+                @endif
+            </p>
+            @error('course_id')
+                <p class="muted" role="alert">{{ $message }}</p>
+            @enderror
+            @if ($teacherCourses->isEmpty())
+                <p class="muted">No course sections are available. Create a section from the Teacher records page first.</p>
+            @endif
+            <div class="modal-actions">
+                <button class="button button-light" type="button" data-close-modal>Cancel</button>
+                <button class="button button-primary" type="submit" @disabled($teacherCourses->isEmpty())>Assign student</button>
+            </div>
+        </form>
+    </dialog>
     <dialog id="prospectus-preview-dialog" class="student-prospectus-dialog" aria-labelledby="prospectus-preview-title">
         <div class="student-prospectus-modal">
             <header class="student-prospectus-modal-header">

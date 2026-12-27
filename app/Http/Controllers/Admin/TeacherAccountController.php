@@ -115,7 +115,6 @@ class TeacherAccountController extends Controller
             User::ROLE_DEAN,
             User::ROLE_MIS,
         ];
-        $usesExistingCourse = $request->filled('existing_course_id');
         $requestedRoles = $request->input('roles', []);
         $isTeacher = is_array($requestedRoles) && in_array(User::ROLE_TEACHER, $requestedRoles, true);
         $rules = [
@@ -126,29 +125,12 @@ class TeacherAccountController extends Controller
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ];
 
-        if ($isTeacher) {
-            $rules += [
-                'program_head_id' => [
-                    'nullable',
-                    'integer',
-                    Rule::exists('users', 'id')->where(fn ($query) => $query
-                        ->where('role', User::ROLE_PROGRAM_HEAD)
-                        ->orWhereJsonContains('additional_roles', User::ROLE_PROGRAM_HEAD)),
-                ],
-                'existing_course_id' => [
-                    'nullable',
-                    'integer',
-                    Rule::exists('courses', 'id')->whereNull('teacher_id'),
-                ],
-                'semester' => [Rule::requiredIf(! $usesExistingCourse), 'nullable', 'string', 'max:40'],
-                'academic_year' => [Rule::requiredIf(! $usesExistingCourse), 'nullable', 'string', 'max:20'],
-                'course_code' => [Rule::requiredIf(! $usesExistingCourse), 'nullable', 'string', 'max:40'],
-                'course_title' => [Rule::requiredIf(! $usesExistingCourse), 'nullable', 'string', 'max:180'],
-                'section' => [Rule::requiredIf(! $usesExistingCourse), 'nullable', 'string', 'max:80'],
-                'schedule' => ['nullable', 'string', 'max:120'],
-                'credits' => [Rule::requiredIf(! $usesExistingCourse), 'nullable', 'integer', 'between:1,12'],
-                'room' => ['nullable', 'string', 'max:60'],
-                'department' => ['nullable', 'string', 'max:120'],
+        if ($isTeacher && $request->filled('program_head_id')) {
+            $rules['program_head_id'] = [
+                'integer',
+                Rule::exists('users', 'id')->where(fn ($query) => $query
+                    ->where('role', User::ROLE_PROGRAM_HEAD)
+                    ->orWhereJsonContains('additional_roles', User::ROLE_PROGRAM_HEAD)),
             ];
         }
 
@@ -178,35 +160,14 @@ class TeacherAccountController extends Controller
         $primaryRole = $isTeacher ? User::ROLE_TEACHER : $roles[0];
         $additionalRoles = array_values(array_diff($roles, [$primaryRole]));
 
-        $account = DB::transaction(function () use ($data, $isTeacher, $primaryRole, $additionalRoles): User {
+        $account = DB::transaction(function () use ($data, $primaryRole, $additionalRoles): User {
             $account = new User;
             $account->name = $data['name'];
             $account->email = $data['email'];
             $account->password = $data['password'];
             $account->role = $primaryRole;
             $account->additional_roles = $additionalRoles;
-            $account->program_head_id = $isTeacher ? ($data['program_head_id'] ?? null) : null;
             $account->save();
-
-            if ($isTeacher && ! empty($data['existing_course_id'])) {
-                $course = Course::whereNull('teacher_id')
-                    ->lockForUpdate()
-                    ->findOrFail($data['existing_course_id']);
-                $course->teacher()->associate($account);
-                $course->save();
-            } elseif ($isTeacher) {
-                $account->courses()->create([
-                    'semester' => $data['semester'],
-                    'academic_year' => $data['academic_year'],
-                    'course_code' => $data['course_code'],
-                    'course_title' => $data['course_title'],
-                    'section' => $data['section'],
-                    'schedule' => $data['schedule'] ?? null,
-                    'credits' => $data['credits'],
-                    'room' => $data['room'] ?? null,
-                    'department' => $data['department'] ?? null,
-                ]);
-            }
 
             return $account;
         });
@@ -262,7 +223,7 @@ class TeacherAccountController extends Controller
         }
 
         return redirect()->route('admin.teachers.show', $account)
-            ->with('success', 'Teacher account created and class assigned.');
+            ->with('success', 'Teacher account created. The registrar can now assign its courses and sections.');
     }
 
     public function show(User $teacher, GradeCalculator $calculator): View
@@ -274,11 +235,13 @@ class TeacherAccountController extends Controller
 
         $viewContext = [
             'isAdmin' => $viewer->isAdmin(),
+            'isRegistrar' => $viewer->isRegistrar(),
             'directoryRoute' => $viewer->isAdmin() ? 'admin.teachers.index' : 'oversight.teachers.index',
             'showRoute' => $viewer->isAdmin() ? 'admin.teachers.show' : 'oversight.teachers.show',
-            'programHeads' => $viewer->isAdmin()
+            'programHeads' => ($viewer->isAdmin() || $viewer->isRegistrar())
                 ? User::query()->withRole(User::ROLE_PROGRAM_HEAD)->orderBy('name')->get()
                 : collect(),
+            'availableCourses' => $this->availableCourses($teacher),
         ];
         $courses = $teacher->courses()->orderBy('course_title')->get();
         $requestedCourseId = request()->query('course');
@@ -407,8 +370,30 @@ class TeacherAccountController extends Controller
         ActivityLogger $activityLogger,
     ): RedirectResponse {
         abort_unless($teacher->hasRole(User::ROLE_TEACHER), 404);
+        abort_unless($request->user()->isAdmin() || $request->user()->isRegistrar(), 403);
 
-        $validator = Validator::make($request->all(), CourseDataRules::rules($request));
+        $availableCourseCode = trim((string) $request->input('available_course_code', ''));
+        if ($availableCourseCode !== '') {
+            $selectedCourse = collect($this->availableCourses($teacher))
+                ->firstWhere('code', $availableCourseCode);
+            abort_unless($selectedCourse !== null, 422, 'The selected course is invalid.');
+            $request->merge([
+                'course_code' => $selectedCourse['code'],
+                'course_title' => $selectedCourse['title'],
+                'credits' => $selectedCourse['credits'],
+            ]);
+        }
+
+        $rules = CourseDataRules::rules($request);
+        $rules['program_head_id'] = [
+            'nullable',
+            'integer',
+            Rule::exists('users', 'id')->where(fn ($query) => $query
+                ->where('role', User::ROLE_PROGRAM_HEAD)
+                ->orWhereJsonContains('additional_roles', User::ROLE_PROGRAM_HEAD)),
+        ];
+        $rules['available_course_code'] = ['nullable', 'string', 'max:40'];
+        $validator = Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
             return $this->teacherDetailsRedirect($request, $teacher, 'course')
@@ -416,7 +401,28 @@ class TeacherAccountController extends Controller
                 ->withInput();
         }
 
-        $course = $teacher->courses()->create($validator->validated());
+        $data = $validator->validated();
+        $programHeadId = $data['program_head_id'] ?? null;
+        unset($data['program_head_id']);
+        unset($data['available_course_code']);
+        $input = $request->all();
+        $day = trim((string) ($input['schedule_day'] ?? ''));
+        $time = trim((string) ($input['schedule_time'] ?? ''));
+
+        if ($day !== '' && $time !== '') {
+            $data['schedule'] = $day.' · '.$time;
+        } elseif ($day !== '') {
+            $data['schedule'] = $day;
+        } elseif ($time !== '') {
+            $data['schedule'] = $time;
+        }
+        unset($data['schedule_day'], $data['schedule_time']);
+
+        $course = $teacher->courses()->create($data);
+        if ($programHeadId !== null) {
+            $teacher->program_head_id = $programHeadId;
+            $teacher->save();
+        }
         $activityLogger->record(
             $request->user(),
             ActivityLog::CATEGORY_RECORDS,
@@ -428,7 +434,9 @@ class TeacherAccountController extends Controller
             'course.created',
             'Course added',
             $course->course_code.' · '.$course->section.' was added to '.$teacher->name.'’s account.',
-            route('admin.teachers.show', ['teacher' => $teacher, 'course' => $course->id], false),
+            $request->user()->isAdmin()
+                ? route('admin.teachers.show', ['teacher' => $teacher, 'course' => $course->id], false)
+                : route('oversight.teachers.show', ['teacher' => $teacher, 'course' => $course->id], false),
         );
         $teacher->loadMissing('programHead');
         $notifier->notifyUsers(
@@ -439,10 +447,45 @@ class TeacherAccountController extends Controller
             route('home', [], false),
         );
 
-        return redirect()->route('admin.teachers.show', [
+        $redirectRoute = $request->user()->isAdmin() ? 'admin.teachers.show' : 'oversight.teachers.show';
+
+        return redirect()->route($redirectRoute, [
             'teacher' => $teacher,
             'course' => $course->id,
         ])->with('success', 'Course added to the teacher account.');
+    }
+
+    private function availableCourses(?User $teacher = null): array
+    {
+        $courses = [];
+        $assignedCourseCodes = $teacher === null
+            ? []
+            : $teacher->courses()->pluck('course_code')
+                ->map(fn (string $code): string => strtoupper(trim($code)))
+                ->unique()
+                ->all();
+
+        foreach (config('prospectus.templates', []) as $template) {
+            $cfg = require $template['config'];
+
+            foreach ($cfg['curriculum'] as $year) {
+                foreach ($year['semesters'] as $semester) {
+                    foreach ($semester['courses'] as $course) {
+                        $code = (string) $course[0];
+                        if (in_array(strtoupper(trim($code)), $assignedCourseCodes, true)) {
+                            continue;
+                        }
+                        $courses[$code] = [
+                            'code' => $code,
+                            'title' => (string) $course[1],
+                            'credits' => (int) $course[4],
+                        ];
+                    }
+                }
+            }
+        }
+
+        return array_values($courses);
     }
 
     private function teacherDetailsRedirect(Request $request, User $teacher, ?string $modal = null): RedirectResponse
@@ -458,6 +501,8 @@ class TeacherAccountController extends Controller
             $parameters['modal'] = $modal;
         }
 
-        return redirect()->route('admin.teachers.show', $parameters);
+        $redirectRoute = $request->user()->isAdmin() ? 'admin.teachers.show' : 'oversight.teachers.show';
+
+        return redirect()->route($redirectRoute, $parameters);
     }
 }

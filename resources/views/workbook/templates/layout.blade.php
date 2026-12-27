@@ -56,7 +56,7 @@
             .pdf-header.performance-header .pdf-logos {
                 padding-left: .12in;
                 padding-right: 0;
-                width: 20%;
+                width: 42%;
                 white-space: nowrap;
             }
 
@@ -95,15 +95,19 @@
         }
 
         .grading-header .pdf-logos {
-            width: 20%;
+            width: 42%;
             text-align: left;
             white-space: nowrap;
+            line-height: 0;
         }
 
         .grading-header .pdf-logos img {
-            max-width: .66in;
-            max-height: .65in;
-            margin-right: 5px;
+            display: inline-block;
+            width: .58in;
+            height: .58in;
+            margin-right: 4px;
+            object-fit: contain;
+            vertical-align: middle;
         }
 
         .grading-header .pdf-heading {
@@ -140,13 +144,17 @@
         }
 
         .pdf-logos {
-            width: 28%;
+            width: 42%;
+            white-space: nowrap;
+            line-height: 0;
         }
 
         .pdf-logos img {
-            max-width: .66in;
-            max-height: .65in;
-            margin-right: 5px;
+            display: inline-block;
+            width: .58in;
+            height: .58in;
+            margin-right: 4px;
+            object-fit: contain;
             vertical-align: middle;
         }
 
@@ -247,9 +255,15 @@
             <table>
                 <tr>
                     <td class="pdf-logos">
-                        <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
-                        <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
-                        <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
+                        @if (extension_loaded('gd'))
+                            <img src="{{ public_path('assets/img/partner-catbalogan.png') }}" alt="Catbalogan City">
+                            <img src="{{ public_path('assets/img/partner-bagong-pilipinas.png') }}" alt="Bagong Pilipinas">
+                            <img src="{{ public_path('assets/img/partner-ched.png') }}" alt="CHED">
+                        @else
+                            <img src="{{ public_path('assets/img/prospectus-pdf/partner-catbalogan.jpg') }}" alt="Catbalogan City">
+                            <img src="{{ public_path('assets/img/prospectus-pdf/partner-bagong-pilipinas.jpg') }}" alt="Bagong Pilipinas">
+                            <img src="{{ public_path('assets/img/prospectus-pdf/cccc.jpg') }}" alt="CHED">
+                        @endif
                     </td>
                     <td class="pdf-heading">
                         <span>Republic of the Philippines</span><br>
@@ -267,9 +281,15 @@
             <table>
                 <tr>
                     <td class="pdf-logos">
-                        <img src="{{ public_path('assets/img/citycatba.jpg') }}" alt="">
-                        <img src="{{ public_path('assets/img/bagongpilipinas.png') }}" alt="">
-                        <img src="{{ public_path('assets/img/cccc.png') }}" alt="">
+                        @if (extension_loaded('gd'))
+                            <img src="{{ public_path('assets/img/partner-catbalogan.png') }}" alt="Catbalogan City">
+                            <img src="{{ public_path('assets/img/partner-bagong-pilipinas.png') }}" alt="Bagong Pilipinas">
+                            <img src="{{ public_path('assets/img/partner-ched.png') }}" alt="CHED">
+                        @else
+                            <img src="{{ public_path('assets/img/prospectus-pdf/partner-catbalogan.jpg') }}" alt="Catbalogan City">
+                            <img src="{{ public_path('assets/img/prospectus-pdf/partner-bagong-pilipinas.jpg') }}" alt="Bagong Pilipinas">
+                            <img src="{{ public_path('assets/img/prospectus-pdf/cccc.jpg') }}" alt="CCCC">
+                        @endif
                     </td>
                     <td class="pdf-heading">
                         <span>Republic of the Philippines</span><br>
@@ -286,13 +306,22 @@
         'pdf-footer',
         'student-footer' => ($sheetSlug ?? null) === 'student-names',
     ])>
-        <img class="qr" src="{{ public_path('assets/img/QR.png') }}" alt="">
+        @if (extension_loaded('gd'))
+            <img class="qr" src="{{ public_path('assets/img/QR.png') }}" alt="">
+        @else
+            <img class="qr" src="{{ public_path('assets/img/prospectus-pdf/QR.jpg') }}" alt="">
+        @endif
         <div class="contact">
             <span>Brgy. Payao, Catbalogan City, Samar, Philippines 6700</span>
             <span>09703366759 &nbsp; <a href="https://www.catbalogancity.gov.ph">www.catbalogancity.gov.ph</a> &nbsp; catbalogancitycommunitycollege@gmail.com</span>
         </div>
-        <img class="mark" src="{{ public_path('assets/img/footer1.png') }}" alt="">
-        <img class="captivating" src="{{ public_path('assets/img/captivating.png') }}" alt="">
+        @if (extension_loaded('gd'))
+            <img class="mark" src="{{ public_path('assets/img/footer1.png') }}" alt="">
+            <img class="captivating" src="{{ public_path('assets/img/captivating.png') }}" alt="Captivating Catbalogan">
+        @else
+            <img class="mark" src="{{ public_path('assets/img/prospectus-pdf/footer1.jpg') }}" alt="">
+            <img class="captivating" src="{{ public_path('assets/img/prospectus-pdf/captivating.jpg') }}" alt="Captivating Catbalogan">
+        @endif
     </footer>
 
     @yield('content')

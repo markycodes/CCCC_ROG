@@ -837,7 +837,7 @@ body[data-student-id] .course-grade-input.is-failing-grade {
     padding: 28px 30px;
     border: 1px solid #49433b;
     border-left: 4px solid var(--color-primary);
-    border-radius: 20px;
+    border-radius: 8px;
     background: linear-gradient(115deg, #292720 0%, #302c25 72%, #3b3028 100%);
     box-shadow: 0 16px 36px rgb(34 30 24 / 0.12);
 }
@@ -875,7 +875,7 @@ body[data-student-id] .course-grade-input.is-failing-grade {
 .portal-body.internal-portal .registrar-dashboard .admin-metrics article {
     position: relative;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .registrar-dashboard .admin-metrics article:nth-child(1) {
@@ -918,7 +918,7 @@ body[data-student-id] .course-grade-input.is-failing-grade {
 
 .portal-body.internal-portal.registrar-portal .records-heading .portal-kicker {
     color: var(--color-primary);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: .14em;
 }
 
@@ -948,7 +948,7 @@ body[data-student-id] .course-grade-input.is-failing-grade {
 .portal-body.internal-portal.registrar-portal .student-card {
     min-height: 104px;
     align-items: start;
-    border-radius: 13px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal.registrar-portal .student-card-progress {
@@ -957,6 +957,18 @@ body[data-student-id] .course-grade-input.is-failing-grade {
 
 .portal-body.internal-portal.registrar-portal .student-card-progress > span {
     flex: 1 1 100px;
+}
+
+.portal-body.internal-portal.registrar-portal .student-directory-controls {
+    align-items: center;
+}
+
+.portal-body.internal-portal.registrar-portal .student-card-list.is-list-view {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.portal-body.internal-portal.registrar-portal .student-card-list.is-card-view {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
 }
 
 
@@ -980,7 +992,7 @@ body[data-student-id] .course-grade-input.is-failing-grade {
     .portal-body.internal-portal .registrar-dashboard .analytics-content > .admin-heading {
         min-height: 0;
         padding: 21px 18px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .registrar-dashboard .analytics-content > .admin-heading > .portal-primary-button {
@@ -991,7 +1003,7 @@ body[data-student-id] .course-grade-input.is-failing-grade {
     .portal-body.internal-portal.registrar-portal .records-heading {
         min-height: 0;
         padding: 21px 18px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal.registrar-portal .records-layout {
@@ -1073,7 +1085,7 @@ body[data-student-id] {
     height: 48px;
     padding: 4px;
     border: 1px solid rgb(255 255 255 / 0.12);
-    border-radius: 12px;
+    border-radius: 8px;
     background: #fff;
 }
 
@@ -1084,14 +1096,14 @@ body[data-student-id] {
 .portal-body.internal-portal .portal-brand-copy strong {
     color: var(--workspace-sidebar-ink);
     font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 750;
+    font-size: 12px;
+    font-weight: 700;
     letter-spacing: .075em;
 }
 
 .portal-body.internal-portal .portal-brand-copy span {
     color: #b3afa5;
-    font-size: 8px;
+    font-size: 10.5px;
     line-height: 1.5;
     letter-spacing: .08em;
 }
@@ -1116,7 +1128,7 @@ body[data-student-id] {
     align-self: flex-start;
     margin: 0 0 16px 4px;
     border-color: var(--workspace-line);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     box-shadow: 0 2px 8px rgb(23 22 19 / 0.12);
     color: var(--workspace-ink);
@@ -1162,7 +1174,7 @@ body[data-student-id] {
     overflow: hidden;
     border-top: 1px solid rgb(255 255 255 / 0.12);
     color: #d3cfc5;
-    font-size: 11px;
+    font-size: 12px;
     text-overflow: ellipsis;
 }
 
@@ -1175,7 +1187,7 @@ body[data-student-id] {
     min-height: 44px;
     justify-content: center;
     border-color: rgb(255 255 255 / 0.16);
-    border-radius: 12px;
+    border-radius: 8px;
     background: rgb(255 255 255 / 0.07);
     color: #f1eee7;
     font-size: 12px;
@@ -1220,7 +1232,7 @@ body[data-student-id] {
     color: var(--workspace-ink);
     font-size: clamp(28px, 3vw, 36px);
     font-weight: 700;
-    letter-spacing: -.045em;
+    letter-spacing: -.025em;
 }
 
 .portal-body.internal-portal .analytics-content .admin-heading>div>p:last-child {
@@ -1232,7 +1244,7 @@ body[data-student-id] {
 
 .portal-body.internal-portal .analytics-content .portal-kicker {
     color: var(--color-primary);
-    font-size: 10px;
+    font-size: 11.5px;
     letter-spacing: .14em;
 }
 
@@ -1253,7 +1265,7 @@ body[data-student-id] {
     align-items: center;
     gap: 8px;
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -1268,7 +1280,7 @@ body[data-student-id] {
 .portal-body.internal-portal .analytics-content .portal-primary-button {
     min-height: 44px;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
     box-shadow: 0 5px 14px color-mix(in srgb, var(--color-primary) 20%, transparent);
@@ -1284,7 +1296,7 @@ body[data-student-id] {
     gap: 13px;
     padding: 19px;
     border: 1px solid var(--workspace-line);
-    border-radius: 17px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     box-shadow: var(--shadow-card);
 }
@@ -1298,7 +1310,7 @@ body[data-student-id] {
 
 .portal-body.internal-portal .admin-metrics .admin-metric-top small {
     color: var(--workspace-muted);
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
 }
 
@@ -1307,7 +1319,7 @@ body[data-student-id] {
     height: 34px;
     display: grid;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--workspace-soft);
     color: var(--color-primary);
 }
@@ -1326,15 +1338,15 @@ body[data-student-id] {
     color: var(--workspace-ink);
     font-family: var(--font-sans);
     font-size: 30px;
-    font-weight: 750;
-    letter-spacing: -.04em;
+    font-weight: 700;
+    letter-spacing: -.025em;
     line-height: 1;
 }
 
 .portal-body.internal-portal .admin-metrics article>span:last-child {
     color: var(--workspace-muted);
-    font-size: 11px;
-    font-weight: 550;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .portal-body.internal-portal .analytics-content .admin-grid,
@@ -1349,7 +1361,7 @@ body[data-student-id] {
 
 .portal-body.internal-portal .analytics-content :is(.admin-chart-card, .admin-table-card, .admin-create-card, .admin-card-full) {
     border: 1px solid var(--workspace-line);
-    border-radius: 18px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     color: var(--workspace-ink);
     box-shadow: var(--shadow-card);
@@ -1371,7 +1383,7 @@ body[data-student-id] {
 
 .portal-body.internal-portal .analytics-content .admin-card-heading span {
     color: var(--color-primary);
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: .13em;
 }
 
@@ -1449,7 +1461,7 @@ body[data-student-id] {
     border-bottom: 1px solid var(--workspace-line);
     background: color-mix(in srgb, var(--workspace-bg) 72%, var(--workspace-surface));
     color: var(--workspace-muted);
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: .075em;
 }
@@ -1486,17 +1498,17 @@ body[data-student-id] {
 
 .portal-body.internal-portal .analytics-content .program-head-summary strong {
     color: var(--workspace-ink);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .portal-body.internal-portal .analytics-content .program-head-summary small {
     color: var(--workspace-muted);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .portal-body.internal-portal .analytics-content .program-head-summary b {
     color: var(--workspace-muted);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .portal-body.internal-portal .analytics-content .registrar-grade-search {
@@ -1508,7 +1520,7 @@ body[data-student-id] {
 .portal-body.internal-portal .analytics-content .registrar-grade-search>label {
     color: var(--workspace-ink);
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .portal-body.internal-portal .analytics-content .registrar-grade-search-controls {
@@ -1523,7 +1535,7 @@ body[data-student-id] {
     min-height: 44px;
     padding: 0 13px;
     border: 1px solid var(--workspace-line);
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--workspace-bg);
     color: var(--workspace-ink);
 }
@@ -1536,12 +1548,12 @@ body[data-student-id] {
     padding: 8px 10px;
     color: var(--color-primary);
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .portal-body.internal-portal .analytics-content .registrar-grade-summary {
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .portal-body.internal-portal .records-page {
@@ -1587,8 +1599,8 @@ body[data-student-id] {
     color: var(--workspace-ink);
     font-family: var(--font-sans);
     font-size: clamp(28px, 3vw, 36px);
-    font-weight: 750;
-    letter-spacing: -.045em;
+    font-weight: 700;
+    letter-spacing: -.025em;
 }
 
 .portal-body.internal-portal .records-heading>div:first-child>p:last-child {
@@ -1604,18 +1616,18 @@ body[data-student-id] {
     gap: 3px;
     padding: 14px 18px;
     border: 1px solid var(--workspace-line);
-    border-radius: 15px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     box-shadow: var(--shadow-card);
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .portal-body.internal-portal .records-count strong {
     color: var(--workspace-ink);
     font-family: var(--font-sans);
     font-size: 25px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 .portal-body.internal-portal .records-layout {
@@ -1665,7 +1677,7 @@ body[data-student-id] {
     min-width: 0;
     flex: 1 1 0;
     color: var(--workspace-ink);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .portal-body.internal-portal .student-search {
@@ -1678,7 +1690,7 @@ body[data-student-id] {
 .portal-body.internal-portal .student-create-form select {
     min-height: 44px;
     border: 1px solid var(--workspace-line);
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--workspace-bg);
     color: var(--workspace-ink);
     font-size: 12px;
@@ -1702,8 +1714,8 @@ body[data-student-id] {
     background: var(--workspace-bg);
     color: var(--workspace-ink);
     font: inherit;
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     transition: border-color .18s ease, background-color .18s ease, color .18s ease;
@@ -1747,7 +1759,7 @@ body[data-student-id] {
 .portal-body.internal-portal .student-pagination-summary {
     margin: 0;
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .portal-body.internal-portal .student-pagination-summary strong {
@@ -1772,10 +1784,10 @@ body[data-student-id] {
     justify-content: center;
     padding: 0 9px;
     border: 1px solid var(--workspace-line);
-    border-radius: 9px;
+    border-radius: 6px;
     background: var(--workspace-surface);
     color: var(--workspace-ink);
-    font-size: 11px;
+    font-size: 12px;
     text-decoration: none;
 }
 
@@ -1837,7 +1849,7 @@ body[data-student-id] {
 .portal-body.internal-portal .student-card-main>span,
 .portal-body.internal-portal .student-card-progress small {
     color: var(--workspace-muted);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .portal-body.internal-portal .student-card-progress>span {
@@ -1848,7 +1860,7 @@ body[data-student-id] {
 .portal-body.internal-portal .records-empty {
     padding: 54px 20px;
     border: 1px dashed var(--workspace-line);
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--workspace-bg);
 }
 
@@ -1870,21 +1882,21 @@ body[data-student-id] {
 
 .portal-body.internal-portal .student-create-form>label {
     color: var(--workspace-ink);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .portal-body.internal-portal .student-create-form .create-student-button {
     min-height: 46px;
     margin-top: 8px;
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 12px;
 }
 
 .portal-body.internal-portal .form-status {
     padding: 13px 15px;
     border: 1px solid color-mix(in srgb, #26804b 30%, var(--workspace-line));
-    border-radius: 12px;
+    border-radius: 8px;
     background: color-mix(in srgb, #26804b 10%, var(--workspace-surface));
     color: var(--workspace-ink);
     font-size: 12px;
@@ -1949,7 +1961,7 @@ body[data-student-id] {
     width: 150px;
     min-height: 70px;
     border-color: var(--workspace-line);
-    border-radius: 15px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     box-shadow: var(--shadow-card);
     gap: 5px;
@@ -2018,7 +2030,7 @@ body[data-student-id] {
 .portal-body.internal-portal.registrar-portal .authenticated-skeleton.student-directory-skeleton-screen .skeleton-student-card {
     min-height: 104px;
     align-items: start;
-    border-radius: 13px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal :is(.portal-primary-button, .portal-signout, .student-card, .portal-nav-link, .theme-toggle):focus-visible,
@@ -2056,7 +2068,7 @@ body[data-student-id] .topbar {
     padding: 0 clamp(20px, 5vw, 64px);
     border-bottom: 1px solid var(--workspace-line);
     background: color-mix(in srgb, var(--workspace-surface) 92%, transparent);
-    box-shadow: 0 4px 16px rgb(34 30 24 / 0.035);
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
     backdrop-filter: blur(16px);
 }
 
@@ -2065,7 +2077,7 @@ body[data-student-id] .brand .college-logo {
     height: 46px;
     padding: 3px;
     border: 1px solid var(--workspace-line);
-    border-radius: 12px;
+    border-radius: 8px;
     background: #fff;
 }
 
@@ -2073,7 +2085,7 @@ body[data-student-id] .brand-copy strong {
     color: var(--workspace-ink);
     font-family: var(--font-sans);
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 body[data-student-id] .brand-copy span,
@@ -2116,8 +2128,8 @@ body[data-student-id] .student-record-summary {
 
 body[data-student-id] .student-record-label {
     color: var(--color-primary);
-    font-size: 9px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: .14em;
 }
 
@@ -2125,12 +2137,12 @@ body[data-student-id] .student-record-summary strong {
     color: var(--workspace-ink);
     font-family: var(--font-sans);
     font-size: 19px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 body[data-student-id] .student-record-summary>span:not(.student-record-label) {
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body[data-student-id] .student-program-badge {
@@ -2139,8 +2151,8 @@ body[data-student-id] .student-program-badge {
     border-radius: 999px;
     background: var(--workspace-soft);
     color: var(--color-primary) !important;
-    font-size: 10px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 600;
 }
 
 body[data-student-id] .student-edit summary {
@@ -2150,13 +2162,13 @@ body[data-student-id] .student-edit summary {
     border-radius: 5px;
     background: var(--workspace-bg);
     color: var(--workspace-ink);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 body[data-student-id] .student-edit-form {
     border: 1px solid var(--workspace-line);
-    border-radius: 15px;
+    border-radius: 8px;
     background: var(--workspace-surface-raised);
     box-shadow: var(--shadow-card);
 }
@@ -2181,15 +2193,15 @@ body[data-student-id] .welcome-copy {
 
 body[data-student-id] .eyebrow {
     color: var(--workspace-muted);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 body[data-student-id] .welcome-copy h1 {
     margin: 17px 0 13px;
     color: var(--workspace-ink);
     font-size: clamp(34px, 4vw, 50px);
-    font-weight: 750;
-    letter-spacing: -.055em;
+    font-weight: 700;
+    letter-spacing: -.025em;
 }
 
 body[data-student-id] .welcome-copy h1 span {
@@ -2206,7 +2218,7 @@ body[data-student-id] .welcome-copy .primary-link {
     min-height: 44px;
     align-items: center;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
 }
@@ -2218,14 +2230,14 @@ body[data-student-id] .student-curriculum-summary {
     padding: 20px;
     border: 1px solid var(--workspace-line);
     border-left: 3px solid var(--color-primary);
-    border-radius: 17px;
+    border-radius: 8px;
     background: var(--workspace-surface-raised);
     box-shadow: var(--shadow-card);
 }
 
 body[data-student-id] .student-curriculum-summary>span:first-child {
     color: var(--color-primary);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 body[data-student-id] .student-curriculum-summary>strong {
@@ -2241,7 +2253,7 @@ body[data-student-id] .student-curriculum-summary>div {
 
 body[data-student-id] .student-curriculum-summary>div {
     border-color: var(--workspace-line);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body[data-student-id] .student-curriculum-summary>div strong {
@@ -2262,12 +2274,12 @@ body[data-student-id] .dashboard-heading h2,
 body[data-student-id] .curriculum-heading h2 {
     color: var(--workspace-ink);
     font-size: 22px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 body[data-student-id] .save-note {
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body[data-student-id] .stats-grid {
@@ -2286,13 +2298,13 @@ body[data-student-id] .stat-card {
 
 body[data-student-id] .stat-label {
     color: var(--workspace-muted);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 body[data-student-id] .stat-value {
     color: var(--workspace-ink);
     font-size: 34px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 body[data-student-id] .stat-progress {
@@ -2302,9 +2314,9 @@ body[data-student-id] .stat-progress {
     gap: 16px;
     overflow: hidden;
     border-color: color-mix(in srgb, var(--color-primary) 24%, var(--workspace-line));
-    border-radius: 16px !important;
+    border-radius: 8px !important;
     background: linear-gradient(135deg, var(--workspace-surface), color-mix(in srgb, var(--color-primary) 4%, var(--workspace-surface)));
-    box-shadow: 0 10px 24px rgb(41 39 32 / 5%);
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
 }
 
 body[data-student-id] .stat-progress .stat-copy {
@@ -2319,8 +2331,8 @@ body[data-student-id] .stat-progress .stat-label {
     align-items: center;
     gap: 7px;
     color: var(--color-primary);
-    font-size: 9px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: .14em;
 }
 
@@ -2336,8 +2348,8 @@ body[data-student-id] .stat-progress .stat-label::before {
 body[data-student-id] .stat-progress #overall-number {
     color: var(--workspace-ink);
     font-size: 42px;
-    font-weight: 750;
-    letter-spacing: -.055em;
+    font-weight: 700;
+    letter-spacing: -.025em;
     line-height: 1;
 }
 
@@ -2367,8 +2379,8 @@ body[data-student-id] .stat-progress .stat-percent-suffix {
 
 body[data-student-id] .stat-progress .stat-detail {
     margin-top: 9px;
-    font-size: 11px;
-    font-weight: 550;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 body[data-student-id] .stat-progress .progress-ring {
@@ -2402,7 +2414,7 @@ body[data-student-id] .stat-progress .ring-inner span {
 body[data-student-id] .stat-progress .ring-inner small {
     margin: 0;
     color: var(--workspace-muted);
-    font-size: 7px;
+    font-size: 10px;
     line-height: 1.2;
 }
 
@@ -2417,13 +2429,13 @@ body[data-student-id] .stat-indicator {
     border-radius: 50%;
     background: var(--color-accent-soft);
     color: var(--color-primary);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 
 body[data-student-id] .stat-detail {
     color: var(--workspace-muted);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body[data-student-id] .ring-inner {
@@ -2498,11 +2510,11 @@ body[data-student-id] .student-switcher {
 body[data-student-id] .rail-label,
 body[data-student-id] .student-switcher-heading span {
     color: var(--workspace-muted);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 body[data-student-id] .year-tab {
-    border-radius: 10px;
+    border-radius: 6px;
     color: var(--workspace-muted);
 }
 
@@ -2518,7 +2530,7 @@ body[data-student-id] .year-tab.is-active {
 }
 
 body[data-student-id] .year-number {
-    border-radius: 9px;
+    border-radius: 6px;
     background: var(--workspace-bg);
     color: var(--workspace-muted);
 }
@@ -2530,7 +2542,7 @@ body[data-student-id] .year-tab.is-active .year-number {
 
 body[data-student-id] .rail-note {
     border-color: var(--workspace-line);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--workspace-bg);
 }
 
@@ -2588,13 +2600,13 @@ body[data-student-id] .course-credit {
 
 body[data-student-id] .semester-tabs {
     border-color: var(--workspace-line);
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--workspace-bg);
 }
 
 body[data-student-id] .semester-tab {
     min-height: 36px;
-    border-radius: 9px;
+    border-radius: 6px;
     color: var(--workspace-muted);
 }
 
@@ -2611,7 +2623,7 @@ body[data-student-id] .term-progress-track {
 body[data-student-id] .course-list-head {
     background: var(--workspace-bg);
     color: var(--workspace-muted);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 body[data-student-id] .course-row {
@@ -2631,7 +2643,7 @@ body[data-student-id] .course-title {
 body[data-student-id] .course-status {
     background: var(--workspace-bg);
     color: var(--workspace-muted);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 body[data-student-id] .course-row.is-complete .course-status {
@@ -2641,7 +2653,7 @@ body[data-student-id] .course-row.is-complete .course-status {
 
 body[data-student-id] .course-grade-input {
     border-color: var(--workspace-line);
-    border-radius: 9px;
+    border-radius: 6px;
     background: var(--workspace-bg);
     color: var(--workspace-ink);
 }
@@ -2731,7 +2743,7 @@ body[data-student-id] .page-footer .footer-brand {
         border-right: 0;
         border-bottom: 1px solid var(--workspace-line);
         background: var(--workspace-surface);
-        box-shadow: 0 3px 14px rgb(35 31 25 / 0.04);
+        box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
     }
 
     .portal-body.internal-portal .portal-brand {
@@ -2772,7 +2784,7 @@ body[data-student-id] .page-footer .footer-brand {
         min-height: 42px;
         padding: 0 10px;
         color: var(--workspace-muted);
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .portal-body.internal-portal .portal-nav-link:hover {
@@ -2791,7 +2803,7 @@ body[data-student-id] .page-footer .footer-brand {
         padding: 0;
         border: 0;
         color: var(--workspace-muted);
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .portal-body.internal-portal .portal-nav form {
@@ -2805,7 +2817,7 @@ body[data-student-id] .page-footer .footer-brand {
         border: 2px solid var(--workspace-line) !important;
         background: var(--workspace-bg);
         color: var(--workspace-ink);
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .portal-body.internal-portal .portal-signout span {
@@ -2888,7 +2900,7 @@ body[data-student-id] .page-footer .footer-brand {
         border-right: 0;
         border-bottom: 1px solid var(--workspace-line);
         background: var(--workspace-surface);
-        box-shadow: 0 3px 14px rgb(35 31 25 / 0.04);
+        box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
     }
 
     .portal-body.internal-portal .portal-brand {
@@ -2902,17 +2914,17 @@ body[data-student-id] .page-footer .footer-brand {
         width: 38px;
         height: 40px;
         border-color: var(--workspace-line);
-        border-radius: 10px;
+        border-radius: 6px;
     }
 
     .portal-body.internal-portal .portal-brand-copy strong {
         color: var(--workspace-ink);
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .portal-body.internal-portal .portal-brand-copy span {
         color: var(--workspace-muted);
-        font-size: 7px;
+        font-size: 10px;
     }
 
     .portal-body.internal-portal .portal-menu-toggle {
@@ -2951,7 +2963,7 @@ body[data-student-id] .page-footer .footer-brand {
         gap: 5px;
         padding: 12px;
         border: 1px solid var(--workspace-line);
-        border-radius: 16px;
+        border-radius: 8px;
         background: var(--workspace-surface);
         box-shadow: 0 18px 44px rgb(23 22 19 / 0.2);
     }
@@ -2973,7 +2985,7 @@ body[data-student-id] .page-footer .footer-brand {
     .portal-body.internal-portal .portal-nav-link {
         min-height: 44px;
         padding: 0 12px;
-        border-radius: 10px;
+        border-radius: 6px;
         color: var(--workspace-ink);
         font-size: 13px;
     }
@@ -3028,7 +3040,7 @@ body[data-student-id] .page-footer .footer-brand {
     .portal-body.internal-portal .admin-metrics article {
         min-height: 118px;
         padding: 15px;
-        border-radius: 15px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .analytics-content .admin-grid,
@@ -3043,7 +3055,7 @@ body[data-student-id] .page-footer .footer-brand {
 
     .portal-body.internal-portal .analytics-content :is(.admin-chart-card, .admin-table-card, .admin-create-card, .admin-card-full) {
         padding: 16px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .records-page {
@@ -3071,7 +3083,7 @@ body[data-student-id] .page-footer .footer-brand {
     .portal-body.internal-portal .records-list,
     .portal-body.internal-portal .student-form-card {
         padding: 16px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .student-form-card {
@@ -3147,7 +3159,7 @@ body[data-student-id] .page-footer .footer-brand {
 
     .portal-body.internal-portal .authenticated-skeleton.student-directory-skeleton-screen :is(.skeleton-record-list, .skeleton-record-form) {
         padding: 16px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .authenticated-skeleton.student-directory-skeleton-screen .skeleton-directory-filters {
@@ -3163,7 +3175,7 @@ body[data-student-id] .page-footer .footer-brand {
         min-height: 0;
         margin-bottom: 17px;
         padding: 21px 18px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal.registrar-portal .authenticated-skeleton.student-directory-skeleton-screen .skeleton-record-count {
@@ -3193,7 +3205,7 @@ body[data-student-id] .page-footer .footer-brand {
         align-items: flex-start;
         margin-top: 16px;
         padding: 15px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     body[data-student-id] .welcome-row {
@@ -3202,7 +3214,7 @@ body[data-student-id] .page-footer .footer-brand {
         gap: 20px;
         margin-top: 15px;
         padding: 22px;
-        border-radius: 18px;
+        border-radius: 8px;
     }
 
     body[data-student-id] .welcome-copy h1 {
@@ -3226,7 +3238,7 @@ body[data-student-id] .page-footer .footer-brand {
     body[data-student-id] .stat-card {
         min-height: 136px;
         padding: 15px;
-        border-radius: 14px;
+        border-radius: 8px;
     }
 
     body[data-student-id] .stat-progress {
@@ -3250,7 +3262,7 @@ body[data-student-id] .page-footer .footer-brand {
     }
 
     body[data-student-id] .stat-progress .ring-inner small {
-        font-size: 6px;
+        font-size: 10px;
     }
 
     body[data-student-id] .stat-progress #overall-number {
@@ -3353,7 +3365,7 @@ body[data-student-id] .page-footer .footer-brand {
 
     body[data-student-id] .semester-tab {
         padding: 8px 5px;
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     body[data-student-id] .term-progress {
@@ -3367,7 +3379,7 @@ body[data-student-id] .page-footer .footer-brand {
 
     body[data-student-id] .course-list-head {
         padding: 0 10px;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     body[data-student-id] .course-row {
@@ -3386,12 +3398,12 @@ body[data-student-id] .page-footer .footer-brand {
     }
 
     body[data-student-id] .course-title {
-        font-size: 10px;
+        font-size: 11.5px;
         white-space: normal;
     }
 
     body[data-student-id] .course-code {
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     body[data-student-id] .course-grade-input {
@@ -3399,12 +3411,12 @@ body[data-student-id] .page-footer .footer-brand {
         height: 36px;
         flex-basis: 46px;
         padding: 0 3px;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     body[data-student-id] .course-status {
         padding: 5px 6px;
-        font-size: 8px;
+        font-size: 10.5px;
         white-space: nowrap;
     }
 
@@ -3801,7 +3813,7 @@ body.portal-body.internal-portal .portal-nav-link.is-active {
 .portal-body.internal-portal .portal-nav-section-label {
     margin: 14px 8px 3px;
     color: #b6b2a7;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -3817,7 +3829,7 @@ body.portal-body.internal-portal .portal-nav-link.is-active {
     margin-top: 24px;
     padding: clamp(24px, 5vw, 56px);
     border: 1px solid var(--color-border);
-    border-radius: 22px;
+    border-radius: 8px;
     background: var(--color-card);
     color: var(--color-card-foreground);
     text-align: center;
@@ -3828,8 +3840,8 @@ body.portal-body.internal-portal .portal-nav-link.is-active {
     border-radius: 999px;
     background: var(--color-accent-soft);
     color: var(--color-primary);
-    font-size: 10px;
-    font-weight: 750;
+    font-size: 11.5px;
+    font-weight: 700;
     letter-spacing: .08em;
 }
 
@@ -3861,7 +3873,7 @@ body.portal-body.internal-portal .portal-nav-link.is-active {
         place-content: center;
         gap: 4px;
         border: 1px solid var(--workspace-line);
-        border-radius: 12px;
+        border-radius: 8px;
         background: var(--workspace-bg);
         cursor: pointer;
     }
@@ -3891,7 +3903,7 @@ body.portal-body.internal-portal .portal-nav-link.is-active {
         overflow-y: auto;
         padding: 12px;
         border: 1px solid var(--workspace-line);
-        border-radius: 16px;
+        border-radius: 8px;
         background: var(--workspace-surface);
         box-shadow: 0 18px 44px rgb(23 22 19 / 0.2);
     }
@@ -3908,7 +3920,7 @@ body.portal-body.internal-portal .portal-nav-link.is-active {
     .portal-body.internal-portal.registrar-portal .portal-nav-link {
         min-height: 44px;
         padding: 0 12px;
-        border-radius: 10px;
+        border-radius: 6px;
         font-size: 13px;
     }
 
@@ -4426,7 +4438,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-he
     margin: 0;
     color: var(--color-foreground);
     font-size: clamp(25px, 2.5vw, 32px);
-    letter-spacing: -.04em;
+    letter-spacing: -.025em;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-heading .portal-kicker {
@@ -4441,10 +4453,10 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-he
 body.portal-body.internal-portal.registrar-portal .registrar-dashboard .analytics-content > .admin-heading > .portal-primary-button {
     min-height: 42px;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-card);
     color: var(--color-foreground);
-    box-shadow: 0 2px 8px rgb(34 30 24 / 0.05);
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-dashboard .analytics-content > .admin-heading > .portal-primary-button:hover {
@@ -4470,7 +4482,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-me
     gap: 8px 12px;
     padding: 17px;
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -4486,7 +4498,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-me
     grid-area: icon;
     width: 40px;
     height: 40px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-accent-soft);
     color: var(--color-primary);
 }
@@ -4501,7 +4513,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-me
 body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-metrics article > span:last-child {
     grid-area: label;
     color: var(--color-muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-grid.registrar-overview-grid {
@@ -4673,7 +4685,7 @@ body.portal-body.internal-portal .portal-signout {
     top: 11px;
     right: 14px;
     border: 1px solid var(--workspace-line);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     color: var(--workspace-ink);
     box-shadow: 0 6px 20px rgb(23 22 19 / 0.12);
@@ -4712,11 +4724,11 @@ body.portal-body.internal-portal .portal-signout {
     max-width: min(360px, calc(100vw - 16px));
     padding: 8px 10px;
     border: 1px solid var(--workspace-line);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--workspace-surface);
     box-shadow: 0 6px 20px rgb(23 22 19 / 0.16);
     color: var(--workspace-ink);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.35;
     white-space: normal;
@@ -4900,7 +4912,7 @@ body.portal-body.internal-portal .portal-signout {
 .portal-body.internal-portal .skeleton-registrar-action {
     width: 204px;
     height: 42px;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .skeleton-registrar-metrics {
@@ -4921,7 +4933,7 @@ body.portal-body.internal-portal .portal-signout {
     gap: 8px 12px;
     padding: 17px;
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--color-card);
     box-shadow: var(--shadow-card);
 }
@@ -4938,7 +4950,7 @@ body.portal-body.internal-portal .portal-signout {
     grid-area: icon;
     width: 40px;
     height: 40px;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .skeleton-registrar-metric-label {
@@ -4957,7 +4969,7 @@ body.portal-body.internal-portal .portal-signout {
     min-width: 0;
     padding: 21px;
     border: 1px solid var(--workspace-line);
-    border-radius: 18px;
+    border-radius: 8px;
     background: var(--workspace-surface);
     box-shadow: var(--shadow-card);
 }
@@ -5290,13 +5302,13 @@ body.portal-body.internal-portal .portal-signout {
     width: min(360px, 100%);
     height: 42px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .portal-body.internal-portal .skeleton-registrar-grade-search-button {
     width: 84px;
     height: 42px;
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
 .portal-body.internal-portal .skeleton-registrar-grade-clear {
@@ -5388,7 +5400,7 @@ body.portal-body.internal-portal .portal-signout {
     .portal-body.internal-portal .skeleton-registrar-metric {
         min-height: 118px;
         padding: 15px;
-        border-radius: 15px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .skeleton-registrar-overview-grid,
@@ -5402,7 +5414,7 @@ body.portal-body.internal-portal .portal-signout {
 
     .portal-body.internal-portal .skeleton-registrar-card {
         padding: 16px;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .portal-body.internal-portal .skeleton-registrar-grade-card {
@@ -5456,7 +5468,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-st
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-status-chart .progress-pie small {
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .portal-body.internal-portal .skeleton-registrar-progress-layout {
@@ -5513,7 +5525,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-st
     }
 
     body.portal-body.internal-portal.registrar-portal .registrar-dashboard .admin-status-chart .progress-pie small {
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .portal-body.internal-portal .skeleton-registrar-progress-layout {
@@ -5752,7 +5764,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-breakdow
     min-height: 230px;
     padding: 17px 19px;
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -5779,14 +5791,14 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-bar-labe
     justify-content: space-between;
     gap: 12px;
     color: var(--color-foreground);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-bar-label strong {
     flex: 0 0 auto;
     color: var(--color-muted-foreground);
-    font-size: 10px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 600;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-bar {
@@ -5814,7 +5826,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-records 
     margin-top: 0;
     padding: 18px;
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -5826,8 +5838,8 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-records 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-records .registrar-enrollment-results-count {
     flex: 0 0 auto;
     color: var(--color-muted-foreground);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filters {
@@ -5847,8 +5859,8 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filters 
     display: grid;
     gap: 6px;
     color: var(--color-muted-foreground);
-    font-size: 10px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 600;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filters :is(input, select) {
@@ -5857,11 +5869,11 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filters 
     min-height: 40px;
     padding: 0 11px;
     border: 1px solid var(--color-input);
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--color-background);
     color: var(--color-foreground);
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filter-actions {
@@ -5874,14 +5886,14 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filter-a
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-filter-actions .portal-primary-button {
     min-height: 40px;
     padding: 0 14px;
-    border-radius: 10px;
-    font-size: 11px;
+    border-radius: 6px;
+    font-size: 12px;
     white-space: nowrap;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-table-wrap {
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-table {
@@ -5892,7 +5904,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-table td
     display: block;
     margin-top: 3px;
     color: var(--color-muted-foreground);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-empty-state {
@@ -5901,7 +5913,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-empty-st
     gap: 8px;
     padding: 38px 18px;
     border: 1px dashed var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
     text-align: center;
 }
 
@@ -5917,7 +5929,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-enrollment-empty-st
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-empty-state p {
     color: var(--color-muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-enrollment-empty-state .portal-primary-button {
@@ -5944,7 +5956,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-transcript-request-
     padding: 5px 9px;
     border: 1px solid var(--color-border);
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
@@ -5989,12 +6001,12 @@ body.portal-body.internal-portal.registrar-portal .registrar-transcript-request-
     min-height: 34px;
     padding: 0 9px;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--color-background);
     color: var(--color-foreground);
     cursor: pointer;
     font: inherit;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -6016,8 +6028,8 @@ body.portal-body.internal-portal.registrar-portal .registrar-transcript-request-
 
 body.portal-body.internal-portal.registrar-portal .registrar-transcript-request-finalized {
     color: var(--color-muted-foreground);
-    font-size: 10px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 600;
 }
 
 .portal-body.internal-portal.registrar-portal .registrar-grade-coverage {
@@ -6028,13 +6040,13 @@ body.portal-body.internal-portal.registrar-portal .registrar-transcript-request-
 
 body.portal-body.internal-portal.registrar-portal .registrar-grade-coverage > strong {
     color: var(--color-foreground);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-grade-coverage > span {
     color: var(--color-muted-foreground);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 body.portal-body.internal-portal.registrar-portal .registrar-grade-coverage-bar {
@@ -6057,7 +6069,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-grade-management-ta
 
 body.portal-body.internal-portal.registrar-portal .registrar-grade-manage-link {
     color: var(--color-primary);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
@@ -6115,7 +6127,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-grade-manage-link:f
 .portal-body.internal-portal .skeleton-enrollment-action {
     width: 170px;
     height: 42px;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .skeleton-enrollment-metrics {
@@ -6129,7 +6141,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-grade-manage-link:f
 .portal-body.internal-portal .skeleton-enrollment-table {
     min-width: 0;
     border: 1px solid var(--color-border);
-    border-radius: 15px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -6153,7 +6165,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-grade-manage-link:f
     width: 40px;
     height: 40px;
     flex: 0 0 40px;
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .skeleton-enrollment-label {
@@ -6221,7 +6233,7 @@ body.portal-body.internal-portal.registrar-portal .registrar-grade-manage-link:f
 
 .portal-body.internal-portal .skeleton-enrollment-table {
     padding: 18px;
-    border-radius: 16px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .skeleton-enrollment-table-heading {
@@ -6254,18 +6266,18 @@ body.portal-body.internal-portal.registrar-portal .registrar-grade-manage-link:f
 
 .portal-body.internal-portal .skeleton-enrollment-filter {
     height: 40px;
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
 .portal-body.internal-portal .skeleton-enrollment-filter-action {
     height: 40px;
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
 .portal-body.internal-portal .skeleton-enrollment-table-rows {
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
 }
 
 .portal-body.internal-portal .skeleton-enrollment-table-row {
@@ -6408,7 +6420,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-errors {
     margin: 0;
     padding: 12px 14px;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-card);
     font-size: 13px;
 }
@@ -6443,9 +6455,9 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-overview-li
     justify-content: center;
     padding: 0 12px;
     border: 1px solid var(--color-border);
-    border-radius: 9px;
+    border-radius: 6px;
     color: var(--color-foreground);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     text-decoration: none;
     transition: background-color .18s ease, border-color .18s ease;
@@ -6486,7 +6498,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-add-editor[
 body.portal-body.internal-portal.registrar-portal .academic-calendar-event-form {
     padding: 17px;
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -6502,8 +6514,8 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-form-grid l
     align-content: start;
     gap: 6px;
     color: var(--color-muted-foreground);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-form-grid label > span {
@@ -6513,8 +6525,8 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-form-grid l
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-form-grid label > span small {
-    font-size: 10px;
-    font-weight: 450;
+    font-size: 11.5px;
+    font-weight: 400;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-form-grid :is(input, select, textarea) {
@@ -6523,7 +6535,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-form-grid :
     min-height: 40px;
     padding: 8px 10px;
     border: 1px solid var(--color-input);
-    border-radius: 9px;
+    border-radius: 6px;
     background: var(--color-background);
     color: var(--color-foreground);
     font: inherit;
@@ -6541,8 +6553,8 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-description
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-field-error {
     color: var(--color-destructive);
-    font-size: 10px;
-    font-weight: 550;
+    font-size: 11.5px;
+    font-weight: 500;
     line-height: 1.4;
 }
 
@@ -6555,7 +6567,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-form-action
 body.portal-body.internal-portal.registrar-portal .academic-calendar-form-actions .portal-primary-button {
     min-height: 39px;
     padding: 0 14px;
-    border-radius: 9px;
+    border-radius: 6px;
     font-size: 12px;
 }
 
@@ -6563,7 +6575,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-month-card,
 body.portal-body.internal-portal.registrar-portal .academic-calendar-event-list {
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: 8px;
     background: var(--color-card);
     box-shadow: var(--shadow-card);
 }
@@ -6587,9 +6599,9 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-today-link 
     gap: 6px;
     padding: 0 10px;
     border: 1px solid var(--color-border);
-    border-radius: 9px;
+    border-radius: 6px;
     color: var(--color-foreground);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     text-decoration: none;
     transition: background-color .18s ease, border-color .18s ease, color .18s ease;
@@ -6628,7 +6640,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-current-mon
 body.portal-body.internal-portal.registrar-portal .academic-calendar-current-month > span,
 body.portal-body.internal-portal.registrar-portal .academic-calendar-section-heading > div > span {
     color: var(--color-muted-foreground);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: .12em;
 }
@@ -6644,7 +6656,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-current-mon
 body.portal-body.internal-portal.registrar-portal .academic-calendar-current-month p {
     margin: 3px 0 0;
     color: var(--color-muted-foreground);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-month-actions {
@@ -6672,7 +6684,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-weekdays {
 body.portal-body.internal-portal.registrar-portal .academic-calendar-weekdays span {
     padding: 10px 6px;
     color: var(--color-muted-foreground);
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     text-align: center;
     text-transform: uppercase;
@@ -6714,14 +6726,14 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-day-heading
 body.portal-body.internal-portal.registrar-portal .academic-calendar-day-heading time {
     color: var(--color-foreground);
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-today-marker,
 body.portal-body.internal-portal.registrar-portal .academic-calendar-day-count {
     color: var(--color-primary);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -6739,7 +6751,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-day-event {
     border-radius: 4px;
     background: color-mix(in srgb, var(--calendar-event-accent, var(--color-primary)) 13%, var(--color-card));
     color: var(--color-foreground);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1.25;
     text-decoration: none;
@@ -6749,7 +6761,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-day-event {
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-more-events {
     color: var(--color-muted-foreground);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     text-decoration: none;
 }
@@ -6800,7 +6812,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-section-hea
 body.portal-body.internal-portal.registrar-portal .academic-calendar-section-heading > p {
     margin: 0;
     color: var(--color-muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-event-cards {
@@ -6814,7 +6826,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-event-card 
     gap: 12px;
     padding: 13px;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-background);
     scroll-margin-top: 90px;
 }
@@ -6844,8 +6856,8 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-category {
     border-radius: 5px;
     background: color-mix(in srgb, var(--calendar-event-accent, var(--color-primary)) 13%, var(--color-card));
     color: var(--color-foreground);
-    font-size: 9px;
-    font-weight: 650;
+    font-size: 11px;
+    font-weight: 600;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-event-heading h3 {
@@ -6863,7 +6875,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-event-date 
     gap: 5px;
     margin: 2px 0 0;
     color: var(--color-muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
     text-align: right;
 }
 
@@ -6884,8 +6896,8 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-event-actio
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-edit-details > summary {
     color: var(--color-primary);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
     list-style: none;
     cursor: pointer;
 }
@@ -6898,11 +6910,11 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-delete-butt
     min-height: 32px;
     padding: 0 8px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
     color: var(--color-destructive);
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
 }
@@ -6917,7 +6929,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     gap: 8px;
     padding: 32px 16px;
     border: 1px dashed var(--color-border);
-    border-radius: 12px;
+    border-radius: 8px;
     text-align: center;
 }
 
@@ -6926,7 +6938,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-icon 
     height: 42px;
     display: grid;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--color-accent-soft);
     color: var(--color-primary);
 }
@@ -6948,14 +6960,14 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state p {
     color: var(--color-muted-foreground);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state a {
     margin-top: 3px;
     color: var(--color-primary);
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
     text-decoration: none;
 }
 
@@ -6972,7 +6984,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     gap: 16px;
     padding: 14px;
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -6993,7 +7005,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
 .skeleton-academic-calendar-action {
     width: 110px;
     height: 40px;
-    border-radius: 9px;
+    border-radius: 6px;
 }
 
 .skeleton-academic-calendar-month {
@@ -7007,7 +7019,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
 .skeleton-academic-calendar-control {
     width: 90px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .skeleton-academic-calendar-label {
@@ -7041,7 +7053,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     grid-template-columns: repeat(7, minmax(0, 1fr));
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 8px;
     background: var(--color-card);
 }
 
@@ -7083,7 +7095,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     gap: 12px;
     padding: 10px 14px;
     border: 1px solid var(--color-border);
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--color-card);
 }
 
@@ -7120,7 +7132,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     }
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-day-event {
-        font-size: 8px;
+        font-size: 10.5px;
     }
 }
 
@@ -7171,7 +7183,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     body.portal-body.internal-portal.registrar-portal .academic-calendar-today-link {
         min-height: 34px;
         padding: 0 7px;
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-current-month h2 {
@@ -7180,7 +7192,7 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-weekdays span {
         padding: 8px 2px;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-day {
@@ -7193,12 +7205,12 @@ body.portal-body.internal-portal.registrar-portal .academic-calendar-empty-state
     }
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-day-heading time {
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-today-marker,
     body.portal-body.internal-portal.registrar-portal .academic-calendar-day-count {
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     body.portal-body.internal-portal.registrar-portal .academic-calendar-day-events {
@@ -7328,6 +7340,13 @@ body[data-student-id] .student-detail-main .student-record-bar {
     margin: 16px 0;
 }
 
+body[data-student-id] .student-record-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
 body[data-student-id] .student-record-action {
     min-height: 38px;
     display: inline-flex;
@@ -7339,8 +7358,8 @@ body[data-student-id] .student-record-action {
     border-radius: 5px;
     background: var(--workspace-bg);
     color: var(--workspace-ink);
-    font-size: 10px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 600;
     font-family: inherit;
     text-decoration: none;
     cursor: pointer;
@@ -7391,21 +7410,21 @@ body[data-student-id] .student-detail-layout .student-switcher-item {
 body[data-student-id] .student-detail-layout .student-switcher-avatar {
     width: 28px;
     height: 28px;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 body[data-student-id] .student-detail-layout .student-switcher-copy strong {
-    font-size: 9px;
+    font-size: 11px;
 }
 
 body[data-student-id] .student-detail-layout .student-switcher-copy > span {
-    font-size: 8px;
+    font-size: 10.5px;
 }
 
 body[data-student-id] .student-detail-layout .student-switcher-current,
 body[data-student-id] .student-detail-layout .student-switcher-arrow {
     padding: 3px;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 @media (max-width: 1200px) {
@@ -7498,5 +7517,53 @@ body[data-student-id] .student-detail-layout .student-switcher-arrow {
     body[data-student-id] .student-detail-layout .student-switcher-avatar {
         width: 32px;
         height: 32px;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Professional finish: appearance only, using the theme's own colors.
+   Delete this block to undo these extras.
+   ------------------------------------------------------------------ */
+.portal-body,
+body[data-student-id] {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Digits line up in grade, attendance and record tables. */
+.portal-body table,
+body[data-student-id] table,
+body[data-student-id] .course-list-head,
+body[data-student-id] .course-row {
+    font-variant-numeric: tabular-nums;
+}
+
+.portal-body :is(h1, h2, h3),
+body[data-student-id] :is(h1, h2, h3) {
+    text-wrap: balance;
+}
+
+/* Zero-specificity scope, so any existing disabled style still wins. */
+:where(.portal-body, body[data-student-id]) :where(button, input, select, textarea):disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+/* Keeps the larger column headings on one line. */
+body[data-student-id] .course-list-head {
+    letter-spacing: .04em;
+}
+
+.portal-body.internal-portal .analytics-content .admin-table-wrap th {
+    letter-spacing: .03em;
+}
+
+@media (max-width: 650px) {
+    body[data-student-id] .stat-label {
+        letter-spacing: .05em;
     }
 }

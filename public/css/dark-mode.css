@@ -1,0 +1,870 @@
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #f1f2ed;
+    --muted: #b6b9b1;
+    --line: #3b3e38;
+    --accent: #ff9238;
+    --accent-hover: #ffab5c;
+    --accent-bright: #ffad57;
+    --accent-soft: #402d1e;
+    --accent-pale: #282824;
+    --accent-border: #66472e;
+    --accent-text: #ffd2a7;
+    --navy: #20221f;
+    --paper: #1b1d1a;
+    --surface: #262825;
+    --color-background: #262624;
+    --color-foreground: #f1f1ef;
+    --color-card: #2c2c2b;
+    --color-card-foreground: #faf9f5;
+    --color-popover: #30302e;
+    --color-popover-foreground: #e5e5e2;
+    --color-primary: #ff9238;
+    --color-primary-foreground: #24170d;
+    --color-primary-hover: #ffab5c;
+    --color-secondary: #393a35;
+    --color-secondary-foreground: #e8e6df;
+    --color-muted: #1b1b19;
+    --color-muted-foreground: #b7b5a9;
+    --color-accent: #312a23;
+    --color-accent-foreground: #f5f4ee;
+    --color-accent-soft: #3b302b;
+    --color-border: #3e3e38;
+    --color-input: #52514a;
+    --color-ring: #ffab5c;
+    --color-success: #86efac;
+    --color-success-soft: #173624;
+    --color-sidebar: #1f1e1d;
+    --color-sidebar-foreground: #c3c0b6;
+    --color-sidebar-primary: #ff9238;
+    --color-sidebar-primary-foreground: #24170d;
+    --color-sidebar-accent: #302922;
+    --color-sidebar-accent-foreground: #f1f1ef;
+    --color-sidebar-border: #3e3e38;
+    --workspace-bg: #1e1e1c;
+    --workspace-surface: #292927;
+    --workspace-surface-raised: #30302d;
+    --workspace-line: #41413b;
+    --workspace-ink: #f0eee8;
+    --workspace-muted: #b6b2a7;
+    --workspace-soft: #3b302b;
+    --workspace-sidebar: #171716;
+    --workspace-sidebar-ink: #f4f0e7;
+    --color-white: #262825;
+    --color-gray-50: #1b1d1a;
+    --color-gray-100: #252723;
+    --color-gray-200: #363a34;
+    --color-gray-300: #484c45;
+    --color-gray-400: #777d74;
+    --color-gray-500: #9da39b;
+    --color-gray-600: #b9beb5;
+    --color-gray-700: #d0d4cd;
+    --color-gray-800: #e2e5df;
+    --color-gray-900: #f2f3ef;
+    --color-slate-50: #1b1d1a;
+    --color-slate-100: #252723;
+    --color-slate-200: #363a34;
+    --color-slate-300: #484c45;
+    --color-slate-400: #777d74;
+    --color-slate-500: #9da39b;
+    --color-slate-600: #b9beb5;
+    --color-slate-700: #d0d4cd;
+    --color-slate-800: #e2e5df;
+    --color-slate-900: #f2f3ef;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+@media screen {
+    :root[data-theme="dark"],
+    :root[data-theme="dark"] body {
+        background-color: var(--paper);
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) {
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+    :root:not([data-theme="dark"]) :is(.manta-result-card, .manta-confirmation-card),
+    :root[data-theme="dark"] :is(.manta-result-card, .manta-confirmation-card) {
+        align-self: stretch;
+        max-width: 100%;
+        padding: 12px;
+        border: 1px solid var(--line, #e2e8f0);
+        border-radius: 12px;
+        background: var(--surface, #fff);
+        color: var(--ink, #1f2937);
+    }
+
+    :root:not([data-theme="dark"]) .manta-confirmation-card {
+        border-color: #f2c49f;
+        background: #fff8f1;
+    }
+
+    :root[data-theme="dark"] .manta-confirmation-card {
+        border-color: var(--accent-border);
+        background: #35291f;
+    }
+
+    :root:not([data-theme="dark"]) :is(.manta-result-card, .manta-confirmation-card) h3,
+    :root[data-theme="dark"] :is(.manta-result-card, .manta-confirmation-card) h3 {
+        margin: 0 0 8px;
+        color: inherit;
+        font-size: 12px;
+    }
+
+    .manta-result-card .manta-result-summary,
+    .manta-confirmation-card p,
+    .manta-result-card .manta-result-note {
+        margin: 0 0 8px;
+        color: var(--muted, #64748b);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .manta-result-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    .manta-result-table :is(th, td) {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line, #e2e8f0);
+        text-align: left;
+    }
+
+    .manta-result-table th {
+        color: var(--muted, #64748b);
+        font-size: 10px;
+    }
+
+    .manta-result-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        gap: 8px;
+        margin: 0;
+    }
+
+    .manta-result-metrics > div {
+        padding: 8px;
+        border: 1px solid var(--line, #e2e8f0);
+        border-radius: 8px;
+    }
+
+    .manta-result-metrics dt {
+        color: var(--muted, #64748b);
+        font-size: 10px;
+    }
+
+    .manta-result-metrics dd {
+        margin: 2px 0 0;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .manta-confirmation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .manta-export-button {
+        margin-top: 10px;
+    }
+
+    :root:not([data-theme="dark"]) .topbar-right :is(select.select-input, .button-small),
+    :root[data-theme="dark"] .topbar-right :is(select.select-input, .button-small) {
+        box-sizing: border-box;
+        height: 32px;
+        min-height: 32px;
+        border-radius: 10px;
+    }
+
+    :root:not([data-theme="dark"]) .topbar-right select.select-input,
+    :root[data-theme="dark"] .topbar-right select.select-input {
+        padding-top: 0;
+        padding-bottom: 0;
+        line-height: 1.2;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .app-shell,
+        .main-shell,
+        .page-content
+    ) {
+        background-color: var(--paper);
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .sidebar,
+        .topbar,
+        .panel,
+        .stat-card,
+        .summary-card,
+        .admin-stat-card,
+        .action-card,
+        .workbook-sheet-card,
+        .workflow-tour-card,
+        .manta-message > div,
+        .manta-chat-suggestions button,
+        .manta-assistant-label,
+        .course-banner,
+        .admin-course-banner,
+        .instructor-card,
+        .student-directory-panel,
+        .student-create-panel,
+        .student-directory-card,
+        .student-prospectus-dialog,
+        .student-prospectus-modal-header,
+        .account-role-option,
+        .students-total-card,
+        .activity-log-category,
+        .profile-photo-setting,
+        .app-modal .admin-form-section,
+        .app-modal .modal-actions,
+        .login-help,
+        .sidebar-user-panel,
+        .sidebar-course,
+        .notification-panel,
+        .profile-menu-panel,
+        .semester-badge,
+        .modal-content,
+        .modal-panel,
+        .alert-dialog,
+        .login-panel,
+        .login-footer,
+        .table-wrap
+    ) {
+        border-color: var(--line);
+        background-color: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .sidebar,
+        .topbar,
+        .semester-badge,
+        .notification-toggle,
+        .profile-menu-toggle,
+        .sidebar-collapse-button,
+        .button-light,
+        .button-dark,
+        .icon-button,
+        .student-combobox-options,
+        .search-form,
+        .date-input,
+        .active-period-caption,
+        .account-role-option,
+        .student-directory-card,
+        .student-create-panel,
+        .student-directory-panel,
+        .student-prospectus-modal-header,
+        .students-total-card,
+        .student-combobox-option,
+        .workflow-tour-card,
+        .pagination-wrap a,
+        .pagination-wrap span[aria-current] span,
+        .pagination-wrap span[aria-disabled] span,
+        .profile-photo-setting,
+        .app-modal .admin-form-section,
+        .app-modal .modal-actions,
+        .workbook-sheet-switcher-link:hover
+    ) {
+        border-color: var(--line);
+        background-color: var(--navy);
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .brand,
+        .brand-copy strong,
+        .breadcrumb strong,
+        .sidebar-user-heading strong,
+        .sidebar-course strong,
+        .panel-heading h2,
+        .panel-title,
+        .stat-value,
+        .summary-card strong,
+        .admin-stat-card strong,
+        .data-table td strong,
+        .login-form-wrap h2,
+        .login-art-copy h1,
+        .login-art-copy h1 em,
+        .field-label,
+        .student-cell strong,
+        .profile-menu-name,
+        .profile-menu-heading strong,
+        .profile-menu-item,
+        .notification-item-heading strong,
+        .notification-panel-heading strong,
+        .notification-empty,
+        .eyebrow,
+        .welcome-row h1,
+        .page-heading-row h1,
+        .course-banner h2,
+        .admin-course-banner h2,
+        .course-meta,
+        .course-code,
+        .instructor-card strong,
+        .chart-summary > strong,
+        .grade-chart-band > strong,
+        .action-card strong,
+        .manta-message strong,
+        .manta-message p,
+        .details > summary strong,
+        .assessment-picker,
+        .summary-stat strong,
+        .attendance-summary strong,
+        .present-count strong,
+        .absent-count strong,
+        .history-session-copy strong,
+        .empty-inline strong,
+        .grade-emphasis,
+        .admin-form-heading strong,
+        .unassigned-detail strong,
+        .workbook-sheet-card > strong,
+        .workbook-sheet-switcher summary,
+        .modal-header h2,
+        .student-directory-heading h2,
+        .student-create-panel h2,
+        .student-card-copy strong,
+        .student-prospectus-error strong,
+        .students-empty-state,
+        .activity-log-actor-copy strong,
+        .activity-log-description,
+        .activity-log-category,
+        .students-page-header h1,
+        .students-total-card strong,
+        .students-filter-field > span,
+        .student-create-form > label,
+        .student-prospectus-close
+    ) {
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .sidebar-label,
+        .sidebar-group-label,
+        .sidebar-course > span,
+        .course-indicator,
+        .breadcrumb,
+        .crumb-divider,
+        .panel-heading p,
+        .stat-label,
+        .stat-note,
+        .stat-trend,
+        .data-table td,
+        .data-table th,
+        .muted,
+        .login-intro,
+        .login-art-copy p,
+        .login-art-bottom,
+        .login-footer,
+        .login-help,
+        .notification-panel-heading span,
+        .notification-item-message,
+        .notification-item-heading time,
+        .profile-menu-heading span,
+        .profile-menu-heading small,
+        .chart-summary > span,
+        .grade-chart-axis-label,
+        .grade-chart-band-label,
+        .grade-chart-legend,
+        .grade-chart-band > span,
+        .grade-chart-band > strong small,
+        .chart-note,
+        .sidebar-user-heading span,
+        .instructor-card small,
+        .attendance-summary,
+        .empty-inline,
+        .history-session-copy,
+        .assessment-info-strip,
+        .summary-stat,
+        .student-directory-heading p,
+        .student-create-intro,
+        .students-result-count,
+        .student-card-copy small,
+        .student-card-status,
+        .student-score-progress small,
+        .students-pagination,
+        .student-prospectus-loading,
+        .student-prospectus-error,
+        .student-roster-locked,
+        .students-empty-state p,
+        .activity-log-actor-copy span,
+        .activity-log-students,
+        .activity-log-students summary,
+        .activity-log-time,
+        .activity-log-empty,
+        .admin-form-actions,
+        .workbook-sheet-switcher-number,
+        .workbook-formula-panel .panel-heading p,
+        .workbook-course-filter label,
+        .modal-close,
+        .student-add-form label > span,
+        .assessment-add-form label > span,
+        .admin-hint,
+        .admin-form-grid label > span,
+        .table-page-info
+    ) {
+        color: var(--muted);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .nav-link {
+        color: #c1c5bc;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .nav-link svg {
+        color: #aab0a5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .nav-link:hover,
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .sidebar-user-action:hover,
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .data-table tbody tr:hover {
+        background-color: #30322d;
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .nav-link.active {
+        border-color: var(--accent-border);
+        background-color: var(--accent-soft);
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .nav-link.active svg {
+        color: var(--accent);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .sidebar-user-menu[open] > summary,
+        .sidebar-user-action:hover,
+        .sidebar-user-action:focus-visible,
+        .notification-item:hover,
+        .notification-item.unread,
+        .student-combobox-option:hover,
+        .student-combobox-option:focus-visible,
+        .workbook-sheet-switcher-link.is-active .workbook-sheet-switcher-number
+    ) {
+        background-color: #30322d;
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .course-banner,
+        .admin-course-banner,
+        .students-page-header
+    ) {
+        border-color: var(--line);
+        background: linear-gradient(115deg, #30291f, #272925 62%, #242622);
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .course-banner-mark,
+        .avatar-large,
+        .student-card-avatar,
+        .activity-log-avatar
+    ) {
+        border-color: var(--accent-border);
+        background-color: #3a2c20;
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .status-success,
+        .entry-pill.entered
+    ) {
+        border-color: #285b47;
+        background-color: #1c382e;
+        color: #9ce5c5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .status-warning,
+        .history-count
+    ) {
+        border-color: #674525;
+        background-color: #3c2a1b;
+        color: #ffd092;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .status-muted,
+        .entry-pill.pending
+    ) {
+        border-color: var(--line);
+        background-color: #30322d;
+        color: #c1c5bc;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .alert-callout--default {
+        border-color: #444b55;
+        background-color: #252a30;
+        color: #d4dce5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .alert-callout--success {
+        border-color: #285b47;
+        background-color: #1c382e;
+        color: #9ce5c5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .alert-callout--destructive,
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .student-roster-locked-note {
+        border-color: #694039;
+        background-color: #392621;
+        color: #ffc0b0;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .term-switcher {
+        border-color: var(--line);
+        background-color: var(--surface);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .term-switcher a.selected,
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .term-switcher button.selected {
+        background-color: var(--accent-soft);
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .student-directory-card,
+        .student-create-panel,
+        .student-directory-panel,
+        .student-status-form .select-input,
+        .activity-log-category
+    ) {
+        border-color: var(--line);
+        background-color: var(--surface);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .students-total-card {
+        border-color: var(--accent-border);
+        background-color: #35291f;
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .manta-assistant-label {
+        border-color: var(--accent-border);
+        background-color: #35291f;
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .manta-message.is-user > div {
+        border-color: var(--accent-border);
+        background-color: #3a2c20;
+        color: #f4dfca;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .course-code {
+        border-color: var(--accent-border);
+        background-color: #3a2c20;
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .activity-log-category-records {
+        background-color: #1c382e;
+        color: #9ce5c5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .present-count strong,
+        .status-success,
+        .entry-pill.entered
+    ) {
+        color: #9ce5c5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .absent-count strong,
+        .field-error,
+        .student-prospectus-error
+    ) {
+        color: #ffb2a8;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .students-clear-filters,
+        .student-prospectus-button,
+        .student-edit-link,
+        .subtle-link,
+        .chart-footer a
+    ) {
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .icon-lilac,
+        .icon-amber
+    ) {
+        background-color: #3a2c20;
+        color: #ffca91;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .icon-mint {
+        background-color: #1c382e;
+        color: #9ce5c5;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .icon-blue {
+        background-color: #243445;
+        color: #a7d0ff;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .activity-log-category-grades {
+        background-color: #292643;
+        color: #c7c0ff;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .activity-log-category-profile {
+        background-color: #3a2a20;
+        color: #ffd0a9;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"]),
+        select,
+        textarea
+    ) {
+        border-color: #4a4e46;
+        background-color: #20221f;
+        color: var(--ink);
+        color-scheme: dark;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(input, textarea)::placeholder {
+        color: #959b91;
+        opacity: 1;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) select option {
+        background-color: #20221f;
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .data-table,
+        .admin-table,
+        table
+    ) {
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(th, td) {
+        border-color: var(--line);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(thead th, .data-table th) {
+        background-color: #20221f;
+        color: var(--muted);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .data-table tbody tr,
+        .admin-table tbody tr
+    ) {
+        border-color: var(--line);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .notification-item,
+        .recent-session-item,
+        .student-combobox-option,
+        .sidebar-user-action,
+        .modal-header,
+        .panel-toolbar,
+        .panel-footer,
+        .attendance-footer,
+        .score-footer
+    ) {
+        border-color: var(--line);
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .stat-card > .stat-progress,
+        .progress-track,
+        .completion-track,
+        .workbook-sheet-switcher-number
+    ) {
+        background-color: #3a3d37;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .performance-panel .chart-summary-count {
+        background-color: #3a3d37;
+        border-color: var(--accent-border);
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .performance-panel .grade-area-chart {
+        --grade-chart-surface-top: #292a27;
+        --grade-chart-surface-bottom: #222320;
+        --grade-chart-grid: #454741;
+        --grade-chart-label: #a7aaa2;
+        --grade-chart-band-label: #ecebe6;
+        --grade-chart-tile: #292a27;
+        --grade-chart-tile-highlight: #ffffff08;
+        --grade-chart-tile-border: #3b3e38;
+        --grade-chart-point-ring: #252724;
+        --grade-chart-tooltip-surface: #30312e;
+        --grade-chart-tooltip-title: #f4f1ea;
+        --grade-chart-tooltip-muted: #c2b9ab;
+        --grade-chart-tooltip-value: var(--accent-bright);
+        --grade-chart-tooltip-border: var(--accent-bright);
+        border-color: #3b3e38;
+        background: linear-gradient(145deg, #292a27, #222320);
+        box-shadow: inset 0 1px 0 #ffffff0a, 0 8px 24px #00000020;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .performance-panel .grade-chart-grid {
+        stroke: var(--grade-chart-grid);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) .performance-panel .grade-chart-band:hover {
+        box-shadow: 0 6px 16px #00000030;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .button-light:hover,
+        .notification-toggle:hover,
+        .notification-toggle[aria-expanded="true"],
+        .profile-menu-toggle:hover,
+        .profile-menu-toggle[aria-expanded="true"],
+        .icon-button:hover
+    ) {
+        border-color: var(--accent-border);
+        background-color: var(--accent-soft);
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :is(
+        .button-primary,
+        .login-submit
+    ) {
+        color: #24170d;
+    }
+
+    :root[data-theme="dark"] body.login-page {
+        background-color: var(--paper);
+    }
+
+    :root[data-theme="dark"] body.login-page .login-panel {
+        background-color: var(--surface);
+    }
+
+    :root[data-theme="dark"] body.login-page .login-form-wrap h2,
+    :root[data-theme="dark"] body.login-page .field-label {
+        color: var(--ink);
+    }
+
+    :root[data-theme="dark"] body.login-page .login-art-copy h1 {
+        color: #fff;
+    }
+
+    :root[data-theme="dark"] body.login-page .login-art::before {
+        background:
+            linear-gradient(145deg, rgb(20 22 19 / 78%), rgb(40 28 19 / 76%)),
+            radial-gradient(ellipse at 75% 48%, #e8753544, transparent 55%);
+    }
+
+    :root[data-theme="dark"] body.login-page .login-art-copy h1 em {
+        color: #ffc18d;
+    }
+
+    :root[data-theme="dark"] body.login-page .login-help {
+        border-color: var(--line);
+        background-color: var(--surface);
+        color: var(--muted);
+    }
+
+    :root[data-theme="dark"] body.login-page .login-back a,
+    :root[data-theme="dark"] body.login-page .forgot-password-row a {
+        color: var(--accent-text);
+    }
+
+    :root[data-theme="dark"] body.welcome-page {
+        background-color: #0a0a0a;
+        color: #ededec;
+    }
+
+    :root[data-theme="dark"] body.welcome-page .bg-white {
+        background-color: #161615;
+    }
+
+    :root[data-theme="dark"] body.welcome-page [class~="bg-[#FDFDFC]"] {
+        background-color: #0a0a0a;
+    }
+
+    :root[data-theme="dark"] body.welcome-page [class~="text-[#1b1b18]"] {
+        color: #ededec;
+    }
+
+    :root[data-theme="dark"] body.welcome-page [class~="text-[#706f6c]"] {
+        color: #a1a09a;
+    }
+
+    :root[data-theme="dark"] body.welcome-page .theme-toggle,
+    :root[data-theme="dark"] body.login-page .theme-toggle {
+        border-color: #3e3e3a;
+        background-color: #262624;
+        color: #ededec;
+    }
+
+    .theme-toggle {
+        display: inline-grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        color: #475569;
+        background-color: #fff;
+        cursor: pointer;
+    }
+
+    .theme-toggle-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .theme-toggle-icon-sun {
+        display: none;
+    }
+
+    .theme-toggle-icon-moon {
+        display: block;
+    }
+
+    :root[data-theme="dark"] .theme-toggle {
+        border-color: var(--color-border);
+        background-color: var(--color-card);
+        color: var(--color-foreground);
+    }
+
+    :root[data-theme="dark"] .theme-toggle-icon-sun {
+        display: block;
+    }
+
+    :root[data-theme="dark"] .theme-toggle-icon-moon {
+        display: none;
+    }
+
+    .login-theme-toggle,
+    .welcome-theme-toggle {
+        position: fixed;
+        z-index: 50;
+        top: 18px;
+        right: 18px;
+    }
+
+    :root[data-theme="dark"] body:not(.portal-body):not([data-student-id]) :focus-visible {
+        outline-color: var(--accent-bright);
+    }
+}

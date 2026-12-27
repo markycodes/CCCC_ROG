@@ -10,6 +10,14 @@
             <h1>Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 18 ? 'afternoon' : 'evening') }}, {{ explode(' ', auth()->user()->name)[0] }} <span class="wave">✦</span></h1>
             <p class="muted">Here’s what’s happening with <strong>{{ $course['section'] }}</strong> today.</p>
         </div>
+        <button class="welcome-manta" type="button" data-open-modal="manta-assistant-sheet" onclick="document.getElementById('manta-assistant-sheet')?.showModal()" aria-label="Talk with Manta" aria-controls="manta-assistant-sheet" aria-haspopup="dialog">
+            <div class="manta" aria-hidden="true">
+                <div class="left"><img src="{{ asset('assets/img/manta_hand.png') }}" class="hand" alt=""></div>
+                <img src="{{ asset('assets/img/manta_hand.png') }}" class="hand" alt="">
+                <img src="{{ asset('assets/img/manta_body.png') }}" class="body" alt="">
+            </div>
+            <span class="manta-assistant-label">Ask Manta</span>
+        </button>
         <a class="button button-dark" href="{{ route('attendance.index', ['date' => now()->toDateString()]) }}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M16 3.5v3M4 9h16M5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5z"/></svg>
             Take attendance
@@ -37,7 +45,7 @@
             <span class="stat-note">of course capacity</span>
         </article>
         <article class="stat-card">
-            <strong class="stat-value">{{ number_format($averageMidterm, 1) }}<small>%</small></strong><span class="stat-label">Class average</span>
+            <strong class="stat-value">{{ number_format($averageMidterm, 1) }}<small>%</small></strong><span class="stat-label">Midterm average</span>
             <div class="stat-progress mint-progress"><span style="width: {{ min(100, $averageMidterm) }}%"></span></div>
             <span class="stat-note">weighted assessment score</span>
         </article>
@@ -56,19 +64,73 @@
     <section class="dashboard-grid">
         <article class="panel performance-panel">
             <div class="panel-heading">
-                <div><span class="eyebrow">GRADE SNAPSHOT</span><h2>Class performance</h2><p class="muted">Final-grade distribution across {{ $activeCount }} active students.</p></div>
+                <div><span class="eyebrow">GRADE SNAPSHOT</span><h2>Class performance</h2><p class="muted">Final grade distribution across {{ $activeCount }} active students.</p></div>
                 <a class="subtle-link" href="{{ route('grades.index') }}">View grade report <span>→</span></a>
             </div>
-            <div class="chart-summary"><strong>{{ number_format($averageFinal, 1) }}<small>%</small></strong><span>Average final grade</span><span class="chart-legend"><i></i> Student share</span></div>
-            <div class="distribution-chart">
-                @foreach ($distribution as $band)
-                    <div class="distribution-row">
-                        <span class="distribution-label">{{ $band['label'] }}</span>
-                        <div class="distribution-track"><span class="bar-{{ $band['color'] }}" style="width: {{ $band['percent'] }}%"></span></div>
-                        <strong>{{ $band['count'] }}</strong>
-                    </div>
-                @endforeach
+            <div class="chart-summary"><strong>{{ $averageFinal === null ? '—' : number_format($averageFinal, 1) }}@if ($averageFinal !== null)<small>%</small>@endif</strong><span>Average final grade</span><span class="chart-summary-count">{{ $gradedActiveCount }} graded</span></div>
+            <div class="grade-area-chart">
+                <svg class="grade-area-svg" viewBox="0 0 640 310" role="group" aria-label="Final grade distribution chart" aria-describedby="grade-chart-description">
+                    <defs>
+                        <linearGradient id="grade-chart-surface-gradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--grade-chart-surface-top)"></stop>
+                            <stop offset="100%" stop-color="var(--grade-chart-surface-bottom)"></stop>
+                        </linearGradient>
+                        <linearGradient id="grade-chart-area-gradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--accent-bright)" stop-opacity=".34"></stop>
+                            <stop offset="100%" stop-color="var(--accent-bright)" stop-opacity=".04"></stop>
+                        </linearGradient>
+                        <radialGradient id="grade-chart-ambient-gradient" cx="1" cy="0" r="1">
+                            <stop offset="0%" stop-color="var(--accent-bright)" stop-opacity=".13"></stop>
+                            <stop offset="100%" stop-color="var(--accent-bright)" stop-opacity="0"></stop>
+                        </radialGradient>
+                        <filter id="grade-chart-line-glow-filter" x="-20%" y="-50%" width="140%" height="200%">
+                            <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+                        </filter>
+                    </defs>
+                    <desc id="grade-chart-description">Share of graded students in each final grade band. Exact counts and percentages are listed below the chart.</desc>
+                    <rect class="grade-chart-plot" x="{{ $gradeChart['plot']['left'] }}" y="{{ $gradeChart['plot']['top'] }}" width="{{ $gradeChart['plot']['right'] - $gradeChart['plot']['left'] }}" height="{{ $gradeChart['plot']['bottom'] - $gradeChart['plot']['top'] }}" rx="8"></rect>
+                    <rect class="grade-chart-ambient" x="{{ $gradeChart['plot']['left'] }}" y="{{ $gradeChart['plot']['top'] }}" width="{{ $gradeChart['plot']['right'] - $gradeChart['plot']['left'] }}" height="{{ $gradeChart['plot']['bottom'] - $gradeChart['plot']['top'] }}" rx="8"></rect>
+                    <path class="grade-chart-area" d="{{ $gradeChart['areaPath'] }}"></path>
+                    @foreach ($gradeChart['ticks'] as $tick)
+                        <line class="grade-chart-grid" x1="{{ $gradeChart['plot']['left'] }}" y1="{{ $tick['y'] }}" x2="{{ $gradeChart['plot']['right'] }}" y2="{{ $tick['y'] }}"></line>
+                        <text class="grade-chart-axis-label" x="{{ $gradeChart['plot']['left'] - 12 }}" y="{{ $tick['y'] + 4 }}" text-anchor="end">{{ $tick['label'] }}</text>
+                    @endforeach
+                    @foreach ($gradeChart['points'] as $point)
+                        <line class="grade-chart-grid grade-chart-grid-vertical" x1="{{ $point['x'] }}" y1="{{ $gradeChart['plot']['top'] }}" x2="{{ $point['x'] }}" y2="{{ $gradeChart['plot']['bottom'] }}"></line>
+                    @endforeach
+                    <path class="grade-chart-line-glow" d="{{ $gradeChart['linePath'] }}"></path>
+                    <path class="grade-chart-line" d="{{ $gradeChart['linePath'] }}"></path>
+                    @foreach ($gradeChart['points'] as $point)
+                        <g class="grade-chart-point-group" tabindex="0" role="img" aria-label="{{ $point['label'] }}: {{ $point['count'] }} {{ \Illuminate\Support\Str::plural('student', $point['count']) }}, {{ number_format($point['percent'], 1) }}%">
+                            <circle class="grade-chart-point-hit-area" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="18"></circle>
+                            <circle class="grade-chart-point-halo" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="10"></circle>
+                            <circle class="grade-chart-point" cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="5"></circle>
+                            <g class="grade-chart-tooltip" transform="translate({{ $point['tooltipX'] }}, {{ $point['tooltipY'] }})" aria-hidden="true">
+                                <rect width="156" height="60" rx="9"></rect>
+                                <text class="grade-chart-tooltip-title" x="12" y="22">{{ $point['label'] }}</text>
+                                <text class="grade-chart-tooltip-count" x="12" y="45">{{ $point['count'] }} {{ \Illuminate\Support\Str::plural('student', $point['count']) }}</text>
+                                <text class="grade-chart-tooltip-percent" x="144" y="45" text-anchor="end">{{ number_format($point['percent'], 1) }}%</text>
+                            </g>
+                        </g>
+                        <text class="grade-chart-axis-label grade-chart-band-label" x="{{ $point['x'] }}" y="280" text-anchor="middle">{{ $point['label'] }}</text>
+                    @endforeach
+                </svg>
+                <div class="grade-chart-legend"><span aria-hidden="true"></span><span>Share of graded students</span><span class="grade-chart-legend-hint">Hover or focus a point for details</span></div>
+                <div class="grade-chart-band-details" role="list" aria-label="Grade band details">
+                    @foreach ($distribution as $band)
+                        <div class="grade-chart-band" role="listitem">
+                            <span>{{ $band['label'] }}</span>
+                            <strong>{{ $band['count'] }} <small>students</small></strong>
+                            <b>{{ number_format($band['percent'], 1) }}%</b>
+                        </div>
+                    @endforeach
+                </div>
             </div>
+            @if ($ungradedActiveCount > 0)
+                <p class="chart-note">
+                    {{ $ungradedActiveCount }} active {{ \Illuminate\Support\Str::plural('student', $ungradedActiveCount) }} {{ $ungradedActiveCount === 1 ? 'has' : 'have' }} no entered scores and {{ $ungradedActiveCount === 1 ? 'is' : 'are' }} excluded from grade-band percentages.
+                </p>
+            @endif
             <div class="chart-footer"><span>Grade equivalents follow the source workbook scale.</span><a href="{{ route('assessments.index') }}">Update scores <span>→</span></a></div>
         </article>
 

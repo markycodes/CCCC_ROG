@@ -109,7 +109,7 @@ a {
     border: 1px solid #e7e5dc;
     border-radius: 999px;
     color: #647064;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: .07em;
 }
@@ -138,7 +138,7 @@ a {
     display: inline-flex;
     align-items: center;
     color: #b84f24;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 .topbar-link.is-active::after {
@@ -156,7 +156,7 @@ a {
     max-width: 160px;
     overflow: hidden;
     color: #70766e;
-    font-size: 10px;
+    font-size: 11.5px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -175,7 +175,7 @@ a {
     border-radius: 6px;
     background: #fff9f6;
     color: #9d4b2f;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -230,7 +230,7 @@ body.registrar-checklist-page:not([data-student-id]) .page-shell {
     align-items: center;
     gap: 9px;
     color: #747d72;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: .16em;
 }
@@ -263,7 +263,7 @@ p {
     font-family: var(--display);
     font-size: clamp(36px, 4.1vw, 53px);
     font-weight: 600;
-    letter-spacing: -.055em;
+    letter-spacing: -.025em;
     line-height: 1.13;
 }
 
@@ -287,7 +287,7 @@ p {
     border-radius: 4px;
     background: var(--orange);
     color: white;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     transition: background .2s, transform .2s;
 }
@@ -316,7 +316,7 @@ p {
 
 .student-curriculum-summary>span:first-child {
     color: #a36a4c;
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: .13em;
 }
@@ -331,7 +331,7 @@ p {
 
 .student-curriculum-summary>span:nth-child(3) {
     color: #81796e;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.5;
 }
 
@@ -342,12 +342,12 @@ p {
     padding-top: 8px;
     border-top: 1px solid #eee8df;
     color: #777065;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .student-curriculum-summary>div strong {
     color: var(--orange);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .dashboard {
@@ -377,7 +377,7 @@ p {
     gap: 7px;
     padding-bottom: 3px;
     color: #858b82;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .save-check {
@@ -388,7 +388,7 @@ p {
     border-radius: 50%;
     background: #faeee6;
     color: #92502e;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .save-check.is-warning {
@@ -432,7 +432,7 @@ p {
 
 .stat-label {
     color: #90948a;
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: .13em;
 }
@@ -443,7 +443,7 @@ p {
     font-family: var(--display);
     font-size: 31px;
     font-weight: 600;
-    letter-spacing: -.06em;
+    letter-spacing: -.025em;
     line-height: 1;
 }
 
@@ -464,7 +464,7 @@ p {
     display: block;
     margin-top: 8px;
     color: #888d84;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .progress-ring {
@@ -498,7 +498,7 @@ p {
 .ring-inner small {
     margin-top: 1px;
     color: #969b92;
-    font-size: 6px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: .1em;
 }
@@ -536,7 +536,7 @@ p {
     margin-top: auto;
     padding-top: 12px;
     color: #ead38d;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
 }
 
@@ -561,7 +561,7 @@ p {
 .section-subtitle {
     margin: 6px 0 0;
     color: #80877d;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .search-box {
@@ -598,7 +598,7 @@ p {
     display: grid;
     gap: 3px;
     color: var(--muted);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -611,7 +611,7 @@ p {
 
 .prospectus-template-picker small {
     color: var(--orange-dark);
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -625,7 +625,7 @@ p {
     background: #fffefa;
     color: var(--ink);
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
 }
 
@@ -642,7 +642,7 @@ p {
     padding: 0;
     overflow: hidden;
     border: 1px solid #e8dfd5;
-    border-radius: 10px;
+    border-radius: 6px;
     background: #fff;
     box-shadow: 0 24px 70px rgba(31, 41, 55, .24);
 }
@@ -674,7 +674,7 @@ p {
     color: #5f685f;
     font: inherit;
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 600;
     cursor: pointer;
 }
 
@@ -717,7 +717,7 @@ p {
     outline: 0;
     background: transparent;
     color: var(--ink);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .search-box input::placeholder {
@@ -733,7 +733,7 @@ p {
     border-radius: 3px;
     color: #a4a69e;
     font-family: var(--sans);
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .curriculum-layout {
@@ -764,8 +764,8 @@ p {
 
 .student-switcher-heading span {
     color: #626b62;
-    font-size: 9px;
-    font-weight: 800;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: .11em;
 }
 
@@ -777,7 +777,7 @@ p {
     border-radius: 50%;
     background: #faeee6;
     color: #8b4522;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .student-switcher-search {
@@ -793,7 +793,7 @@ p {
     border-radius: 4px;
     background: #fff;
     color: #303a32;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .student-switcher-search input:focus {
@@ -853,7 +853,7 @@ p {
 .student-switcher-copy strong {
     overflow: hidden;
     color: #373229;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.2;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -862,7 +862,7 @@ p {
 .student-switcher-copy>span {
     overflow: hidden;
     color: #626b62;
-    font-size: 9px;
+    font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -885,8 +885,8 @@ p {
 .student-switcher-current,
 .student-switcher-arrow {
     color: #a94720;
-    font-size: 10px;
-    font-weight: 650;
+    font-size: 11.5px;
+    font-weight: 600;
     text-align: right;
     white-space: nowrap;
 }
@@ -920,7 +920,7 @@ p {
 .student-switcher-empty {
     margin: 8px 2px;
     color: #626b62;
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.5;
 }
 
@@ -934,7 +934,7 @@ p {
     padding: 0 8px;
     border-top: 1px solid #ece6dc;
     color: #7c3b20;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 700;
 }
 
@@ -947,7 +947,7 @@ p {
 .rail-label {
     padding: 10px 0 11px;
     color: #999d93;
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: .14em;
 }
@@ -981,7 +981,7 @@ p {
     border-color: #ecd6c8;
     background: #fffefa;
     color: var(--orange);
-    box-shadow: 0 2px 6px #22220e08;
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
 }
 
 .year-number {
@@ -993,7 +993,7 @@ p {
     background: #efeee7;
     color: #7d8277;
     font-family: var(--display);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -1008,13 +1008,13 @@ p {
 }
 
 .year-tab-copy strong {
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
 }
 
 .year-tab-copy span {
     color: #a0a49a;
-    font-size: 8px;
+    font-size: 10.5px;
 }
 
 .year-tab-check {
@@ -1038,7 +1038,7 @@ p {
     border: 1px solid #d5bba4;
     border-radius: 50%;
     color: #a94720;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -1046,7 +1046,7 @@ p {
     margin: 8px 0 0;
     color: #747a70;
     font-family: var(--display);
-    font-size: 10px;
+    font-size: 11.5px;
     line-height: 1.6;
 }
 
@@ -1054,7 +1054,7 @@ p {
     flex: 0 1 220px;
     margin-left: auto;
     color: #747a70;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .grade-scale-details summary {
@@ -1102,7 +1102,7 @@ p {
 
 .semester-kicker {
     color: #a2946a;
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: .13em;
 }
@@ -1118,7 +1118,7 @@ p {
 
 .semester-subtitle {
     color: #83897f;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .semester-controls {
@@ -1142,7 +1142,7 @@ p {
     border-radius: 3px;
     background: transparent;
     color: #888e83;
-    font-size: 9px;
+    font-size: 11px;
     cursor: pointer;
 }
 
@@ -1163,14 +1163,14 @@ p {
     justify-content: space-between;
     margin-bottom: 5px;
     color: #92968d;
-    font-size: 7px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: .1em;
 }
 
 .term-progress-copy strong {
     color: var(--orange);
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 0;
 }
 
@@ -1202,7 +1202,7 @@ p {
     padding: 0 18px;
     background: #fbfaf6;
     color: #999d94;
-    font-size: 7px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: .12em;
 }
@@ -1307,7 +1307,7 @@ p {
 .course-title {
     overflow: hidden;
     color: #353d34;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
     line-height: 1.3;
     text-overflow: ellipsis;
@@ -1317,20 +1317,20 @@ p {
 
 .course-code {
     color: #92988d;
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 600;
     letter-spacing: .025em;
 }
 
 .course-grade-equivalent {
     color: #687064;
-    font-size: 8px;
+    font-size: 10.5px;
     font-weight: 600;
 }
 
 .course-credit {
     color: #687064;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .course-status {
@@ -1339,7 +1339,7 @@ p {
     border-radius: 999px;
     background: #f3f2ec;
     color: #898e84;
-    font-size: 8px;
+    font-size: 10.5px;
 }
 
 .course-row.is-complete .course-status {
@@ -1357,7 +1357,7 @@ p {
     padding: 8px 18px;
     border-top: 1px solid #ecebe4;
     color: #858b80;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .semester-footer > span {
@@ -1379,7 +1379,7 @@ p {
     border: 0;
     background: transparent;
     color: #8e8673;
-    font-size: 9px;
+    font-size: 11px;
     cursor: pointer;
 }
 
@@ -1408,7 +1408,7 @@ p {
 
 .empty-state p {
     margin: 4px 0 0;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .page-footer {
@@ -1419,7 +1419,7 @@ p {
     gap: 12px;
     border-top: 1px solid #e8e6dc;
     color: #898e83;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .footer-brand {
@@ -1432,9 +1432,9 @@ p {
 
 .footer-mark {
     color: #a94720;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: -.05em;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -.025em;
 }
 
 .footer-dot {
@@ -1601,7 +1601,7 @@ p {
 
     .academic-pill {
         padding: 7px 9px;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .topbar-link {
@@ -1652,7 +1652,7 @@ p {
     }
 
     .save-check {
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .stats-grid {
@@ -1690,11 +1690,11 @@ p {
     }
 
     .stat-label {
-        font-size: 7px;
+        font-size: 10px;
     }
 
     .stat-detail {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .stat-next {
@@ -1799,15 +1799,15 @@ p {
     .year-number {
         width: 25px;
         height: 25px;
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .year-tab-copy strong {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .year-tab-copy span {
-        font-size: 7px;
+        font-size: 10px;
     }
 
     .year-tab-check {
@@ -1838,7 +1838,7 @@ p {
     .semester-tab {
         flex: 1;
         padding: 8px 5px;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .term-progress {
@@ -1852,7 +1852,7 @@ p {
 
     .course-list-head {
         padding: 0 11px;
-        font-size: 6px;
+        font-size: 10px;
     }
 
     .course-row {
@@ -1870,32 +1870,32 @@ p {
     }
 
     .course-title {
-        font-size: 9px;
+        font-size: 11px;
         white-space: normal;
     }
 
     .course-code {
-        font-size: 7px;
+        font-size: 10px;
     }
 
     .course-credit {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .course-status {
         padding: 4px 6px;
-        font-size: 7px;
+        font-size: 10px;
     }
 
     .semester-footer {
         align-items: flex-start;
         padding: 10px;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .reset-button {
         flex: 0 0 auto;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .page-footer {
@@ -1903,7 +1903,7 @@ p {
         flex-wrap: wrap;
         justify-content: space-between;
         padding: 13px 0;
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .page-footer>span {
@@ -1947,7 +1947,7 @@ p {
 .topbar {
     border-bottom-color: #e8edf3;
     background: rgba(255, 255, 255, .96);
-    box-shadow: 0 2px 14px rgba(31, 41, 55, .04);
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
 }
 
 .page-shell {
@@ -1960,9 +1960,9 @@ p {
 .semester-panel,
 .student-switcher {
     border-color: #e8edf3;
-    border-radius: 10px;
+    border-radius: 6px;
     background: #fff;
-    box-shadow: 0 8px 24px rgba(31, 41, 55, .045);
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
 }
 
 .welcome-row {
@@ -1999,7 +1999,7 @@ p {
 }
 
 .primary-link {
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .primary-link:hover {
@@ -2038,7 +2038,7 @@ p {
 .course-grade-input {
     height: 40px;
     border: 1px solid #dfe4ea;
-    border-radius: 7px;
+    border-radius: 6px;
     background: #fff;
 }
 
@@ -2052,7 +2052,7 @@ p {
 .year-tab,
 .student-switcher-search input {
     border-color: #e4e8ed;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .semester-tab.is-active {
@@ -2069,7 +2069,7 @@ p {
 .delete-student-button {
     min-height: 44px;
     border: 1px solid #e2e7ed;
-    border-radius: 8px;
+    border-radius: 6px;
     background: #fff;
 }
 
@@ -2081,7 +2081,7 @@ p {
 
 .student-switcher-item {
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .student-switcher-item.is-active {
@@ -2176,7 +2176,7 @@ p {
     .stat-card,
     .semester-panel,
     .student-switcher {
-        border-radius: 9px;
+        border-radius: 6px;
     }
 
     .primary-link {
@@ -2222,7 +2222,7 @@ p {
 
 .eyebrow {
     color: #5f685f;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .eyebrow-year {
@@ -2241,7 +2241,7 @@ p {
 
 .student-curriculum-summary>span:first-child {
     color: #7e492f;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .student-curriculum-summary>strong {
@@ -2250,12 +2250,12 @@ p {
 
 .student-curriculum-summary>span:nth-child(3) {
     color: #625a50;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .student-curriculum-summary>div {
     color: #625a50;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .student-curriculum-summary>div strong {
@@ -2269,7 +2269,7 @@ p {
 
 .stat-label {
     color: #626b62;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .stat-detail {
@@ -2279,7 +2279,7 @@ p {
 
 .ring-inner small {
     color: #626b62;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .stat-next .stat-label {
@@ -2318,7 +2318,7 @@ p {
 
 .rail-label {
     color: #626b62;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .year-tab-copy strong {
@@ -2328,7 +2328,7 @@ p {
 
 .year-tab-copy span {
     color: #626b62;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .rail-note p {
@@ -2338,7 +2338,7 @@ p {
 
 .semester-kicker {
     color: #766b48;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .semester-subtitle {
@@ -2349,21 +2349,21 @@ p {
 .semester-tab {
     min-height: 44px;
     color: #626b62;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .term-progress-copy {
     color: #626b62;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .term-progress-copy strong {
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .course-list-head {
     color: #626b62;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .course-row {
@@ -2377,7 +2377,7 @@ p {
 
 .course-code {
     color: #626b62;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .course-credit {
@@ -2387,7 +2387,7 @@ p {
 
 .course-status {
     color: #626b62;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .course-row.is-complete .course-status {
@@ -2396,7 +2396,7 @@ p {
 
 .semester-footer {
     color: #626b62;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .empty-state strong {
@@ -2409,7 +2409,7 @@ p {
 
 .page-footer {
     color: #626b62;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .footer-brand {
@@ -2451,28 +2451,28 @@ p {
     }
 
     .stat-label {
-        font-size: 9px;
-    }
-
-    .stat-detail {
         font-size: 11px;
     }
 
+    .stat-detail {
+        font-size: 12px;
+    }
+
     .year-tab-copy strong {
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .year-tab-copy span {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .semester-tab {
         min-height: 44px;
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .course-list-head {
-        font-size: 8px;
+        font-size: 10.5px;
     }
 
     .course-row {
@@ -2480,24 +2480,24 @@ p {
     }
 
     .course-title {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .course-code {
-        font-size: 10px;
+        font-size: 11.5px;
     }
 
     .course-credit {
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .course-status {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .semester-footer,
     .page-footer {
-        font-size: 10px;
+        font-size: 11.5px;
     }
 }
 
@@ -2517,7 +2517,7 @@ p {
 
 .registrar-readonly-summary span {
     color: var(--workspace-muted, #827a6f);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .registrar-readonly-summary strong {
@@ -2588,9 +2588,9 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
 .gwa-result-panel {
     padding: 22px;
     border: 1px solid #e7e6de;
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--surface, #fff);
-    box-shadow: 0 8px 24px rgb(37 42 35 / 5%);
+    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.05));
 }
 
 .gwa-panel-heading {
@@ -2603,8 +2603,8 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
 
 .gwa-eyebrow {
     color: #a2946a;
-    font-size: 9px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: .12em;
 }
 
@@ -2635,8 +2635,8 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
     display: grid;
     gap: 7px;
     color: #565d55;
-    font-size: 11px;
-    font-weight: 650;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .gwa-selection-form select,
@@ -2679,8 +2679,8 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
     padding: 11px 12px;
     border-bottom: 1px solid #e7e6de;
     color: #747b70;
-    font-size: 9px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: .07em;
     white-space: nowrap;
 }
@@ -2710,7 +2710,7 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
     display: block;
     margin-top: 5px;
     color: #b42318;
-    font-size: 10px;
+    font-size: 11.5px;
 }
 
 .gwa-validation-message {
@@ -2740,7 +2740,7 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
 
 .gwa-form-footer > span {
     color: #788079;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .gwa-empty-state {
@@ -2762,7 +2762,7 @@ body.portal-body.internal-portal.registrar-checklist-page:not([data-student-id])
     color: #873916;
     font-size: 38px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -.04em;
+    letter-spacing: -.025em;
 }
 
 .gwa-result-table-wrap {
